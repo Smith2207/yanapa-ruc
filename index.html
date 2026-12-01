@@ -3,30 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0f5c4d">
-  <meta name="description" content="Yanapa RUC: orientación tributaria simple para emprendedores y MYPES de Puno. Funciona sin señal.">
+  <meta name="theme-color" content="#0b4f6c">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Yanapa RUC: qué régimen te corresponde, qué comprobantes emitir y cuándo declarar. Para emprendedores y MYPES de Puno. Funciona sin señal.">
   <title>Yanapa RUC</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="cabecera">
-    <div class="marca">
-      <img src="icon.svg" alt="" width="36" height="36">
-      <div>
-        <h1>Yanapa RUC</h1>
-        <p class="lema">Tu orientación tributaria, en simple</p>
-      </div>
+  <header class="barra-sup">
+    <div class="barra-in">
+      <a class="marca" href="./" aria-label="Yanapa RUC, ir al inicio">
+        <img src="icon.svg" alt="" width="32" height="32">
+        <span>Yanapa RUC</span>
+      </a>
+      <p id="estado-red" class="sin-senal" role="status" hidden>Sin señal. Todo sigue funcionando.</p>
     </div>
-    <p id="estado-red" class="estado" role="status" hidden>Sin señal: todo sigue funcionando</p>
   </header>
 
-  <main>
-    <section id="p-regimen" class="panel" role="tabpanel" aria-labelledby="t-regimen"></section>
-    <section id="p-riesgo" class="panel" role="tabpanel" aria-labelledby="t-riesgo" hidden></section>
-    <section id="p-fechas" class="panel" role="tabpanel" aria-labelledby="t-fechas" hidden></section>
-    <section id="p-preguntar" class="panel" role="tabpanel" aria-labelledby="t-preguntar" hidden></section>
+  <main id="contenido">
+    <noscript><p class="cuerpo">Yanapa RUC necesita JavaScript para funcionar. Actívalo en tu navegador y vuelve a abrir la página.</p></noscript>
+    <section id="p-regimen" class="vista" role="tabpanel" aria-labelledby="t-regimen"></section>
+    <section id="p-riesgo" class="vista" role="tabpanel" aria-labelledby="t-riesgo" hidden></section>
+    <section id="p-fechas" class="vista" role="tabpanel" aria-labelledby="t-fechas" hidden></section>
+    <section id="p-preguntar" class="vista" role="tabpanel" aria-labelledby="t-preguntar" hidden></section>
   </main>
 
   <footer class="pie">
@@ -36,10 +38,22 @@
   </footer>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" id="t-regimen" aria-controls="p-regimen" aria-selected="true" data-panel="regimen"><span class="ico" aria-hidden="true">🧭</span>Mi régimen</button>
-    <button role="tab" id="t-riesgo" aria-controls="p-riesgo" aria-selected="false" data-panel="riesgo" tabindex="-1"><span class="ico" aria-hidden="true">📈</span>Riesgo</button>
-    <button role="tab" id="t-fechas" aria-controls="p-fechas" aria-selected="false" data-panel="fechas" tabindex="-1"><span class="ico" aria-hidden="true">📅</span>Fechas</button>
-    <button role="tab" id="t-preguntar" aria-controls="p-preguntar" aria-selected="false" data-panel="preguntar" tabindex="-1"><span class="ico" aria-hidden="true">💬</span>Preguntar</button>
+    <button role="tab" id="t-regimen" aria-controls="p-regimen" aria-selected="true" data-panel="regimen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h5v-5h5v-5h5V5h3"/></svg>
+      <span>Mi régimen</span>
+    </button>
+    <button role="tab" id="t-riesgo" aria-controls="p-riesgo" aria-selected="false" data-panel="riesgo" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 8-9"/><path d="M15 5h5v5"/></svg>
+      <span>Riesgo</span>
+    </button>
+    <button role="tab" id="t-fechas" aria-controls="p-fechas" aria-selected="false" data-panel="fechas" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      <span>Fechas</span>
+    </button>
+    <button role="tab" id="t-preguntar" aria-controls="p-preguntar" aria-selected="false" data-panel="preguntar" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H11l-4 4v-4H4z"/></svg>
+      <span>Preguntar</span>
+    </button>
   </nav>
 
   <script src="js/engine.js"></script>

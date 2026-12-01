@@ -7,7 +7,7 @@
   var Y = window.Yanapa;
   var motor, cronograma, asistente, datos, datosCrono, datosFrag;
 
-  /* ---------- ayudas de DOM (sin innerHTML: el texto del usuario nunca se interpreta como HTML) ---------- */
+  /* ---------- ayudas de DOM (sin innerHTML: lo que escribe la persona nunca se interpreta como HTML) ---------- */
 
   function h(tag, props) {
     var el = document.createElement(tag);
@@ -32,23 +32,39 @@
   function enlace(texto, url) {
     return h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: texto });
   }
-  function soles(n) { return 'S/ ' + Y.miles(n); }
+  function soles(n) { return 'S/ ' + Y.miles(Math.round(n)); }
+
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs) {
+    var el = document.createElementNS(SVG_NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === 'text') el.textContent = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) if (arguments[i]) el.appendChild(arguments[i]);
+    return el;
+  }
 
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+  var MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'set', 'oct', 'nov', 'dic'];
   var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function hoyISO() {
     var d = new Date();
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
   }
+  function partes(iso) { return iso.split('-').map(Number); }
   function fechaLarga(iso) {
-    var p = iso.split('-').map(Number);
+    var p = partes(iso);
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
     return DIAS[d.getUTCDay()] + ' ' + p[2] + ' de ' + MESES[p[1] - 1] + ' de ' + p[0];
   }
   function fechaCorta(iso) {
-    var p = iso.split('-').map(Number);
+    var p = partes(iso);
     return p[2] + ' de ' + MESES[p[1] - 1] + ' de ' + p[0];
+  }
+  function cuando(dias) {
+    return dias === 0 ? 'Vence hoy' : dias === 1 ? 'Vence mañana' : 'Vence en ' + dias + ' días';
   }
 
   function numero(texto, permitirNegativo) {
@@ -71,6 +87,7 @@
     });
     window.scrollTo(0, 0);
     if (enfocar) document.getElementById('t-' + nombre).focus();
+    try { history.replaceState(null, '', '#' + nombre); } catch (e) { /* sin historial: no importa */ }
   }
 
   function iniciarPestanas() {
@@ -84,6 +101,43 @@
         if (n !== null) { e.preventDefault(); mostrar(botones[n].dataset.panel, true); }
       });
     });
+    var inicial = location.hash.replace('#', '');
+    if (PANELES.indexOf(inicial) > 0) mostrar(inicial);
+  }
+
+  /* ---------- la escalera de regímenes ---------- */
+
+  /* Cuatro escalones con los límites oficiales de ingresos al año. Muestra dónde caen tus ventas
+   * y qué regímenes ya quedaron descartados (borde punteado) o recomendados (amarillo totora). */
+  function escalera(ventasMes, estados, compacta) {
+    var W = 340, w = 79, gap = 8;
+    var base = compacta ? 92 : 148;
+    var alturas = compacta ? [20, 36, 52, 68] : [30, 56, 82, 108];
+    var pasos = motor.escalera;
+    var enMarca = ventasMes != null ? motor.escalonPorVentas(ventasMes) : null;
+    var resumen = pasos.map(function (p) {
+      var e = estados && estados[p.clave];
+      return p.nombre + (e === 'recomendado' ? ': recomendado' : e === 'no' ? ': descartado' : '');
+    }).join('. ');
+
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + (base + 42), role: 'img', 'aria-label': 'Escalera de regímenes por ingresos al año. ' + resumen });
+    pasos.forEach(function (p, i) {
+      var x = i * (w + gap), y = base - alturas[i];
+      var e = estados ? estados[p.clave] : null;
+      var clase = 'esc-escalon' + (e && e !== 'neutro' ? ' ' + e : e === 'neutro' ? ' neutro' : '');
+      svg.appendChild(s('rect', { x: x, y: y, width: w, height: alturas[i], rx: 5, class: clase }));
+      if (e === 'recomendado') svg.appendChild(s('text', { x: x + w / 2, y: y + 24, 'text-anchor': 'middle', class: 'esc-signo recomendado', text: '✓' }));
+      if (e === 'no') svg.appendChild(s('text', { x: x + w / 2, y: y + 24, 'text-anchor': 'middle', class: 'esc-signo no', text: '✕' }));
+      svg.appendChild(s('text', { x: x + w / 2, y: base + 19, 'text-anchor': 'middle', class: 'esc-corto', text: p.corto }));
+      svg.appendChild(s('text', { x: x + w / 2, y: base + 35, 'text-anchor': 'middle', class: 'esc-limite', text: p.limite }));
+      if (p.clave === enMarca) {
+        var cx = x + w / 2;
+        svg.appendChild(s('g', { class: 'esc-marca' },
+          s('path', { d: 'M' + (cx - 7) + ' ' + (y - 11) + 'h14l-7 9z' }),
+          s('text', { x: cx, y: y - 17, 'text-anchor': 'middle', text: 'Tus ventas' })));
+      }
+    });
+    return h('div', { class: 'escalera' }, svg, compacta ? null : h('p', { class: 'esc-leyenda', text: 'Límite de ingresos al año de cada régimen' }));
   }
 
   /* ---------- 1. Mi régimen (sistema experto) ---------- */
@@ -92,10 +146,11 @@
   var panelRegimen = document.getElementById('p-regimen');
 
   var ETIQUETAS = {
-    compras_mes: 'tus compras del mes',
-    trabajadores: 'cuántas personas trabajan en tu negocio',
+    compras_mes: 'tus compras',
+    trabajadores: 'cuántas personas trabajan',
+    activos_fijos: 'el valor de tus equipos',
     pide_factura: 'si te piden factura',
-    ventas_mes: 'tus ventas del mes'
+    ventas_mes: 'tus ventas'
   };
 
   function responder(hecho, valor) {
@@ -112,6 +167,16 @@
     estado = { hechos: {}, orden: [] };
     renderRegimen();
   }
+  function saltarLoQueFalta() {
+    for (var i = 0; i < 10; i++) {
+      var r = motor.inferir(estado.hechos);
+      if (r.estado === 'pregunta' && r.opcional) {
+        estado.hechos[r.hecho] = null;
+        estado.orden.push(r.hecho);
+      } else break;
+    }
+    renderRegimen();
+  }
 
   function renderRegimen() {
     vaciar(panelRegimen);
@@ -125,21 +190,29 @@
 
   function renderPregunta(p) {
     var n = estado.orden.length + 1;
-    var tarjeta = h('div', { class: 'tarjeta' },
-      n === 1 ? h('p', { class: 'ayuda', text: 'Responde unas pocas preguntas y te decimos qué régimen te corresponde, qué comprobantes emitir y por qué.' }) : null,
-      h('p', { class: 'progreso', text: 'Pregunta ' + n }),
-      h('h2', { text: p.texto, tabindex: '-1', 'data-foco': p.tipo === 'opcion' ? '1' : null }),
+    var ventas = estado.hechos.ventas_mes;
+    panelRegimen.appendChild(h('div', { class: 'hero compacto' },
+      h('h2', { class: 'hero-titulo', text: '¿Qué régimen te corresponde?' }),
+      h('p', { class: 'hero-texto', text: 'Una pregunta a la vez, solo lo necesario.' }),
+      escalera(ventas != null ? ventas : null, null, true)
+    ));
+
+    var cuerpo = h('div', { class: 'cuerpo' });
+    var bloque = h('div', { class: 'bloque' },
+      h('p', { class: 'pregunta-n', text: 'Pregunta ' + n }),
+      h('h2', { class: 'pregunta-titulo', text: p.texto, tabindex: '-1', 'data-foco': p.tipo === 'opcion' ? '1' : null }),
       p.ayuda ? h('p', { class: 'ayuda', text: p.ayuda }) : null
     );
 
     if (p.tipo === 'opcion') {
-      p.opciones.forEach(function (o) {
-        tarjeta.appendChild(h('button', { class: 'opcion', type: 'button', text: o.texto, onclick: function () { responder(p.hecho, o.valor); } }));
-      });
+      bloque.appendChild(h('div', { class: 'opciones' }, p.opciones.map(function (o) {
+        return h('button', { class: 'opcion', type: 'button', onclick: function () { responder(p.hecho, o.valor); } },
+          h('span', { class: 'radio', 'aria-hidden': 'true' }), h('span', { text: o.texto }));
+      })));
     } else {
       var entrada = h('input', { id: 'in-hecho', type: 'text', inputmode: 'decimal', autocomplete: 'off', 'data-foco': '1', 'aria-describedby': 'err-hecho' });
       var error = h('p', { class: 'error', id: 'err-hecho', role: 'alert' });
-      var form = h('form', { class: 'fila', novalidate: true,
+      bloque.appendChild(h('form', { class: 'acciones', novalidate: true,
         onsubmit: function (e) {
           e.preventDefault();
           var v = numero(entrada.value);
@@ -151,70 +224,114 @@
           h('div', { class: 'entrada' }, p.unidad === 'S/' ? h('span', { text: 'S/' }) : null, entrada, p.unidad && p.unidad !== 'S/' ? h('span', { text: p.unidad }) : null),
           error),
         h('button', { class: 'btn', type: 'submit', text: 'Continuar' }),
-        p.opcional ? h('button', { class: 'btn suave', type: 'button', text: 'No sé, saltar esta pregunta', onclick: function () { responder(p.hecho, null); } }) : null
-      );
-      tarjeta.appendChild(form);
+        p.opcional ? h('button', { class: 'btn btn-sec', type: 'button', text: 'No sé, saltar esta pregunta', onclick: function () { responder(p.hecho, null); } }) : null,
+        p.opcional ? h('button', { class: 'btn-link', type: 'button', text: 'Saltar todas las preguntas que faltan y ver mi resultado', onclick: saltarLoQueFalta }) : null
+      ));
     }
 
-    if (estado.orden.length) tarjeta.appendChild(h('button', { class: 'btn suave', type: 'button', text: '← Volver a la pregunta anterior', onclick: atras }));
-    panelRegimen.appendChild(tarjeta);
+    if (estado.orden.length) bloque.appendChild(h('button', { class: 'btn-link', type: 'button', text: '← Volver a la pregunta anterior', onclick: atras }));
+    cuerpo.appendChild(bloque);
+    panelRegimen.appendChild(cuerpo);
+  }
+
+  function filaMotivo(e) {
+    var ok = e.valor !== 'no';
+    return h('div', { class: 'motivo' },
+      h('span', { class: ok ? 'marca-ok' : 'marca-no', 'aria-hidden': 'true', text: ok ? '✓' : '✕' }),
+      h('div', {},
+        h('strong', { class: 'motivo-etiqueta', text: e.etiqueta + (ok ? ': sí puedes. ' : ': no. ') }),
+        e.texto,
+        e.norma ? h('span', { class: 'norma' }, 'Fuente: ', enlace(e.norma.texto, e.norma.url)) : null));
   }
 
   function renderResultado(r) {
-    var gen = r.explicacion[r.explicacion.length - 1]; // la regla de régimen
-    panelRegimen.appendChild(h('div', { class: 'resultado', role: 'status' },
-      h('span', { class: 'etiqueta', text: 'Tu régimen' }),
-      h('h2', { class: 'grande', text: r.nombre, tabindex: '-1', 'data-foco': '1' }),
-      h('p', { text: gen.texto })
+    var final = r.explicacion[r.explicacion.length - 1]; // la regla del régimen
+    panelRegimen.appendChild(h('div', { class: 'hero', role: 'status' },
+      h('p', { class: 'hero-previo', text: 'Tu régimen' }),
+      h('h2', { class: 'hero-titulo', text: r.nombre, tabindex: '-1', 'data-foco': '1' }),
+      h('p', { class: 'hero-texto', text: final.texto }),
+      escalera(estado.hechos.ventas_mes, r.estados)
     ));
 
+    var cuerpo = h('div', { class: 'cuerpo' });
+
     if (r.noVerificado.length) {
-      panelRegimen.appendChild(h('p', { class: 'alerta', text:
-        'No verificamos ' + r.noVerificado.map(function (k) { return ETIQUETAS[k] || k; }).join(' ni ') +
-        '. Si pasan los límites del régimen, la respuesta puede cambiar.' }));
+      cuerpo.appendChild(h('p', { class: 'alerta', text:
+        'No verificamos: ' + r.noVerificado.map(function (k) { return ETIQUETAS[k] || k; }).join(', ') +
+        '. Si pasas algún límite, el resultado puede cambiar.' }));
     }
+
+    // RF-02 · por qué (✓ y ✕ por régimen)
+    var motivos = r.explicacion.filter(function (e) { return e.hecho !== 'regimen'; });
+    if (motivos.length) {
+      cuerpo.appendChild(h('div', { class: 'bloque' },
+        h('h3', { class: 'bloque-titulo', text: '¿Por qué esta respuesta?' }),
+        h('div', { class: 'motivos' }, motivos.map(filaMotivo))));
+    }
+
+    // RER o RMT: la diferencia con números
+    if (r.comparacion) cuerpo.appendChild(bloqueRerRmt(r.comparacion));
 
     // RF-03 · comprobantes
     var c = r.comprobantes;
-    panelRegimen.appendChild(h('div', { class: 'tarjeta' },
-      h('h3', { text: 'Qué comprobantes emitir' }),
+    cuerpo.appendChild(h('div', { class: 'bloque' },
+      h('h3', { class: 'bloque-titulo', text: 'Qué comprobantes emitir' }),
       h('p', { text: c.texto }),
-      c.emites.map(function (t) { return h('div', { class: 'si' }, h('span', { class: 'marca-si', 'aria-hidden': 'true', text: '✓' }), h('span', { text: t })); }),
-      c.nunca.map(function (t) { return h('div', { class: 'no' }, h('span', { class: 'marca-no', 'aria-hidden': 'true', text: '✕' }), h('span', { text: 'Nunca ' + t.toLowerCase() })); })
-    ));
+      h('div', { class: 'comprobantes' },
+        c.emites.map(function (t) { return h('div', { class: 'item' }, h('span', { class: 'marca-ok', 'aria-hidden': 'true', text: '✓' }), h('span', { text: t })); }),
+        c.nunca.map(function (t) { return h('div', { class: 'item' }, h('span', { class: 'marca-no', 'aria-hidden': 'true', text: '✕' }), h('span', { text: 'Nunca ' + t.toLowerCase() })); }))));
 
-    // RF-02 · por qué
-    var citadas = {};
-    var porque = r.explicacion.slice(0, -1); // la última (la del régimen) ya está arriba
-    if (porque.length) panelRegimen.appendChild(h('div', { class: 'tarjeta' },
-      h('h3', { text: '¿Por qué esta respuesta?' }),
-      h('ul', { class: 'lista' }, porque.map(function (e) {
-        var li = h('li', { text: e.texto });
-        if (e.norma && !citadas[e.norma.url]) {
-          citadas[e.norma.url] = true;
-          li.appendChild(h('span', { class: 'norma' }, 'Fuente: ', enlace(e.norma.texto, e.norma.url)));
-        }
-        return li;
-      }))
-    ));
+    // fichas: cómo funciona cada régimen recomendado
+    cuerpo.appendChild(h('div', { class: 'bloque' },
+      h('h3', { class: 'bloque-titulo', text: r.fichas.length > 1 ? 'Cómo funciona cada uno' : 'Cómo funciona' }),
+      h('div', { class: 'fichas' }, r.fichas.map(function (f) {
+        return h('details', { class: 'ficha', open: r.fichas.length === 1 },
+          h('summary', { text: f.nombre }),
+          h('div', { class: 'ficha-cuerpo' },
+            f.filas.map(function (x) { return h('div', { class: 'ficha-fila' }, h('strong', { text: x.titulo }), h('span', { text: x.texto })); }),
+            h('span', { class: 'norma' }, 'Fuente: ', enlace(f.norma.texto, f.norma.url))));
+      }))));
 
     if (r.notas.length) {
-      panelRegimen.appendChild(h('div', { class: 'tarjeta' },
-        h('h3', { text: 'Ten en cuenta' }),
-        h('ul', { class: 'lista' }, r.notas.map(function (t) { return h('li', { text: t }); }))));
+      var notas = h('div', { class: 'bloque' },
+        h('h3', { class: 'bloque-titulo', text: 'Ten en cuenta' }),
+        h('ul', { class: 'lista' }, r.notas.map(function (t) { return h('li', { text: t }); })));
+      if (r.regimen === 'RER_RMT') notas.appendChild(h('p', {}, enlace('Ver las actividades que no pueden estar en el RER', datos.fuentes.rer_actividades.url)));
+      cuerpo.appendChild(notas);
     }
 
-    var acciones = h('div', { class: 'fila' });
-    if (r.regimen === 'NRUS') {
-      acciones.appendChild(h('button', { class: 'btn', type: 'button', text: 'Ver si me paso del límite',
-        onclick: function () { prellenarRiesgo('NRUS', estado.hechos.ventas_mes); mostrar('riesgo'); } }));
-    } else if (r.regimen === 'RER_RMT' || r.regimen === 'RMT') {
-      acciones.appendChild(h('button', { class: 'btn', type: 'button', text: 'Ver mi riesgo de pasarme del límite',
-        onclick: function () { prellenarRiesgo(r.regimen === 'RMT' ? 'RMT' : 'RER', estado.hechos.ventas_mes); mostrar('riesgo'); } }));
+    var acciones = h('div', { class: 'acciones' });
+    var limiteRegimen = r.regimen === 'NRUS' ? 'NRUS' : r.regimen === 'RMT' ? 'RMT' : r.regimen === 'RER_RMT' ? 'RER' : null;
+    if (limiteRegimen) {
+      acciones.appendChild(h('button', { class: 'btn', type: 'button', text: 'Ver si me acerco al límite',
+        onclick: function () { prellenarRiesgo(limiteRegimen, estado.hechos.ventas_mes); mostrar('riesgo'); } }));
     }
-    acciones.appendChild(h('button', { class: 'btn sec', type: 'button', text: 'Empezar de nuevo', onclick: reiniciar }));
-    acciones.appendChild(h('button', { class: 'btn suave', type: 'button', text: '← Cambiar mi última respuesta', onclick: atras }));
-    panelRegimen.appendChild(acciones);
+    acciones.appendChild(h('button', { class: 'btn btn-sec', type: 'button', text: 'Empezar de nuevo', onclick: reiniciar }));
+    acciones.appendChild(h('button', { class: 'btn-link', type: 'button', text: '← Cambiar mi última respuesta', onclick: atras }));
+    cuerpo.appendChild(acciones);
+    panelRegimen.appendChild(cuerpo);
+  }
+
+  function bloqueRerRmt(c) {
+    var K = motor.constantes;
+    return h('div', { class: 'bloque' },
+      h('h3', { class: 'bloque-titulo', text: 'RER o RMT: ¿cuál te conviene?' }),
+      h('p', { class: 'ayuda', text: 'Con ventas de ' + soles(c.ventasAnio / 12) + ' al mes, esto pagarías de impuesto a la renta:' }),
+      h('div', { class: 'duo' },
+        h('div', { class: 'duo-col' },
+          h('span', { class: 'duo-nombre', text: 'RER' }),
+          h('span', { class: 'cifra' }, soles(c.rerMes), h('small', { text: ' al mes' })),
+          h('span', { class: 'chico', text: 'Es el impuesto final. No declaras renta al año.' })),
+        h('div', { class: 'duo-col' },
+          h('span', { class: 'duo-nombre', text: 'RMT' }),
+          h('span', { class: 'cifra' }, soles(c.rmtAdelantoMes), h('small', { text: ' al mes' })),
+          h('span', { class: 'chico', text: 'Es un adelanto. Al año pagas ' + K.rmt_renta_t1 + ' % de tu ganancia y descuentas lo adelantado.' }))),
+      c.valido
+        ? h('p', { class: 'regla', text:
+            'Regla simple: el RMT te sale más barato si tu ganancia del año (lo que te queda después de restar todos tus gastos) es menor a ' +
+            soles(c.umbralGananciaAnio) + ', el ' + Y.miles(c.umbralPct) + ' % de tus ventas. Si ganas más que eso, conviene el RER.' })
+        : null,
+      h('p', { class: 'chico', text: 'Compara solo el impuesto a la renta con las tasas oficiales. El RMT además exige declaración anual y libros según tus ingresos. Confirma con un contador antes de decidir.' }));
   }
 
   /* ---------- 2. Riesgo (lógica difusa) ---------- */
@@ -229,6 +346,44 @@
     renderRiesgo();
   }
 
+  // Barra de 0 a 130 % del límite: tres zonas, la línea del 100 %, dónde estás hoy y dónde estarías el próximo mes.
+  function medidor(res) {
+    var W = 340, x0 = 0, tope = 130;
+    function px(pct) { return x0 + Math.min(tope, Math.max(0, pct)) / tope * W; }
+    var y = 58, alto = 22;
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' 128', role: 'img',
+      'aria-label': 'Hoy vendes el ' + Math.round(res.usoPct) + ' % del límite. El próximo mes serías el ' + Math.round(res.usoProyectadoPct) + ' %.' });
+    svg.appendChild(s('rect', { x: px(0), y: y, width: px(75) - px(0), height: alto, class: 'med-zona verde', rx: 4 }));
+    svg.appendChild(s('rect', { x: px(75), y: y, width: px(95) - px(75), height: alto, class: 'med-zona ambar' }));
+    svg.appendChild(s('rect', { x: px(95), y: y, width: px(tope) - px(95), height: alto, class: 'med-zona roja', rx: 4 }));
+    svg.appendChild(s('line', { x1: px(100), x2: px(100), y1: y - 8, y2: y + alto + 8, class: 'med-limite' }));
+    svg.appendChild(s('text', { x: px(100), y: y + alto + 24, 'text-anchor': 'middle', class: 'med-texto', text: 'Límite' }));
+    svg.appendChild(s('text', { x: px(0), y: y + alto + 24, class: 'med-chico', text: '0' }));
+    var hoy = px(res.usoPct), luego = px(res.usoProyectadoPct);
+    if (Math.abs(luego - hoy) > 12) svg.appendChild(s('line', { x1: hoy, x2: luego, y1: y + alto / 2, y2: y + alto / 2, class: 'med-flecha' }));
+    if (Math.abs(luego - hoy) > 12) svg.appendChild(s('circle', { cx: luego, cy: y + alto / 2, r: 8, class: 'med-luego' }));
+    svg.appendChild(s('circle', { cx: hoy, cy: y + alto / 2, r: 9, class: 'med-hoy' }));
+    svg.appendChild(s('text', { x: Math.min(W - 40, Math.max(40, hoy)), y: y - 18, 'text-anchor': 'middle', class: 'med-texto', text: 'Hoy ' + Math.round(res.usoPct) + ' %' }));
+    return h('div', { class: 'medidor' }, svg,
+      h('p', { class: 'chico', text: 'Círculo azul: hoy. Círculo con borde rojo: el próximo mes si sigues creciendo igual.' }));
+  }
+
+  function barras(titulo, grados, maximo) {
+    var nombres = { bajo: 'Bajo', medio: 'Medio', alto: 'Alto' };
+    return h('div', { class: 'grado' },
+      h('strong', { text: titulo }),
+      ['bajo', 'medio', 'alto'].map(function (k) {
+        var pct = Math.round(grados[k] * 100);
+        return h('div', { class: 'grado-fila' + (k === maximo && pct > 0 ? ' max' : '') },
+          h('span', { text: nombres[k] }),
+          h('span', { class: 'grado-barra', 'aria-hidden': 'true' }, h('i', { style: 'width:' + pct + '%' })),
+          h('b', { text: pct + ' %' }));
+      }));
+  }
+  function maxGrado(g) {
+    return ['bajo', 'medio', 'alto'].reduce(function (m, k) { return g[k] > g[m] ? k : m; }, 'bajo');
+  }
+
   function renderRiesgo(res) {
     vaciar(panelRiesgo);
     var sel = h('select', { id: 'r-reg' },
@@ -241,7 +396,13 @@
     var nota = h('p', { class: 'chico', text: motor.limiteMensual(riesgoForm.regimen).nota });
     sel.addEventListener('change', function () { nota.textContent = motor.limiteMensual(sel.value).nota; });
 
-    var form = h('form', { class: 'tarjeta', novalidate: true,
+    panelRiesgo.appendChild(h('div', { class: 'hero' },
+      h('h2', { class: 'hero-titulo', text: '¿Te acercas al límite de tu régimen?' }),
+      h('p', { class: 'hero-texto', text: 'Si tus ventas se acercan al límite, conviene prepararte para cambiar de régimen a tiempo, no cuando ya te pasaste.' })));
+
+    var cuerpo = h('div', { class: 'cuerpo' });
+    if (res) cuerpo.appendChild(resultadoRiesgo(res));
+    cuerpo.appendChild(h('form', { class: 'bloque', novalidate: true,
       onsubmit: function (e) {
         e.preventDefault();
         var v = numero(ventas.value), g = numero(crec.value, true);
@@ -250,42 +411,51 @@
         riesgoForm = { regimen: sel.value, ventas: String(v), crec: String(g) };
         renderRiesgo(Y.riesgoDifuso(v, motor.limiteMensual(sel.value).mensual, g));
       } },
-      h('h2', { text: '¿Me estoy acercando al límite?' }),
-      h('p', { class: 'ayuda', text: 'Si tus ventas se acercan al límite de tu régimen, conviene prepararte para cambiar a tiempo.' }),
       h('div', { class: 'campo' }, h('label', { for: 'r-reg', text: 'Mi régimen actual' }), sel, nota),
       h('div', { class: 'campo' }, h('label', { for: 'r-ventas', text: 'Mis ventas promedio al mes' }), h('div', { class: 'entrada' }, h('span', { text: 'S/' }), ventas)),
       h('div', { class: 'campo' }, h('label', { for: 'r-crec', text: 'Mis ventas crecen cada mes en' }), h('div', { class: 'entrada' }, crec, h('span', { text: '%' }))),
       error,
-      h('button', { class: 'btn', type: 'submit', text: 'Calcular mi riesgo' })
-    );
-    panelRiesgo.appendChild(form);
+      h('button', { class: 'btn', type: 'submit', text: 'Calcular mi riesgo' })));
 
+    panelRiesgo.appendChild(cuerpo);
     if (res) {
-      var nombres = { bajo: 'Riesgo bajo', medio: 'Riesgo medio', alto: 'Riesgo alto' };
-      var limite = motor.limiteMensual(riesgoForm.regimen);
-      var punto = Math.max(2, Math.min(98, res.puntaje));
-      var consejo = {
-        bajo: 'Por ahora estás tranquilo. Revisa de nuevo si tus ventas suben.',
-        medio: 'Empieza a prepararte: junta información sobre el régimen al que pasarías y revisa tus ventas cada mes.',
-        alto: 'Prepárate para cambiar de régimen. Vuelve a “Mi régimen” con tus ventas de ahora o consulta a un contador o a SUNAT.'
-      }[res.nivel];
-      var detalle = h('div', { class: 'tarjeta', role: 'status' },
-        h('span', { class: 'chico', text: 'Tu riesgo de pasarte del límite' }),
-        h('h2', { class: 'nivel ' + res.nivel, text: nombres[res.nivel], tabindex: '-1', 'data-foco-riesgo': '1' }),
-        h('div', { class: 'medidor' },
-          h('div', { class: 'barra', 'aria-hidden': 'true' }, h('i', { style: 'left:' + punto + '%' })),
-          h('p', { class: 'chico', text: 'Puntaje: ' + res.puntaje + ' de 100' })),
-        h('p', { text: 'Vendes ' + soles(parseFloat(riesgoForm.ventas)) + ' al mes: es el ' + Math.round(res.usoPct) + ' % del límite (' + soles(limite.mensual) + ' al mes).' }),
-        res.superado ? h('p', { class: 'alerta', text: 'Ya pasaste el límite de tu régimen. Debes pasar a otro régimen; consulta a SUNAT o a un contador.' }) : null,
-        res.superaraProximoMes ? h('p', { class: 'alerta', text:
-          'Si sigues creciendo ' + riesgoForm.crec + ' % cada mes, el próximo mes venderías ' + soles(res.proyeccion) +
-          ', más que el límite de ' + soles(res.limite) + '.' }) : null,
-        h('p', { text: consejo })
-      );
-      panelRiesgo.appendChild(detalle);
-      var foco = detalle.querySelector('[data-foco-riesgo]');
-      if (foco) foco.focus({ preventScroll: false });
+      window.scrollTo(0, 0);
+      var foco = panelRiesgo.querySelector('[data-foco-riesgo]');
+      if (foco) foco.focus({ preventScroll: true });
     }
+  }
+
+  function resultadoRiesgo(res) {
+    var nombres = { bajo: 'Riesgo bajo', medio: 'Riesgo medio', alto: 'Riesgo alto' };
+    var limite = motor.limiteMensual(riesgoForm.regimen);
+    var ventasMes = parseFloat(riesgoForm.ventas);
+    var consejo = {
+      bajo: 'Por ahora estás tranquilo. Vuelve a calcular si tus ventas suben.',
+      medio: 'Empieza a prepararte: junta información sobre el régimen al que pasarías y revisa tus ventas cada mes.',
+      alto: 'Prepárate para cambiar de régimen. Vuelve a “Mi régimen” con tus ventas de ahora o consulta a un contador o a SUNAT.'
+    }[res.nivel];
+    var plazo = null;
+    if (res.superado) plazo = 'Ya pasaste el límite de tu régimen. Debes pasar a otro régimen; consulta a SUNAT o a un contador.';
+    else if (res.meses === 1) plazo = 'Si sigues creciendo ' + riesgoForm.crec + ' % cada mes, el próximo mes venderías ' + soles(res.proyeccion) + ', más que el límite de ' + soles(res.limite) + '.';
+    else if (res.meses !== null) plazo = 'Si sigues creciendo ' + riesgoForm.crec + ' % cada mes, te pasarías del límite en ' + res.meses + ' meses.';
+
+    return h('div', { class: 'bloque', role: 'status' },
+      h('h3', { class: 'bloque-titulo', text: 'Tu riesgo de pasarte del límite' }),
+      h('p', { class: 'nivel ' + res.nivel, text: nombres[res.nivel], tabindex: '-1', 'data-foco-riesgo': '1' }),
+      h('p', {}, 'Vendes ' + soles(ventasMes) + ' al mes: es el ' + Math.round(res.usoPct) + ' % del límite (' + soles(limite.mensual) + ' al mes).'),
+      medidor(res),
+      plazo ? h('p', { class: res.superado || res.superaraProximoMes ? 'alerta peligro' : 'alerta', text: plazo }) : null,
+      h('p', { text: consejo }),
+      h('details', { class: 'ficha' },
+        h('summary', { text: 'Cómo se calculó' }),
+        h('div', { class: 'ficha-cuerpo' },
+          h('p', { class: 'chico', text: 'La lógica difusa no usa un corte exacto: dice cuánto encaja tu caso en cada nivel y combina las dos medidas. El puntaje final es ' + res.puntaje + ' de 100.' }),
+          h('div', { class: 'grados' },
+            barras('Cuánto del límite usas (' + Math.round(res.usoPct) + ' %)', res.gradosUso, maxGrado(res.gradosUso)),
+            barras('Cuánto crecen tus ventas (' + riesgoForm.crec + ' % al mes)', res.gradosCrec, maxGrado(res.gradosCrec)),
+            barras('Riesgo resultante', res.grados, res.nivel)))),
+      h('div', { class: 'acciones' },
+        h('button', { class: 'btn btn-sec', type: 'button', text: 'Revisar mi régimen', onclick: function () { mostrar('regimen'); } })));
   }
 
   /* ---------- 3. Fechas (cronograma oficial) ---------- */
@@ -295,6 +465,11 @@
 
   function renderFechas() {
     vaciar(panelFechas);
+    panelFechas.appendChild(h('div', { class: 'hero' },
+      h('h2', { class: 'hero-titulo', text: '¿Cuándo declaro y pago?' }),
+      h('p', { class: 'hero-texto', text: 'Elige solo el último número de tu RUC. No necesitamos el RUC completo.' })));
+
+    var cuerpo = h('div', { class: 'cuerpo' });
     var botones = h('div', { class: 'digitos', role: 'group', 'aria-label': 'Último dígito de tu RUC' });
     for (var d = 0; d <= 9; d++) {
       (function (d) {
@@ -302,29 +477,43 @@
           'aria-label': 'Termina en ' + d, onclick: function () { digito = d; renderFechas(); } }));
       })(d);
     }
-    panelFechas.appendChild(h('div', { class: 'tarjeta' },
-      h('h2', { text: '¿Cuándo declaro y pago?' }),
-      h('p', { class: 'ayuda', text: 'Elige solo el último número de tu RUC. No necesitamos el RUC completo.' }),
-      botones
-    ));
+    cuerpo.appendChild(h('div', { class: 'bloque' }, h('h3', { class: 'bloque-titulo', text: 'Mi RUC termina en' }), botones));
 
-    if (digito === null) return;
+    if (digito !== null) cuerpo.appendChild(resultadoFechas());
+    panelFechas.appendChild(cuerpo);
+  }
+
+  function resultadoFechas() {
     var r = cronograma.proximos(digito, hoyISO(), 3);
-    var tarjeta = h('div', { class: 'tarjeta', role: 'status' },
-      h('h3', { text: 'Tu RUC termina en ' + digito + ': próximas fechas' }));
+    var bloque = h('div', { class: 'bloque', role: 'status' });
     if (r.sinDatos) {
-      tarjeta.appendChild(h('p', { class: 'alerta', text: 'Ya pasó la última fecha del cronograma 2026 (' + fechaCorta(r.ultimaFecha) + '). El cronograma del año siguiente aún no está cargado.' }));
-      tarjeta.appendChild(h('p', {}, 'Míralo en ', enlace('el sitio de SUNAT', datosCrono.url), '.'));
+      bloque.appendChild(h('p', { class: 'alerta', text: 'Ya pasó la última fecha del cronograma 2026 (' + fechaCorta(r.ultimaFecha) + '). El cronograma del año siguiente aún no está cargado.' }));
+      bloque.appendChild(h('p', {}, 'Míralo en ', enlace('el sitio de SUNAT', datosCrono.url), '.'));
     } else {
-      r.proximos.forEach(function (f, i) {
-        var cuando = f.dias === 0 ? 'es hoy' : f.dias === 1 ? 'mañana' : 'en ' + f.dias + ' días';
-        tarjeta.appendChild(h('div', { class: 'venc' },
-          h('div', {}, h('strong', { text: fechaLarga(f.fecha) }), h('div', { class: 'chico', text: 'Período tributario ' + f.periodo })),
-          h('span', { class: 'dias' + (f.dias <= 3 ? ' urgente' : ''), text: cuando })));
-      });
+      var p = r.proximos[0], pp = partes(p.fecha);
+      bloque.appendChild(h('h3', { class: 'bloque-titulo', text: 'Tu próxima fecha' }));
+      bloque.appendChild(h('div', { class: 'proxima' },
+        h('div', { class: 'proxima-fecha', 'aria-hidden': 'true' }, h('span', { class: 'proxima-dia', text: String(pp[2]) }), h('span', { class: 'proxima-mes', text: MESES_CORTOS[pp[1] - 1] + ' ' + pp[0] })),
+        h('div', {},
+          h('p', { class: 'proxima-cuando' + (p.dias <= 3 ? ' urgente' : ''), text: cuando(p.dias) }),
+          h('p', { text: fechaLarga(p.fecha) }),
+          h('p', { class: 'chico', text: 'Período tributario ' + p.periodo }))));
+      if (r.proximos.length > 1) {
+        bloque.appendChild(h('div', {}, r.proximos.slice(1).map(function (f) {
+          return h('div', { class: 'venc' }, h('span', { class: 'venc-fecha', text: fechaLarga(f.fecha) }), h('span', { class: 'chico', text: f.periodo + ' · ' + cuando(f.dias).toLowerCase() }));
+        })));
+      }
     }
-    tarjeta.appendChild(h('p', { class: 'chico' }, 'Fuente: ', enlace(datosCrono.fuente, datosCrono.url), '. Los buenos contribuyentes y las entidades del sector público tienen otras fechas.'));
-    panelFechas.appendChild(tarjeta);
+    var siguiente = true;
+    bloque.appendChild(h('details', { class: 'ficha' },
+      h('summary', { text: 'Ver todo el año' }),
+      h('div', { class: 'ficha-cuerpo' }, r.todas.map(function (f) {
+        var clase = 'venc' + (f.pasada ? ' pasada' : '') + (!f.pasada && siguiente ? ' siguiente' : '');
+        if (!f.pasada) siguiente = false;
+        return h('div', { class: clase }, h('span', { class: 'venc-fecha', text: fechaLarga(f.fecha) }), h('span', { class: 'chico', text: f.periodo }));
+      }))));
+    bloque.appendChild(h('p', { class: 'chico' }, 'Fuente: ', enlace(datosCrono.fuente, datosCrono.url), '. Los buenos contribuyentes y las entidades del sector público tienen otras fechas.'));
+    return bloque;
   }
 
   /* ---------- 4. Preguntar (solo con fuente) ---------- */
@@ -334,9 +523,10 @@
 
   var EJEMPLOS = [
     '¿Qué comprobantes emite el Nuevo RUS?',
-    '¿Hasta cuánto puedo vender en el RER?',
+    '¿Cuánto pago de impuesto en el RER?',
     '¿Cuánto vale la UIT en 2026?',
-    '¿Una empresa SAC puede estar en el Nuevo RUS?'
+    '¿Una empresa SAC puede estar en el Nuevo RUS?',
+    '¿Qué es la categoría especial del Nuevo RUS?'
   ];
 
   function preguntar(texto) {
@@ -348,26 +538,31 @@
 
   function renderPreguntar(enfocarUltima) {
     vaciar(panelPreguntar);
+    panelPreguntar.appendChild(h('div', { class: 'hero' },
+      h('h2', { class: 'hero-titulo', text: 'Pregunta lo que quieras saber' }),
+      h('p', { class: 'hero-texto', text: 'Respondo solo con documentos de SUNAT y siempre te digo la fuente. Si no tengo la información, te lo digo.' })));
+
+    var cuerpo = h('div', { class: 'cuerpo' });
     var area = h('textarea', { id: 'q-texto', rows: '3', placeholder: 'Escribe tu pregunta' });
-    var form = h('form', { class: 'tarjeta', onsubmit: function (e) { e.preventDefault(); preguntar(area.value); } },
-      h('h2', { text: 'Pregunta lo que quieras saber' }),
-      h('p', { class: 'ayuda', text: 'Solo respondo con documentos de SUNAT y siempre te digo la fuente. Si no tengo la información, te lo digo.' }),
-      h('label', { for: 'q-texto', text: 'Tu pregunta' }), area,
+    cuerpo.appendChild(h('form', { class: 'bloque', onsubmit: function (e) { e.preventDefault(); preguntar(area.value); } },
+      h('div', { class: 'campo' }, h('label', { for: 'q-texto', text: 'Tu pregunta' }), area),
       h('button', { class: 'btn', type: 'submit', text: 'Preguntar' }),
       h('div', { class: 'ejemplos' }, EJEMPLOS.map(function (t) {
         return h('button', { type: 'button', text: t, onclick: function () { preguntar(t); } });
-      }))
-    );
-    panelPreguntar.appendChild(form);
+      }))));
+
     var ultimo = null;
+    var chat = h('div', { class: 'chat' });
     conversacion.slice().reverse().forEach(function (c) {
       var resp = h('div', { class: 'burbuja app', role: 'status', tabindex: '-1' },
         h('p', { text: c.resp.texto }),
         h('p', { class: 'chico' }, 'Fuente: ', enlace(c.resp.fuente, c.resp.url)));
       if (!ultimo) ultimo = resp;
-      panelPreguntar.appendChild(h('div', { class: 'burbuja yo', text: c.yo }));
-      panelPreguntar.appendChild(resp);
+      chat.appendChild(h('div', { class: 'burbuja yo', text: c.yo }));
+      chat.appendChild(resp);
     });
+    if (conversacion.length) cuerpo.appendChild(chat);
+    panelPreguntar.appendChild(cuerpo);
     if (enfocarUltima && ultimo) ultimo.focus();
   }
 
@@ -389,7 +584,6 @@
   }
 
   function iniciar() {
-    iniciarPestanas();
     iniciarRed();
     Promise.all([cargar('data/reglas.json'), cargar('data/cronograma.json'), cargar('data/fragmentos.json')])
       .then(function (d) {
@@ -399,6 +593,7 @@
         asistente = Y.crearAsistente(datosFrag);
         document.getElementById('actualizado').textContent =
           'Reglas actualizadas el ' + fechaCorta(datos.actualizado) + '. Se revisan al inicio de cada año (la UIT y el cronograma cambian).';
+        iniciarPestanas();
         renderRegimen();
         renderRiesgo();
         renderFechas();
@@ -406,9 +601,9 @@
       })
       .catch(function () {
         vaciar(panelRegimen);
-        panelRegimen.appendChild(h('div', { class: 'tarjeta' },
-          h('h2', { text: 'No se pudieron cargar los datos' }),
-          h('p', { text: 'Abre esta página una vez con internet para que se guarde en tu celular; después funciona sin señal.' })));
+        panelRegimen.appendChild(h('div', { class: 'cuerpo' }, h('div', { class: 'bloque' },
+          h('h2', { class: 'bloque-titulo', text: 'No se pudieron cargar los datos' }),
+          h('p', { text: 'Abre esta página una vez con internet para que se guarde en tu celular. Después funciona sin señal.' }))));
       });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

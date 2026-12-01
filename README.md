@@ -40,12 +40,23 @@ GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es i
 | `tests/run-tests.js` | Los 5 casos de la sección 5, las 20 preguntas + 5 fuera de tema, el cronograma y los RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
-## Datos y fuentes (verificados el 01/12/2026)
+## Versión 2 (02/12/2026): qué mejoró
+
+- **Escalera de regímenes:** los cuatro regímenes como escalones con sus límites oficiales; marca dónde caen tus ventas y qué regímenes quedaron descartados (✕) o recomendados (✓).
+- **"RER o RMT" ahora ayuda a decidir:** muestra lo que pagarías de renta en cada uno con las tasas oficiales y una regla simple (el RMT sale más barato si tu ganancia anual es menor al 15 % de tus ventas).
+- **Reglas más completas:** pregunta opcional por el valor de equipos (límite del Nuevo RUS y del RER), botón para saltar las preguntas opcionales, aviso de la Categoría Especial del Nuevo RUS y fichas por régimen (qué pagas cada mes y cada año).
+- **Riesgo:** además del nivel, dice en cuántos meses te pasarías del límite, dibuja la barra de uso del límite y explica el cálculo difuso (grados de cada nivel).
+- **Fechas:** próxima fecha destacada y lista de todo el año por dígito.
+- **Preguntas libres:** 8 fragmentos nuevos con fuente oficial (impuestos de cada régimen, diferencias RER/RMT, cambio de régimen, actividades excluidas del RER).
+- **Diseño:** tipografía Atkinson Hyperlegible (hecha para leer fácil, guardada en la app para funcionar sin señal), paleta del altiplano, modo oscuro, y la pregunta siempre visible en pantallas de 375 px.
+
+## Datos y fuentes (verificados el 02/12/2026)
 
 - Límites de NRUS, RER, RMT y RG: [gob.pe/280](https://www.gob.pe/280) (SUNAT).
 - UIT 2026 = S/ 5 500, DS N.º 301-2025-EF → 1700 UIT = S/ 9 350 000.
 - Cronograma de obligaciones mensuales 2026: [sunat.gob.pe](https://www.sunat.gob.pe/orientacion/cronogramas/2026/cObligacionMensual2026.html).
-- Cuotas del Nuevo RUS (categoría 1: S/ 20; categoría 2: S/ 50): charlas de SUNAT. **Pendiente confirmar la cuota de la categoría 2** con una fuente oficial; la de la categoría 1 viene de la propuesta.
+- Cuotas del Nuevo RUS (categoría 1: S/ 20; categoría 2: S/ 50) y Categoría Especial (hasta S/ 60 000 al año, sin cuota, para quien vende frutas, verduras o tubérculos en mercados de abastos): [SUNAT, categorías del NRUS](https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus).
+- Tasas: RER 1,5 % ([gob.pe/6989](https://www.gob.pe/6989), [gob.pe/1165](https://www.gob.pe/1165)); RMT 1 % hasta 300 UIT y renta anual 10 % hasta 15 UIT y 29,5 % el resto ([gob.pe/6990](https://www.gob.pe/6990)); Régimen General ([gob.pe/6991](https://www.gob.pe/6991)); IGV 18 %.
 
 ## Mantenimiento (al inicio de cada año)
 
@@ -56,7 +67,8 @@ GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es i
 
 ## Límites conocidos
 
-- El motor no pregunta por el valor de los activos fijos ni por la actividad económica; los muestra como advertencias («Ten en cuenta»). Algunas actividades no pueden estar en el RER.
+- El motor no pregunta por la actividad económica; algunas actividades no pueden estar en el RER y se avisa con el enlace de SUNAT.
+- La comparación RER/RMT solo mira el impuesto a la renta (no el costo de llevar libros ni la declaración anual del RMT).
 - RNF-03 (4 de 5 emprendedores entienden la respuesta) y las entrevistas de la sección 1 requieren personas reales; no se pueden verificar por código.
 - Las preguntas libres usan coincidencia de palabras clave (no un modelo de lenguaje): responden bien lo que está en los fragmentos y rechazan el resto.
 - Es una orientación: la decisión es del emprendedor o de su contador.

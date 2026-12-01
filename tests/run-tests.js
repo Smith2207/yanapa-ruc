@@ -230,6 +230,120 @@ FUERA_DE_TEMA.forEach((q, i) => {
   });
 });
 
+const MAS_PREGUNTAS = [
+  ['¿Cuánto pago de impuesto en el RER?', 'rer-impuestos'],
+  ['¿Cuánto es la tasa del RMT?', 'rmt-impuestos'],
+  ['¿Cuál es la diferencia entre el RER y el RMT?', 'rer-o-rmt'],
+  ['¿Cuándo puedo cambiar de régimen si estoy en el Régimen General?', 'rg-impuestos'],
+  ['¿Qué es la categoría especial del Nuevo RUS?', 'nrus-especial'],
+  ['¿Qué actividades no pueden estar en el RER?', 'rer-actividades']
+];
+MAS_PREGUNTAS.forEach((par, i) => {
+  prueba('P' + (21 + i) + ' ' + par[0] + ' → ' + par[1], () => {
+    const r = asistente.responder(par[0]);
+    cierto(r.encontrado, 'no encontró respuesta');
+    igual(r.id, par[1]);
+    cierto(r.fuente && /^https:\/\//.test(r.url), 'RNF-04: sin fuente');
+  });
+});
+
+console.log('\nCompletado · activos fijos, escalera, comparación RER/RMT, plazo del riesgo');
+
+prueba('Nuevo RUS: pregunta por los equipos (opcional) y los salta sin cambiar el resultado', () => {
+  const { r, preguntadas } = correr({ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' });
+  cierto(preguntadas.indexOf('activos_fijos') >= 0, 'debe preguntar por activos fijos');
+  igual(r.regimen, 'NRUS');
+  cierto(r.noVerificado.indexOf('activos_fijos') >= 0, 'debe avisar que no los verificó');
+});
+
+prueba('Equipos de S/ 80 000 (más de S/ 70 000) sacan del Nuevo RUS → RER o RMT', () => {
+  const { r } = correr({ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no', activos_fijos: 80000 });
+  igual(r.regimen, 'RER_RMT');
+  cierto(r.explicacion.some((e) => /equipos/.test(e.texto) && e.valor === 'no'), 'debe explicar por qué');
+});
+
+prueba('Equipos de S/ 130 000 (más de S/ 126 000) sacan del RER → RMT', () => {
+  const { r } = correr({ tipo_persona: 'natural', ventas_mes: 30000, compras_mes: 20000, activos_fijos: 130000, trabajadores: 4 });
+  igual(r.regimen, 'RMT');
+  igual(r.estados.RER, 'no');
+});
+
+prueba('Estados de la escalera en el caso 3: Nuevo RUS descartado, RER y RMT recomendados', () => {
+  const { r } = correr({ tipo_persona: 'natural', ventas_mes: 30000, trabajadores: 4 });
+  igual(r.estados, { NRUS: 'no', RER: 'recomendado', RMT: 'recomendado', RG: 'neutro' });
+});
+
+prueba('Escalón según ventas: 4 500→NRUS, 30 000→RER, 80 000→RMT, 800 000→RG', () => {
+  igual([4500, 8000, 8001, 43750, 43751, 779000, 800000].map((v) => motor.escalonPorVentas(v)),
+    ['NRUS', 'NRUS', 'RER', 'RER', 'RMT', 'RMT', 'RG']);
+});
+
+prueba('RER o RMT con ventas de S/ 30 000 al mes: RER S/ 450 al mes, RMT adelanto S/ 300, umbral de ganancia S/ 54 000 (15 %)', () => {
+  const { r } = correr({ tipo_persona: 'natural', ventas_mes: 30000, trabajadores: 4 });
+  const c = r.comparacion;
+  cierto(c, 'debe traer la comparación');
+  igual(Math.round(c.rerMes), 450);
+  igual(Math.round(c.rmtAdelantoMes), 300);
+  igual(Math.round(c.umbralGananciaAnio), 54000);
+  igual(Math.round(c.umbralPct), 15);
+  cierto(c.valido, 'el umbral debe estar dentro del primer tramo del RMT (15 UIT)');
+});
+
+prueba('La comparación RER/RMT es coherente: en el umbral, ambos pagan lo mismo de renta', () => {
+  [10000, 25000, 43000].forEach((v) => {
+    const c = motor.compararRerRmt(v);
+    const rmt = c.umbralGananciaAnio * motor.constantes.rmt_renta_t1 / 100;
+    cierto(Math.abs(rmt - c.rerAnio) < 1e-6, 'ventas ' + v);
+    cierto(c.valido, 'umbral dentro del primer tramo con ventas ' + v);
+  });
+});
+
+prueba('Fichas de cada régimen: sin llaves {} sin reemplazar y con fuente oficial', () => {
+  ['NRUS', 'RER_RMT', 'RMT', 'RG'].forEach((k) => {
+    const info = reglas.regimenes[k];
+    info.fichas.forEach((f) => {
+      const d = reglas.fichas[f];
+      cierto(/^https:\/\//.test(reglas.fuentes[d.norma].url), 'ficha ' + f + ' sin fuente');
+      d.filas.forEach((x) => cierto(!/\{/.test(motor.texto(x.texto)), 'llave sin reemplazar en ' + f + ': ' + x.titulo));
+    });
+    info.notas.forEach((n) => cierto(!/\{/.test(motor.texto(n)), 'llave sin reemplazar en nota de ' + k));
+  });
+  reglas.reglas.filter((r) => r.texto).forEach((r) => cierto(!/\{/.test(motor.texto(r.texto)), 'llave sin reemplazar en regla ' + r.id));
+});
+
+prueba('Números con coma decimal y separador de miles', () => {
+  igual(Y.miles(1.5), '1,5');
+  igual(Y.miles(29.5), '29,5');
+  igual(Y.miles(9350000), '9 350 000');
+});
+
+prueba('Tasas oficiales en los datos: RER 1,5 %, RMT 1 % hasta 300 UIT, renta anual 10 % hasta 15 UIT y 29,5 %, IGV 18 %', () => {
+  const k = motor.constantes;
+  igual([k.rer_tasa, k.rmt_cuenta_tasa, k.rmt_cuenta_uit, k.rmt_renta_t1, k.rmt_tramo_uit, k.rmt_renta_t2, k.igv], [1.5, 1, 300, 10, 15, 29.5, 18]);
+  igual([k.rmt_cuenta_anio, k.rmt_tramo, k.rmt_limite_anio], [1650000, 82500, 9350000]);
+});
+
+prueba('Riesgo: meses hasta pasarse del límite (7 600 con 10 % → 1 mes; 4 000 con 10 % → 8 meses; sin crecimiento → ninguno)', () => {
+  igual(Y.riesgoDifuso(7600, 8000, 10).meses, 1);
+  igual(Y.riesgoDifuso(4000, 8000, 10).meses, 8);
+  igual(Y.riesgoDifuso(4000, 8000, 0).meses, null);
+  igual(Y.riesgoDifuso(9000, 8000, 10).meses, null);
+  // comprobación directa: al mes 8 supera, al mes 7 no
+  cierto(4000 * Math.pow(1.1, 8) > 8000 && 4000 * Math.pow(1.1, 7) <= 8000, 'cálculo directo');
+});
+
+prueba('Riesgo: los grados difusos explican el resultado (caso 5: uso alto 100 %, crecimiento alto 100 %)', () => {
+  const r = Y.riesgoDifuso(7600, 8000, 10);
+  igual([r.gradosUso.alto, r.gradosCrec.alto, r.grados.alto], [1, 1, 1]);
+});
+
+prueba('Cronograma: la lista del año marca como pasadas las fechas anteriores a hoy', () => {
+  const r = cronograma.proximos(5, '2026-12-01', 3);
+  igual(r.todas.length, 12);
+  igual(r.todas.filter((f) => f.pasada).length, 10);
+  igual(r.todas.filter((f) => !f.pasada).map((f) => f.fecha), ['2026-12-22', '2027-01-21']);
+});
+
 console.log('\nRNF · No funcionales');
 
 prueba('RNF-01: 20 consultas completas tardan menos de 5 s (95 % bajo 5 s)', () => {
@@ -270,7 +384,7 @@ prueba('RNF-06: el service worker guarda en caché todos los archivos de la app'
   const bloque = sw.match(/const ARCHIVOS = \[([\s\S]*?)\]/);
   cierto(bloque, 'no se encontró la lista ARCHIVOS en sw.js');
   const lista = [...bloque[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  ['./', 'index.html', 'css/styles.css', 'js/engine.js', 'js/app.js', 'data/reglas.json', 'data/cronograma.json', 'data/fragmentos.json', 'manifest.json']
+  ['./', 'index.html', 'css/styles.css', 'fonts/atkinson-latin.woff2', 'js/engine.js', 'js/app.js', 'data/reglas.json', 'data/cronograma.json', 'data/fragmentos.json', 'manifest.json']
     .forEach((a) => cierto(lista.indexOf(a) >= 0, 'falta en la caché: ' + a));
   lista.filter((s) => s !== './').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, a)), 'la caché lista un archivo que no existe: ' + a));
 });

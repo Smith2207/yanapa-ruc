@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yanapa RUC">
-  <rect width="64" height="64" rx="14" fill="#0f5c4d"/>
-  <path d="M14 44 32 14l18 30z" fill="none" stroke="#f2b84b" stroke-width="5" stroke-linejoin="round"/>
-  <circle cx="32" cy="36" r="4" fill="#f2b84b"/>
+  <rect width="64" height="64" rx="14" fill="#0b4f6c"/>
+  <path d="M10 50V40h11V30h11V20h11v-6h11v36z" fill="#f2f8fa" fill-opacity=".28"/>
+  <path d="M43 50V20h11v30z" fill="#e8b130"/>
+  <path d="M32 50V30h11v20z" fill="#f2f8fa" fill-opacity=".75"/>
+  <path d="M21 50V40h11v10z" fill="#f2f8fa" fill-opacity=".5"/>
 </svg>

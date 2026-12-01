@@ -2,11 +2,12 @@
  * Al cambiar cualquier archivo, subir el número de versión de CACHE. */
 'use strict';
 
-const CACHE = 'yanapa-v1';
+const CACHE = 'yanapa-v2';
 const ARCHIVOS = [
   './',
   'index.html',
   'css/styles.css',
+  'fonts/atkinson-latin.woff2',
   'js/engine.js',
   'js/app.js',
   'data/reglas.json',

@@ -19,8 +19,10 @@
 
   /* ---------- utilidades ---------- */
 
+  // 1234567 -> "1 234 567"; 1.5 -> "1,5"
   function miles(n) {
-    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    if (Math.round(n) !== n) return String(Math.round(n * 100) / 100).replace('.', ',');
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
   }
 
   function quitarTildes(s) {
@@ -90,7 +92,16 @@
           const r = datos.reglas[i];
           if (r.entonces.hecho !== h) continue;
           if (r.por_defecto || r.si.every(cumple)) {
-            if (r.texto) traza.push({ id: r.id, texto: texto(r.texto), norma: r.norma ? datos.fuentes[r.norma] : null });
+            if (r.texto) {
+              traza.push({
+                id: r.id,
+                hecho: h,
+                valor: r.entonces.valor,
+                etiqueta: (datos.etiquetas_hecho || {})[h] || h,
+                texto: texto(r.texto),
+                norma: r.norma ? datos.fuentes[r.norma] : null
+              });
+            }
             memo[h] = r.entonces.valor;
             return memo[h];
           }
@@ -108,6 +119,13 @@
       }
 
       const info = datos.regimenes[clave];
+      const ventasAnual = hechos.ventas_mes == null ? null : hechos.ventas_mes * 12;
+      const estados = { NRUS: 'neutro', RER: 'neutro', RMT: 'neutro', RG: 'neutro' };
+      if (memo.nrus_ok === 'no') estados.NRUS = 'no';
+      if (memo.rer_ok === 'no') estados.RER = 'no';
+      if (ventasAnual !== null && ventasAnual > K.rmt_limite_anio) estados.RMT = 'no';
+      (clave === 'RER_RMT' ? ['RER', 'RMT'] : [clave]).forEach(function (k) { estados[k] = 'recomendado'; });
+
       const res = {
         estado: 'completo',
         regimen: clave,
@@ -115,6 +133,8 @@
         explicacion: traza,
         noVerificado: noVerificado,
         comprobantes: info.comprobantes,
+        estados: estados,
+        fichas: (info.fichas || []).map(function (f) { return ficha(f); }),
         notas: info.notas.map(texto)
       };
       if (clave === 'NRUS') {
@@ -124,7 +144,49 @@
         res.cuota = cat.cuota;
         res.nombre = 'Nuevo RUS, categoría ' + cat.categoria + ' (cuota S/ ' + cat.cuota + ')';
       }
+      if (clave === 'RER_RMT' && ventasAnual !== null && ventasAnual <= K.rer_anio) {
+        res.comparacion = compararRerRmt(hechos.ventas_mes);
+      }
       return res;
+    }
+
+    function ficha(f) {
+      const d = datos.fichas[f];
+      return {
+        clave: f,
+        nombre: d.nombre,
+        filas: d.filas.map(function (x) { return { titulo: x.titulo, texto: texto(x.texto) }; }),
+        norma: datos.fuentes[d.norma]
+      };
+    }
+
+    /* RER vs RMT (solo impuesto a la renta, con las tasas oficiales de gob.pe).
+     * RER: 1,5 % de las ventas cada mes, impuesto final.
+     * RMT: 1 % adelantos + al año 10 % de la ganancia hasta 15 UIT (S/ 82 500).
+     * Con ventas hasta el límite del RER el RMT conviene si la ganancia del año
+     * es menor que rer_tasa / rmt_renta_t1 de las ventas del año (15 %). */
+    function compararRerRmt(ventasMes) {
+      const ventasAnio = ventasMes * 12;
+      const rerAnio = ventasAnio * K.rer_tasa / 100;
+      const umbral = rerAnio / (K.rmt_renta_t1 / 100);
+      return {
+        ventasAnio: ventasAnio,
+        rerMes: ventasMes * K.rer_tasa / 100,
+        rerAnio: rerAnio,
+        rmtAdelantoMes: ventasMes * K.rmt_cuenta_tasa / 100,
+        umbralGananciaAnio: umbral,
+        umbralPct: K.rer_tasa / K.rmt_renta_t1 * 100,
+        valido: umbral <= K.rmt_tramo
+      };
+    }
+
+    // Escalón de la escalera según las ventas del año (límites oficiales)
+    function escalonPorVentas(ventasMes) {
+      const a = ventasMes * 12;
+      if (a <= K.nrus_anio) return 'NRUS';
+      if (a <= K.rer_anio) return 'RER';
+      if (a <= K.rmt_limite_anio) return 'RMT';
+      return 'RG';
     }
 
     function limiteMensual(regimen) {
@@ -135,7 +197,16 @@
       return { nombre: r.nombre, mensual: r.mensual ? x : x / 12, nota: texto(r.nota) };
     }
 
-    return { inferir: inferir, limiteMensual: limiteMensual, constantes: K, texto: texto, datos: datos };
+    return {
+      inferir: inferir,
+      limiteMensual: limiteMensual,
+      compararRerRmt: compararRerRmt,
+      escalonPorVentas: escalonPorVentas,
+      escalera: datos.escalera,
+      constantes: K,
+      texto: texto,
+      datos: datos
+    };
   }
 
   /* ---------- 2. Lógica difusa ---------- */
@@ -193,15 +264,25 @@
     const superado = ventasMes > limiteMes;
     if (superado) nivel = 'alto';
 
+    // Meses hasta pasarse del límite si el crecimiento mensual se mantiene
+    let meses = null;
+    if (!superado && crecimientoPct > 0) {
+      meses = Math.floor(Math.log(limiteMes / ventasMes) / Math.log(1 + crecimientoPct / 100)) + 1;
+    }
+
     return {
       nivel: nivel,
       puntaje: Math.round(puntaje),
       usoPct: uso,
+      usoProyectadoPct: (proyeccion / limiteMes) * 100,
       proyeccion: proyeccion,
       limite: limiteMes,
       superado: superado,
       superaraProximoMes: !superado && proyeccion > limiteMes,
-      grados: fuerza
+      meses: meses,
+      grados: fuerza,
+      gradosUso: { bajo: USO.bajo(uso), medio: USO.medio(uso), alto: USO.alto(uso) },
+      gradosCrec: { bajo: CREC.bajo(crec), medio: CREC.medio(crec), alto: CREC.alto(crec) }
     };
   }
 
@@ -212,17 +293,21 @@
       const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
       return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
     }
-    function proximos(digito, hoy, n) {
+    function todas(digito) {
       const g = datos.grupos[String(digito)];
       if (!g) throw new Error('dígito inválido: ' + digito);
-      const todas = datos.periodos.map(function (p) { return { periodo: p.etiqueta, fecha: p.venc[g] }; });
-      const lista = todas.filter(function (f) { return f.fecha >= hoy; }).slice(0, n || 3);
-      lista.forEach(function (f) { f.dias = dias(hoy, f.fecha); });
+      return datos.periodos.map(function (p) { return { periodo: p.etiqueta, fecha: p.venc[g] }; });
+    }
+    function proximos(digito, hoy, n) {
+      const lista = todas(digito);
+      const futuros = lista.filter(function (f) { return f.fecha >= hoy; }).slice(0, n || 3);
+      futuros.forEach(function (f) { f.dias = dias(hoy, f.fecha); });
       return {
-        grupo: g,
-        proximos: lista,
-        ultimaFecha: todas[todas.length - 1].fecha,
-        sinDatos: lista.length === 0
+        grupo: datos.grupos[String(digito)],
+        proximos: futuros,
+        todas: lista.map(function (f) { return { periodo: f.periodo, fecha: f.fecha, pasada: f.fecha < hoy }; }),
+        ultimaFecha: lista[lista.length - 1].fecha,
+        sinDatos: futuros.length === 0
       };
     }
     function fecha(digito, etiqueta) {
@@ -252,7 +337,7 @@
       return { f: f, claves: tokens(f.claves.join(' ')) };
     });
     function responder(pregunta) {
-      const t = tokens(pregunta);
+      const t = tokens(pregunta).filter(function (w, i, a) { return a.indexOf(w) === i; }); // sin repetidas
       let mejor = null, mejorN = 0;
       indice.forEach(function (it) {
         let n = 0;
