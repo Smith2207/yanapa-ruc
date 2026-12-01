@@ -35,7 +35,14 @@
     <p class="aviso"><strong>Es una orientación, la decisión es tuya o de tu contador.</strong></p>
     <p id="actualizado" class="chico"></p>
     <p class="chico">No pedimos tu DNI ni tu RUC completo, y no guardamos tus respuestas.</p>
+    <div id="instalar" class="instalar" hidden>
+      <button id="btn-instalar" class="btn btn-sec" type="button" hidden>Instalar Yanapa RUC en este dispositivo</button>
+      <p id="ayuda-ios" class="chico" hidden>En iPhone o iPad: toca Compartir y luego “Agregar a inicio” para instalarla.</p>
+    </div>
   </footer>
+
+  <dialog id="detalle" class="detalle" aria-labelledby="detalle-titulo"></dialog>
+  <p id="aviso-vivo" class="solo-lectores" role="status" aria-live="polite"></p>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
     <button role="tab" id="t-regimen" aria-controls="p-regimen" aria-selected="true" data-panel="regimen">

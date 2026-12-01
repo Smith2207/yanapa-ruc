@@ -180,6 +180,18 @@
       };
     }
 
+    /* Renta anual total según la ganancia del año (ventas menos todos tus gastos).
+     * RER: 1,5 % de las ventas, impuesto final. RMT: 10 % de la ganancia hasta 15 UIT y 29,5 % el resto
+     * (los adelantos mensuales se descuentan, por eso no suman aparte). */
+    function costoRentaAnual(ventasMes, ganancia) {
+      const rer = ventasMes * 12 * K.rer_tasa / 100;
+      const t1 = Math.min(ganancia, K.rmt_tramo);
+      const t2 = Math.max(0, ganancia - K.rmt_tramo);
+      const rmt = t1 * K.rmt_renta_t1 / 100 + t2 * K.rmt_renta_t2 / 100;
+      const dif = rer - rmt;
+      return { rer: rer, rmt: rmt, masBarato: Math.abs(dif) < 0.5 ? 'igual' : dif > 0 ? 'RMT' : 'RER', ahorro: Math.abs(dif) };
+    }
+
     // Escalón de la escalera según las ventas del año (límites oficiales)
     function escalonPorVentas(ventasMes) {
       const a = ventasMes * 12;
@@ -201,7 +213,9 @@
       inferir: inferir,
       limiteMensual: limiteMensual,
       compararRerRmt: compararRerRmt,
+      costoRentaAnual: costoRentaAnual,
       escalonPorVentas: escalonPorVentas,
+      ficha: ficha,
       escalera: datos.escalera,
       constantes: K,
       texto: texto,
@@ -286,7 +300,37 @@
     };
   }
 
+  // Ventas de hoy a n meses si el crecimiento mensual se mantiene
+  function proyeccion(ventasMes, crecimientoPct, meses) {
+    const salida = [];
+    for (let m = 0; m <= meses; m++) {
+      salida.push({ mes: m, ventas: ventasMes * Math.pow(1 + crecimientoPct / 100, m) });
+    }
+    return salida;
+  }
+
   /* ---------- 3. Cronograma ---------- */
+
+  // Archivo de calendario (.ics) con las fechas elegidas; aviso un día antes. ahoraUTC: "20261201T120000Z"
+  function crearICS(eventos, ahoraUTC) {
+    function esc(t) { return String(t).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+    function ymd(iso) { return iso.replace(/-/g, ''); }
+    function siguiente(iso) {
+      const p = iso.split('-').map(Number);
+      const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1));
+      return d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2);
+    }
+    const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yanapa RUC//ES', 'CALSCALE:GREGORIAN'];
+    eventos.forEach(function (e) {
+      l.push('BEGIN:VEVENT', 'UID:' + e.uid + '@yanapa-ruc', 'DTSTAMP:' + ahoraUTC,
+        'DTSTART;VALUE=DATE:' + ymd(e.fecha), 'DTEND;VALUE=DATE:' + siguiente(e.fecha),
+        'SUMMARY:' + esc(e.titulo), 'DESCRIPTION:' + esc(e.descripcion),
+        'BEGIN:VALARM', 'TRIGGER:-P1D', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(e.titulo), 'END:VALARM', 'END:VEVENT');
+    });
+    l.push('END:VCALENDAR');
+    return l.join('\r\n') + '\r\n';
+  }
+
 
   function crearCronograma(datos) {
     function dias(a, b) {
@@ -362,6 +406,8 @@
     miles: miles,
     crearMotor: crearMotor,
     riesgoDifuso: riesgoDifuso,
+    proyeccion: proyeccion,
+    crearICS: crearICS,
     crearCronograma: crearCronograma,
     crearAsistente: crearAsistente
   };

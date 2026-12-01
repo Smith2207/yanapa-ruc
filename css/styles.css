@@ -281,3 +281,159 @@ details.ficha[open] summary::after { content: "−"; }
   .cuerpo { padding-left: 24px; padding-right: 24px; }
   main { margin-top: 0; }
 }
+
+/* =====================================================================
+   Versión 3: interactividad y diseño adaptable (celular, tablet, escritorio)
+   ===================================================================== */
+
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* escalera tocable */
+.esc-paso { cursor: pointer; outline: none; }
+.esc-paso:focus-visible .esc-escalon { stroke: var(--totora); stroke-width: 3; stroke-dasharray: none; }
+@media (hover: hover) {
+  .esc-paso:hover .esc-escalon { stroke: var(--totora); stroke-width: 2; stroke-dasharray: none; }
+  .btn:hover { filter: brightness(1.1); }
+  .btn-sec:hover { background: var(--papel); }
+  .digitos button:hover, .ejemplos button:hover { border-color: var(--lago); }
+  .tabs button:hover { color: var(--lago); }
+  details.ficha summary:hover { color: var(--lago); }
+}
+
+/* acciones en fila cuando hay sitio */
+.acciones-fila { display: grid; gap: 10px; }
+
+/* deslizadores */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 99px; background: var(--linea); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--lago); border: 5px solid var(--papel); box-shadow: 0 0 0 2px var(--lago); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 99px; background: var(--linea); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--lago); border: 5px solid var(--papel); box-shadow: 0 0 0 2px var(--lago); }
+input[type="range"]:focus-visible { outline: 3px solid var(--totora); outline-offset: 4px; border-radius: 99px; }
+
+/* comparador RER / RMT */
+.comparador { display: grid; gap: 8px; padding: 14px; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.comparador label { font-weight: 700; }
+.cifra-chica { font-size: 1.25rem; font-weight: 800; white-space: nowrap; }
+.comparador-res { display: grid; gap: 10px; }
+.duo-col.gana { border-color: var(--ok); box-shadow: inset 0 0 0 2px var(--ok); }
+
+/* riesgo en vivo */
+.vivo {
+  position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5; align-self: start;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 12px 14px;
+  background: var(--papel); border: 2px solid var(--linea); border-left-width: 8px; border-radius: var(--radio);
+  box-shadow: 0 6px 22px rgba(8, 24, 32, 0.22); font-weight: 600;
+}
+.vivo strong { font-size: 1.2rem; font-weight: 800; }
+.vivo.bajo { border-color: var(--ok); }
+.vivo.medio { border-color: var(--aviso); }
+.vivo.alto { border-color: var(--peligro); }
+.vivo.bajo strong { color: var(--ok); }
+.vivo.medio strong { color: var(--aviso); }
+.vivo.alto strong { color: var(--peligro); }
+.riesgo-detalle { display: grid; gap: 28px; }
+
+/* gráfico de 12 meses */
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gr-eje { stroke: var(--linea); stroke-width: 1.5; }
+.gr-limite { stroke: var(--peligro); stroke-width: 2; stroke-dasharray: 6 4; }
+.gr-linea { fill: none; stroke: var(--lago); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.gr-punto { fill: var(--peligro); stroke: var(--papel); stroke-width: 3; }
+
+/* hoja de detalle de un régimen */
+dialog.detalle {
+  border: 0; padding: 0; background: var(--papel); color: var(--tinta); width: 100%; max-width: 34rem;
+  margin: auto auto 0; max-height: 90vh; max-height: 90dvh; overflow: auto; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 50px rgba(0, 0, 0, 0.4);
+}
+dialog.detalle::backdrop { background: rgba(6, 20, 28, 0.62); }
+.detalle-in { padding: 20px 18px 24px; display: grid; gap: 14px; }
+.detalle-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.btn-cerrar { flex: none; min-width: 44px; min-height: 44px; border: 1px solid var(--linea); background: var(--niebla); border-radius: 50%; cursor: pointer; font-weight: 800; }
+.etiqueta-estado { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 99px; font-size: var(--t-chico); font-weight: 800; }
+.etiqueta-estado.recomendado { background: var(--totora); color: #2a1d00; }
+.etiqueta-estado.no { background: var(--peligro-fondo); color: var(--peligro); }
+@media (prefers-reduced-motion: no-preference) {
+  dialog.detalle[open] { animation: sube 0.22s ease-out; }
+  @keyframes sube { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+}
+
+.instalar { display: grid; gap: 8px; margin-top: 6px; }
+
+/* ---------- tablet y celular grande (640 px o más) ---------- */
+@media (min-width: 640px) {
+  main, .pie, .barra-in { max-width: 48rem; }
+  .hero { border-radius: 0 0 22px 22px; padding: 6px 28px 28px; }
+  .hero.compacto .hero-titulo, .hero .hero-titulo { font-size: var(--t-display); }
+  .hero.compacto .hero-texto { font-size: var(--t-base); }
+  .cuerpo { padding: 28px; }
+  .digitos { grid-template-columns: repeat(10, 1fr); }
+  .fichas.dos { grid-template-columns: 1fr 1fr; align-items: start; }
+  .acciones-fila { grid-template-columns: 1fr 1fr; }
+  .vivo { bottom: calc(76px + env(safe-area-inset-bottom)); }
+  dialog.detalle { margin: auto; border-radius: 18px; }
+}
+
+/* ---------- pantalla grande (1024 px o más): menú lateral y dos columnas ---------- */
+@media (min-width: 1024px) {
+  body { display: grid; grid-template-columns: 15.5rem minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding-bottom: 0; min-height: 100vh; min-height: 100dvh; }
+  .barra-sup { grid-column: 1 / -1; }
+  .barra-in { max-width: 84rem; padding: 12px 28px; }
+
+  .tabs {
+    grid-column: 1; grid-row: 2 / 4; position: sticky; top: 0; align-self: start; z-index: 2;
+    grid-template-columns: 1fr; align-content: start; gap: 6px; padding: 24px 14px; background: transparent;
+    border-top: 0; border-right: 1px solid var(--linea); min-height: calc(100vh - 56px);
+  }
+  .tabs button { grid-auto-flow: column; justify-content: start; justify-items: start; gap: 14px; min-height: 52px; padding: 0 16px; border-radius: var(--radio); font-size: 1.05rem; box-shadow: none; }
+  .tabs button[aria-selected="true"] { background: var(--papel); box-shadow: inset 5px 0 0 var(--totora); }
+  main { grid-column: 2; grid-row: 2; width: 100%; max-width: 78rem; margin: 0 auto; }
+  .pie { grid-column: 2; grid-row: 3; width: 100%; max-width: 78rem; padding: 28px 28px 36px; }
+
+  .vista { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; align-items: start; padding: 28px; }
+  .vista[hidden] { display: none; }
+  .hero { position: sticky; top: 24px; border-radius: 22px; padding: 30px; }
+  .hero-titulo, .hero.compacto .hero-titulo { font-size: clamp(2.2rem, 3vw, 3rem); }
+  .cuerpo { padding: 6px 0 0; }
+  .vivo { bottom: 20px; }
+  .opciones { max-width: 36rem; }
+  .acciones { max-width: 36rem; }
+  .acciones-fila { grid-template-columns: 1fr 1fr; }
+}
+
+@media (min-width: 1440px) {
+  body { font-size: 1.1875rem; }
+  main, .pie { max-width: 86rem; }
+  .vista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+}
+
+/* celular en horizontal: barra inferior más baja */
+@media (max-height: 500px) and (max-width: 1023px) {
+  .tabs button { min-height: 48px; grid-auto-flow: column; gap: 8px; justify-content: center; }
+  body { padding-bottom: 60px; }
+  .vivo { bottom: calc(56px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- impresión / guardar como PDF ---------- */
+@media print {
+  .barra-sup, .tabs, .acciones, .btn, .btn-link, .instalar, .esc-leyenda, dialog, .ejemplos, .comparador input[type="range"], .vivo, .sin-senal { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; display: block !important; padding: 0 !important; font-size: 11pt; }
+  main, .pie { max-width: none; }
+  .vista { display: block !important; padding: 0; }
+  .vista[hidden] { display: none !important; }
+  .hero { position: static; background: #fff; color: #000; border: 2px solid #000; border-radius: 8px; padding: 12px; }
+  .hero *, .hero-texto { color: #000 !important; }
+  .escalera text { fill: #000 !important; }
+  .esc-escalon { fill: #e4e4e4; }
+  .esc-escalon.neutro { fill: #bdbdbd; }
+  .esc-escalon.no { fill: none; stroke: #000; }
+  .esc-signo.no { fill: #000 !important; }
+  .cuerpo { padding: 12px 0; }
+  .bloque, details.ficha, .motivo { break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
+  .norma a::after { content: " (" attr(href) ")"; font-weight: 400; font-size: 9pt; }
+}
+
+/* la escalera no se estira de más en tablet */
+@media (min-width: 640px) { .escalera { max-width: 32rem; } }

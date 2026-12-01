@@ -40,6 +40,16 @@ GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es i
 | `tests/run-tests.js` | Los 5 casos de la sección 5, las 20 preguntas + 5 fuera de tema, el cronograma y los RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 3: adaptable a celular, tablet y computadora, y más interactiva
+
+- **Diseño adaptable:** en celular, barra de pestañas abajo y pregunta siempre visible; en tablet, columna más ancha y fichas en dos columnas; en pantallas grandes (1024 px o más), menú lateral y dos columnas (la escalera queda fija a la izquierda mientras respondes a la derecha). Probado a 375, 768 y 1280 px, en claro y oscuro, con teclado (flechas en el menú, Esc para cerrar) y con "reducir movimiento".
+- **Escalera tocable:** toca cualquier escalón (o usa Tab y Enter) y se abre una hoja con cómo funciona ese régimen: qué pagas cada mes y cada año, límites, comprobantes y la fuente oficial.
+- **Riesgo en vivo:** deslizadores y casillas sincronizados; el nivel se actualiza mientras mueves, con una barra fija que siempre se ve, el medidor de uso del límite y un gráfico de los próximos 12 meses con el mes en que pasarías el límite.
+- **Comparador RER/RMT:** mueve la ganancia anual y ve al instante cuánto pagas de renta en cada régimen (RMT: 10 % hasta S/ 82 500 y 29,5 % el resto; RER: 1,5 % de las ventas).
+- **Fechas:** botón para agregar tu próxima fecha al calendario del celular o la computadora (archivo `.ics` con aviso un día antes) y para descargar todas las que faltan. El archivo se genera en tu dispositivo.
+- **Resultado:** copiar resumen, imprimir o guardar como PDF (con las fichas abiertas y las fuentes escritas) e instalar la app (en iPhone o iPad se explica cómo).
+- **Preguntas:** Enter envía y Shift+Enter hace salto de línea.
+
 ## Versión 2 (02/12/2026): qué mejoró
 
 - **Escalera de regímenes:** los cuatro regímenes como escalones con sus límites oficiales; marca dónde caen tus ventas y qué regímenes quedaron descartados (✕) o recomendados (✓).

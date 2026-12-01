@@ -344,6 +344,71 @@ prueba('Cronograma: la lista del año marca como pasadas las fechas anteriores a
   igual(r.todas.filter((f) => !f.pasada).map((f) => f.fecha), ['2026-12-22', '2027-01-21']);
 });
 
+console.log('\nInteractivo · comparador, proyección y calendario');
+
+prueba('Comparador: con ganancia de S/ 54 000 y ventas de S/ 30 000 al mes, RER y RMT pagan lo mismo (S/ 5 400)', () => {
+  const k = motor.costoRentaAnual(30000, 54000);
+  igual([Math.round(k.rer), Math.round(k.rmt), k.masBarato], [5400, 5400, 'igual']);
+});
+
+prueba('Comparador: menos ganancia conviene el RMT, más ganancia conviene el RER', () => {
+  igual(motor.costoRentaAnual(30000, 20000).masBarato, 'RMT');
+  igual(motor.costoRentaAnual(30000, 120000).masBarato, 'RER');
+  igual(Math.round(motor.costoRentaAnual(30000, 20000).ahorro), 3400);
+});
+
+prueba('Comparador: sobre S/ 82 500 de ganancia el RMT paga 29,5 % por el exceso', () => {
+  // 82 500 al 10 % = 8 250; 17 500 al 29,5 % = 5 162,5 ; total 13 412,5
+  igual(Math.round(motor.costoRentaAnual(40000, 100000).rmt * 100) / 100, 13412.5);
+});
+
+prueba('Comparador: el RMT nunca baja cuando sube la ganancia (monotonía)', () => {
+  let previo = -1;
+  for (let g = 0; g <= 400000; g += 5000) {
+    const v = motor.costoRentaAnual(30000, g).rmt;
+    cierto(v >= previo, 'bajó en ' + g);
+    previo = v;
+  }
+});
+
+prueba('Proyección a 12 meses: 7 600 con 10 % de crecimiento supera 8 000 en el mes 1', () => {
+  const p = Y.proyeccion(7600, 10, 12);
+  igual(p.length, 13);
+  igual(p[0].ventas, 7600);
+  cierto(p[1].ventas > 8000 && p[0].ventas <= 8000, 'cruce en el mes 1');
+  igual(p.find((x) => x.ventas > 8000).mes, Y.riesgoDifuso(7600, 8000, 10).meses);
+});
+
+prueba('Calendario .ics: formato válido, fecha de fin al día siguiente y aviso un día antes', () => {
+  const ics = Y.crearICS([
+    { uid: 'ruc5-Nov-2026', fecha: '2026-12-22', titulo: 'Vence tu declaración, SUNAT', descripcion: 'Período Nov-2026; RUC 5' },
+    { uid: 'ruc5-Dic-2026', fecha: '2026-12-31', titulo: 'Fin de año', descripcion: 'x' }
+  ], '20261201T120000Z');
+  cierto(ics.startsWith('BEGIN:VCALENDAR\r\n') && ics.endsWith('END:VCALENDAR\r\n'), 'envoltura');
+  cierto(/DTSTART;VALUE=DATE:20261222\r\nDTEND;VALUE=DATE:20261223\r\n/.test(ics), 'inicio y fin');
+  cierto(/DTSTART;VALUE=DATE:20261231\r\nDTEND;VALUE=DATE:20270101\r\n/.test(ics), 'cambio de año');
+  cierto(/SUMMARY:Vence tu declaración\\, SUNAT/.test(ics), 'escapa comas');
+  cierto(/DESCRIPTION:Período Nov-2026\\; RUC 5/.test(ics), 'escapa punto y coma');
+  cierto(/TRIGGER:-P1D/.test(ics), 'aviso un día antes');
+  igual((ics.match(/BEGIN:VEVENT/g) || []).length, 2);
+  cierto(!/[^\r]\n/.test(ics), 'todas las líneas terminan en CRLF');
+});
+
+prueba('Calendario: las fechas del .ics salen del cronograma oficial (dígito 5, período Nov-2026 → 22 dic 2026)', () => {
+  const r = cronograma.proximos(5, '2026-12-01', 1).proximos[0];
+  igual([r.periodo, r.fecha], ['Nov-2026', '2026-12-22']);
+});
+
+prueba('Interfaz: hay hoja de detalle, aviso para lectores de pantalla, instalación y estilos de impresión', () => {
+  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(RAIZ, 'css/styles.css'), 'utf8');
+  cierto(/<dialog id="detalle"/.test(html), 'dialog');
+  cierto(/id="aviso-vivo"[^>]*aria-live/.test(html), 'aviso vivo');
+  cierto(/id="btn-instalar"/.test(html), 'instalar');
+  cierto(/@media print/.test(css), 'impresión');
+  ['(min-width: 640px)', '(min-width: 1024px)', '(min-width: 1440px)'].forEach((q) => cierto(css.indexOf(q) >= 0, 'falta ' + q));
+});
+
 console.log('\nRNF · No funcionales');
 
 prueba('RNF-01: 20 consultas completas tardan menos de 5 s (95 % bajo 5 s)', () => {
