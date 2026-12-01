@@ -1,0 +1,14 @@
+{
+  "name": "Yanapa RUC",
+  "short_name": "Yanapa RUC",
+  "description": "Asistente tributario para emprendedores y MYPES de Puno. Funciona sin señal.",
+  "lang": "es-PE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#0f5c4d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,283 @@
+/* Yanapa RUC · motor de inteligencia
+ *
+ * 1. Sistema experto con encadenamiento hacia atrás (como el Lab 5):
+ *    para demostrar la meta "regimen" se buscan las reglas que la concluyen y,
+ *    para cada condición, se demuestra el hecho (si es intermedio) o se pregunta
+ *    solo cuando falta. Es determinista: se vuelve a correr con los hechos conocidos.
+ * 2. Lógica difusa (Mamdani) para el riesgo de pasarse del límite.
+ * 3. Cronograma de vencimientos según el último dígito del RUC.
+ * 4. Asistente de preguntas libres: solo responde con fragmentos de documentos
+ *    de SUNAT; si ninguno calza, dice que no tiene esa información.
+ *
+ * Funciona igual en el navegador (window.Yanapa) y en Node (require).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Yanapa = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ---------- utilidades ---------- */
+
+  function miles(n) {
+    return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  }
+
+  function quitarTildes(s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  /* ---------- 1. Sistema experto ---------- */
+
+  function crearMotor(datos) {
+    const K = Object.assign({}, datos.constantes);
+    Object.keys(datos.constantes_calculadas || {}).forEach(function (n) {
+      K[n] = datos.constantes_calculadas[n].producto.reduce(function (a, c) { return a * K[c]; }, 1);
+    });
+    const derivados = datos.derivados || {};
+    const intermedios = {};
+    datos.reglas.forEach(function (r) { intermedios[r.entonces.hecho] = true; });
+
+    function texto(t) {
+      return t.replace(/\{(\w+)\}/g, function (_, k) { return k in K ? miles(K[k]) : '{' + k + '}'; });
+    }
+
+    function base(h) { return derivados[h] ? derivados[h].de : h; }
+
+    function inferir(hechos, meta) {
+      meta = meta || 'regimen';
+      const traza = [];
+      const noVerificado = [];
+      const memo = {};
+
+      function pedir(h, opcional) {
+        const e = new Error('falta ' + h);
+        e.falta = { hecho: h, opcional: !!opcional };
+        throw e;
+      }
+
+      function valor(h, opcional) {
+        if (derivados[h]) {
+          const v = valor(derivados[h].de, opcional);
+          return v === null ? null : v * derivados[h].por;
+        }
+        if (intermedios[h]) return demostrar(h);
+        if (hechos[h] === undefined) pedir(h, opcional);
+        return hechos[h]; // null = "no sé"
+      }
+
+      function cumple(c) {
+        const v = valor(c.hecho, c.opcional);
+        if (v === null) {
+          if (noVerificado.indexOf(base(c.hecho)) < 0) noVerificado.push(base(c.hecho));
+          return false;
+        }
+        const ref = typeof c.valor === 'string' && c.valor.charAt(0) === '@' ? K[c.valor.slice(1)] : c.valor;
+        switch (c.op) {
+          case '=': return v === ref;
+          case '>': return v > ref;
+          case '>=': return v >= ref;
+          case '<': return v < ref;
+          case '<=': return v <= ref;
+          case 'en': return ref.indexOf(v) >= 0;
+          default: throw new Error('operador desconocido ' + c.op);
+        }
+      }
+
+      function demostrar(h) {
+        if (h in memo) return memo[h];
+        for (let i = 0; i < datos.reglas.length; i++) {
+          const r = datos.reglas[i];
+          if (r.entonces.hecho !== h) continue;
+          if (r.por_defecto || r.si.every(cumple)) {
+            if (r.texto) traza.push({ id: r.id, texto: texto(r.texto), norma: r.norma ? datos.fuentes[r.norma] : null });
+            memo[h] = r.entonces.valor;
+            return memo[h];
+          }
+        }
+        throw new Error('no se pudo demostrar ' + h);
+      }
+
+      let clave;
+      try {
+        clave = demostrar(meta);
+      } catch (e) {
+        if (!e.falta) throw e;
+        const p = datos.preguntas[e.falta.hecho];
+        return Object.assign({ estado: 'pregunta', hecho: e.falta.hecho, opcional: e.falta.opcional }, p);
+      }
+
+      const info = datos.regimenes[clave];
+      const res = {
+        estado: 'completo',
+        regimen: clave,
+        nombre: info.nombre,
+        explicacion: traza,
+        noVerificado: noVerificado,
+        comprobantes: info.comprobantes,
+        notas: info.notas.map(texto)
+      };
+      if (clave === 'NRUS') {
+        const mayor = Math.max(hechos.ventas_mes, hechos.compras_mes);
+        const cat = datos.nrus_categorias.find(function (c) { return mayor <= c.hasta; });
+        res.categoria = cat.categoria;
+        res.cuota = cat.cuota;
+        res.nombre = 'Nuevo RUS, categoría ' + cat.categoria + ' (cuota S/ ' + cat.cuota + ')';
+      }
+      return res;
+    }
+
+    function limiteMensual(regimen) {
+      const r = datos.riesgo.limites_mensuales[regimen];
+      if (!r) throw new Error('régimen desconocido ' + regimen);
+      const v = r.mensual || r.anual;
+      const x = typeof v === 'string' ? K[v.slice(1)] : v;
+      return { nombre: r.nombre, mensual: r.mensual ? x : x / 12, nota: texto(r.nota) };
+    }
+
+    return { inferir: inferir, limiteMensual: limiteMensual, constantes: K, texto: texto, datos: datos };
+  }
+
+  /* ---------- 2. Lógica difusa ---------- */
+
+  function izq(x, c, d) { return x <= c ? 1 : x >= d ? 0 : (d - x) / (d - c); }
+  function der(x, a, b) { return x >= b ? 1 : x <= a ? 0 : (x - a) / (b - a); }
+  function tri(x, a, b, c) { return x <= a || x >= c ? 0 : x <= b ? (x - a) / (b - a) : (c - x) / (c - b); }
+
+  const USO = {
+    bajo: function (x) { return izq(x, 50, 75); },
+    medio: function (x) { return tri(x, 50, 75, 95); },
+    alto: function (x) { return der(x, 75, 95); }
+  };
+  const CREC = {
+    bajo: function (x) { return izq(x, 2, 5); },
+    medio: function (x) { return tri(x, 2, 6, 10); },
+    alto: function (x) { return der(x, 6, 10); }
+  };
+  const RIESGO = {
+    bajo: function (x) { return izq(x, 20, 45); },
+    medio: function (x) { return tri(x, 25, 50, 75); },
+    alto: function (x) { return der(x, 55, 80); }
+  };
+  // [uso, crecimiento] -> riesgo
+  const REGLAS_DIFUSAS = [
+    ['bajo', 'bajo', 'bajo'], ['bajo', 'medio', 'bajo'], ['bajo', 'alto', 'medio'],
+    ['medio', 'bajo', 'bajo'], ['medio', 'medio', 'medio'], ['medio', 'alto', 'alto'],
+    ['alto', 'bajo', 'medio'], ['alto', 'medio', 'alto'], ['alto', 'alto', 'alto']
+  ];
+  const ORDEN = ['bajo', 'medio', 'alto'];
+
+  function riesgoDifuso(ventasMes, limiteMes, crecimientoPct) {
+    const uso = (ventasMes / limiteMes) * 100;
+    const crec = Math.max(0, crecimientoPct);
+    const proyeccion = ventasMes * (1 + crecimientoPct / 100);
+
+    const fuerza = { bajo: 0, medio: 0, alto: 0 };
+    REGLAS_DIFUSAS.forEach(function (r) {
+      const f = Math.min(USO[r[0]](uso), CREC[r[1]](crec));
+      if (f > fuerza[r[2]]) fuerza[r[2]] = f;
+    });
+
+    let num = 0, den = 0;
+    for (let x = 0; x <= 100; x++) {
+      let m = 0;
+      ORDEN.forEach(function (n) { m = Math.max(m, Math.min(fuerza[n], RIESGO[n](x))); });
+      num += x * m;
+      den += m;
+    }
+    const puntaje = den ? num / den : 0;
+
+    let nivel = 'bajo';
+    ORDEN.forEach(function (n) { if (fuerza[n] > 0 && fuerza[n] >= fuerza[nivel]) nivel = n; });
+
+    const superado = ventasMes > limiteMes;
+    if (superado) nivel = 'alto';
+
+    return {
+      nivel: nivel,
+      puntaje: Math.round(puntaje),
+      usoPct: uso,
+      proyeccion: proyeccion,
+      limite: limiteMes,
+      superado: superado,
+      superaraProximoMes: !superado && proyeccion > limiteMes,
+      grados: fuerza
+    };
+  }
+
+  /* ---------- 3. Cronograma ---------- */
+
+  function crearCronograma(datos) {
+    function dias(a, b) {
+      const pa = a.split('-').map(Number), pb = b.split('-').map(Number);
+      return Math.round((Date.UTC(pb[0], pb[1] - 1, pb[2]) - Date.UTC(pa[0], pa[1] - 1, pa[2])) / 86400000);
+    }
+    function proximos(digito, hoy, n) {
+      const g = datos.grupos[String(digito)];
+      if (!g) throw new Error('dígito inválido: ' + digito);
+      const todas = datos.periodos.map(function (p) { return { periodo: p.etiqueta, fecha: p.venc[g] }; });
+      const lista = todas.filter(function (f) { return f.fecha >= hoy; }).slice(0, n || 3);
+      lista.forEach(function (f) { f.dias = dias(hoy, f.fecha); });
+      return {
+        grupo: g,
+        proximos: lista,
+        ultimaFecha: todas[todas.length - 1].fecha,
+        sinDatos: lista.length === 0
+      };
+    }
+    function fecha(digito, etiqueta) {
+      const g = datos.grupos[String(digito)];
+      const p = datos.periodos.find(function (x) { return x.etiqueta === etiqueta; });
+      return p ? p.venc[g] : null;
+    }
+    return { proximos: proximos, fecha: fecha, datos: datos };
+  }
+
+  /* ---------- 4. Preguntas libres (solo con fuente) ---------- */
+
+  const MUY_COMUNES = { que: 1, los: 1, las: 1, una: 1, uno: 1, del: 1, con: 1, por: 1, para: 1, como: 1, cual: 1, cuales: 1, mis: 1, sus: 1, hay: 0, puedo: 1, tengo: 1 };
+
+  function tokens(s) {
+    return quitarTildes(s).replace(/[^a-z0-9ñ\s]/g, ' ').split(/\s+/).filter(function (t) {
+      return t.length > 2 && !MUY_COMUNES[t];
+    });
+  }
+  function igual(a, b) {
+    if (a === b) return true;
+    return a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5);
+  }
+
+  function crearAsistente(datos) {
+    const indice = datos.fragmentos.map(function (f) {
+      return { f: f, claves: tokens(f.claves.join(' ')) };
+    });
+    function responder(pregunta) {
+      const t = tokens(pregunta);
+      let mejor = null, mejorN = 0;
+      indice.forEach(function (it) {
+        let n = 0;
+        t.forEach(function (w) { if (it.claves.some(function (c) { return igual(w, c); })) n++; });
+        if (n > mejorN) { mejorN = n; mejor = it.f; }
+      });
+      if (mejor && mejorN >= 2) {
+        return { encontrado: true, texto: mejor.texto, fuente: mejor.fuente, url: mejor.url, id: mejor.id };
+      }
+      return {
+        encontrado: false,
+        texto: 'No tengo esa información. Solo puedo responder sobre regímenes tributarios, comprobantes y fechas de declaración. Consulta en SUNAT o con un contador.',
+        fuente: 'Orientación tributaria de SUNAT',
+        url: datos.enlace_sunat,
+        id: null
+      };
+    }
+    return { responder: responder };
+  }
+
+  return {
+    miles: miles,
+    crearMotor: crearMotor,
+    riesgoDifuso: riesgoDifuso,
+    crearCronograma: crearCronograma,
+    crearAsistente: crearAsistente
+  };
+});
