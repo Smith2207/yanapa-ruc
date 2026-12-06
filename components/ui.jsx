@@ -14,7 +14,7 @@ export const suave = { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] };
 export function cx(...c) { return c.filter(Boolean).join(' '); }
 
 const VARIANTES = {
-  primario: 'boton-luz relative overflow-hidden bg-brand text-brand-ink shadow-[0_8px_20px_-8px_rgb(81_54_232/0.6)] hover:bg-brand-2',
+  primario: 'boton-luz relative overflow-hidden bg-brand text-brand-ink shadow-[0_8px_20px_-8px_rgb(29_78_216/0.6)] hover:bg-brand-2',
   secundario: 'bg-surface text-brand border-2 border-brand/30 hover:border-brand',
   suave: 'bg-brand-soft text-brand hover:bg-brand-soft/70',
   fantasma: 'bg-transparent text-ink-2 underline underline-offset-4 hover:text-ink',
@@ -237,7 +237,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
     <AnimatePresence>
       {abierta && (
         <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center no-imprimir" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <motion.div className="absolute inset-0 bg-[#0b0820]/60 backdrop-blur-sm" onClick={onCerrar} />
+          <motion.div className="absolute inset-0 bg-[#0b1220]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0 }} transition={resorte}
             className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
@@ -275,7 +275,7 @@ export function celebrar() {
   const capa = document.createElement('div');
   capa.className = 'confeti';
   capa.setAttribute('aria-hidden', 'true');
-  const colores = ['#5136e8', '#00b8a9', '#12a150', '#ffc566', '#8c7cff'];
+  const colores = ['#1d4ed8', '#00b8a9', '#12a150', '#ffc566', '#60a5fa'];
   for (let i = 0; i < 34; i++) {
     const p = document.createElement('i');
     p.style.left = Math.round(Math.random() * 100) + '%';

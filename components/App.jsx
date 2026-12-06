@@ -45,7 +45,7 @@ function Logo() {
   return (
     <a href="./" className="flex items-center gap-2.5 no-underline text-ink" aria-label="Yanapa RUC, ir al inicio">
       <svg viewBox="0 0 64 64" className="size-9 rounded-xl" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#1f1560" /><stop offset="1" stopColor="#5136e8" /></linearGradient></defs>
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0b1f3a" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient></defs>
         <rect width="64" height="64" rx="16" fill="url(#lg)" />
         <path d="M12 50V41h10v-9h10v-9h10v-7h10v34z" fill="#fff" fillOpacity=".22" />
         <path d="M42 50V23h10v27z" fill="#2bd4c5" />
@@ -172,7 +172,7 @@ export default function App() {
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
               {sinSenal && <span className="rounded-full bg-warn-soft px-3 py-1 text-sm font-bold text-warn" role="status">Sin señal</span>}
               <motion.button type="button" onClick={() => abrir('planes')} whileTap={{ scale: 0.96 }}
-                className="rounded-full bg-gradient-to-r from-brand to-[var(--hero-3)] px-4 py-2 font-bold text-white shadow-[0_8px_20px_-8px_rgb(81_54_232/0.7)] cursor-pointer">
+                className="rounded-full bg-gradient-to-r from-brand to-[var(--hero-3)] px-4 py-2 font-bold text-white shadow-[0_8px_20px_-8px_rgb(29_78_216/0.7)] cursor-pointer">
                 Planes
               </motion.button>
             </div>

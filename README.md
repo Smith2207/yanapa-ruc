@@ -43,6 +43,12 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.5: paleta azul y respuestas a “¿cuál me conviene?”
+
+- **Paleta nueva:** azul sobrio con grises neutros en lugar del morado (claro y oscuro), con el turquesa como acento. Se actualizaron los íconos de la app (PNG regenerados con `sharp`), el color del navegador y el manifiesto. La prueba de contraste WCAG AA sigue pasando.
+- **Preguntar responde comparaciones:** “¿Cuál me conviene, NRUS o RUC?” ahora aclara que el RUC no es un régimen (es tu número de contribuyente) y compara Nuevo RUS con RER; también “¿Qué régimen me conviene?” y “¿NRUS o RER?”. Estas respuestas traen el botón “Ver cuál me toca”.
+- Si la pregunta es tributaria pero no hay respuesta exacta, ya no corta con “No tengo esa información”: lo dice, sugiere cómo preguntar y lleva a Mi régimen. Para temas que no son de SUNAT sigue diciendo que no tiene la información.
+
 ## Versión 7.4: íconos de línea
 
 - Los emojis se cambiaron por íconos de línea finos y uniformes (Lucide, licencia ISC, empaquetados dentro de la app: funcionan sin señal y se ven igual en todos los celulares). Van en la barra de pestañas, las opciones de las preguntas, los beneficios de Mi contador, las marcas de listo/descartado y las animaciones.

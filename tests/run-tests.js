@@ -768,5 +768,16 @@ prueba('Íconos: de línea y uniformes (Lucide, dentro de la app), sin emojis en
   cierto(/from 'lucide-react'/.test(leerTexto('components/App.jsx')), 'la barra de pestañas usa los íconos de línea');
 });
 
+prueba('Preguntar: responde “¿cuál me conviene?” y aclara que el RUC no es un régimen', () => {
+  const A = Y.crearAsistente(require(path.join(RAIZ, 'data/fragmentos.json')));
+  const casos = [['CUAL ME CONVIENE NRUS O RUC?', 'ruc-o-regimen'], ['nrus o ruc', 'ruc-o-regimen'], ['¿Me conviene el NRUS o el RER?', 'nrus-o-rer'],
+    ['¿Qué régimen me conviene?', 'cual-conviene'], ['¿Cuántos regímenes hay?', 'regimenes'], ['¿RER o RMT, cuál es mejor?', 'rer-o-rmt']];
+  casos.forEach(([q, id]) => igual(A.responder(q).id, id, q));
+  igual(A.responder('¿Qué régimen me conviene?').accion, 'regimen');
+  const tema = A.responder('¿Cómo funcionan las detracciones del IGV en mi rubro?');
+  cierto(!tema.encontrado && /Mi régimen/.test(tema.texto), 'tema tributario sin respuesta exacta: orienta en vez de cortar');
+  cierto(/No tengo esa información/.test(A.responder('¿Quién gana el partido?').texto), 'fuera de tema: lo dice');
+});
+
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');
 process.exit(fallaron ? 1 : 0);

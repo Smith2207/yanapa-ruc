@@ -75,7 +75,7 @@ export function Animacion({ id, className }) {
   return (
     <div ref={ref} className={cx('mt-4 grid gap-2', className)}>
       <p className="sr-only">{'Animación: ' + clip.titulo + '. ' + escenas.map((e) => e.texto).join(' ')}</p>
-      <div className="relative @container aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#0b0820]/25 ring-1 ring-white/15 select-none">
+      <div className="relative @container aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#0b1220]/25 ring-1 ring-white/15 select-none">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={i + '-' + vuelta} className="absolute inset-0" aria-hidden="true"
             initial={{ opacity: 0, scale: 1.04, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
@@ -88,7 +88,7 @@ export function Animacion({ id, className }) {
         <AnimatePresence>
           {pausa && (
             <motion.span initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={resorte}
-              className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#17142b]" aria-hidden="true">
+              className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-[#0f172a]" aria-hidden="true">
               En pausa · toca para seguir
             </motion.span>
           )}

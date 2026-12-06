@@ -53,7 +53,7 @@ export function PlanesContenido({ sinSelector }) {
           return (
             <motion.div key={p.nombre} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: esReco ? -4 : 0, scale: esReco ? 1.01 : 1 }} transition={{ ...resorte, delay: quien ? 0 : i * 0.06 }}
               className={cx('relative grid content-start gap-3 rounded-3xl border-2 p-5',
-                esReco ? 'border-brand bg-surface shadow-[0_20px_40px_-20px_rgb(81_54_232/0.5)]' : destacado ? 'border-brand/30 bg-gradient-to-b from-brand-soft/60 to-surface' : 'border-line bg-surface')}>
+                esReco ? 'border-brand bg-surface shadow-[0_20px_40px_-20px_rgb(29_78_216/0.5)]' : destacado ? 'border-brand/30 bg-gradient-to-b from-brand-soft/60 to-surface' : 'border-line bg-surface')}>
               {esReco && <Chip tono="marca" className="justify-self-start">Recomendado para ti</Chip>}
               {!esReco && destacado && <Chip tono="acento" className="justify-self-start">El más completo</Chip>}
               <h3 className="text-2xl font-extrabold">{p.nombre}</h3>
