@@ -16,7 +16,8 @@ export const metadata = {
   title: 'Yanapa RUC',
   description: 'Qué régimen te corresponde, qué comprobantes emitir, cuándo declarar y cuánto pagar. Para emprendedores y MYPES de Puno. Funciona sin señal.',
   manifest: '/manifest.json',
-  icons: { icon: '/icon.svg' }
+  icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
+  appleWebApp: { capable: true, title: 'Yanapa RUC', statusBarStyle: 'default' }
 };
 
 export const viewport = {

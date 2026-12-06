@@ -685,6 +685,7 @@ prueba('Instalable: manifiesto con íconos PNG 192 y 512 (y maskable) e ícono p
   ['/icon-192.png', '/icon-512.png'].forEach((s) => cierto(m.icons.some((i) => i.src === s) && fs.existsSync(path.join(RAIZ, 'public', s)), 'falta ' + s));
   cierto(m.icons.some((i) => i.purpose === 'maskable'), 'ícono maskable');
   cierto(fs.existsSync(path.join(RAIZ, 'app/apple-icon.png')), 'ícono de iPhone');
+  cierto(/apple: '\/apple-icon\.png'/.test(leerTexto('app/layout.jsx')), 'la página enlaza el ícono de iPhone (apple-touch-icon)');
   cierto(fs.existsSync(path.join(RAIZ, 'app/not-found.jsx')), 'página 404 propia');
 });
 
