@@ -1,6 +1,6 @@
 {
-  "version": "2026-12-02",
-  "actualizado": "2026-12-02",
+  "version": "2026-12-05",
+  "actualizado": "2026-12-05",
   "aviso": "Es una orientación, la decisión es tuya o de tu contador.",
   "fuentes": {
     "gob280": {
@@ -30,6 +30,18 @@
     "rer_actividades": {
       "texto": "SUNAT: actividades no comprendidas en el RER",
       "url": "https://www.gob.pe/7830-regimen-especial-de-renta-rer-actividades-no-comprendidas-en-el-rer"
+    },
+    "nrus_pagina": {
+      "texto": "SUNAT: Nuevo RUS (gob.pe)",
+      "url": "https://www.gob.pe/6988"
+    },
+    "rer_pago": {
+      "texto": "SUNAT: declarar y pagar en el RER (gob.pe)",
+      "url": "https://www.gob.pe/1165"
+    },
+    "rmt_pago": {
+      "texto": "SUNAT: declarar y pagar en el RMT (gob.pe)",
+      "url": "https://www.gob.pe/1172"
     }
   },
   "constantes": {
@@ -52,17 +64,46 @@
     "rg_renta": 29.5
   },
   "constantes_calculadas": {
-    "rmt_limite_anio": { "producto": ["rmt_uit", "uit"] },
-    "rmt_cuenta_anio": { "producto": ["rmt_cuenta_uit", "uit"] },
-    "rmt_tramo": { "producto": ["rmt_tramo_uit", "uit"] }
+    "rmt_limite_anio": {
+      "producto": [
+        "rmt_uit",
+        "uit"
+      ]
+    },
+    "rmt_cuenta_anio": {
+      "producto": [
+        "rmt_cuenta_uit",
+        "uit"
+      ]
+    },
+    "rmt_tramo": {
+      "producto": [
+        "rmt_tramo_uit",
+        "uit"
+      ]
+    }
   },
   "derivados": {
-    "ventas_anual": { "de": "ventas_mes", "por": 12 },
-    "compras_anual": { "de": "compras_mes", "por": 12 }
+    "ventas_anual": {
+      "de": "ventas_mes",
+      "por": 12
+    },
+    "compras_anual": {
+      "de": "compras_mes",
+      "por": 12
+    }
   },
   "nrus_categorias": [
-    { "categoria": 1, "hasta": 5000, "cuota": 20 },
-    { "categoria": 2, "hasta": 8000, "cuota": 50 }
+    {
+      "categoria": 1,
+      "hasta": 5000,
+      "cuota": 20
+    },
+    {
+      "categoria": 2,
+      "hasta": 8000,
+      "cuota": 50
+    }
   ],
   "preguntas": {
     "tipo_persona": {
@@ -70,8 +111,14 @@
       "ayuda": "Empresa = persona jurídica (SAC, EIRL, SRL...). Si el negocio está a tu nombre, es persona natural.",
       "tipo": "opcion",
       "opciones": [
-        { "valor": "natural", "texto": "Persona natural" },
-        { "valor": "juridica", "texto": "Empresa (persona jurídica)" }
+        {
+          "valor": "natural",
+          "texto": "Persona natural"
+        },
+        {
+          "valor": "juridica",
+          "texto": "Empresa (persona jurídica)"
+        }
       ]
     },
     "ventas_mes": {
@@ -85,8 +132,14 @@
       "ayuda": "Por ejemplo empresas, agencias o instituciones que necesitan sustentar gasto o crédito fiscal. Si solo vendes a personas que no la piden, responde No.",
       "tipo": "opcion",
       "opciones": [
-        { "valor": "si", "texto": "Sí, me piden factura" },
-        { "valor": "no", "texto": "No, solo a consumidores finales" }
+        {
+          "valor": "si",
+          "texto": "Sí, me piden factura"
+        },
+        {
+          "valor": "no",
+          "texto": "No, solo a consumidores finales"
+        }
       ]
     },
     "compras_mes": {
@@ -111,124 +164,289 @@
   "reglas": [
     {
       "id": "N1",
-      "si": [{ "hecho": "tipo_persona", "op": "=", "valor": "juridica" }],
-      "entonces": { "hecho": "nrus_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "tipo_persona",
+          "op": "=",
+          "valor": "juridica"
+        }
+      ],
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "no"
+      },
       "texto": "Eres una empresa (persona jurídica) y el Nuevo RUS es solo para personas naturales.",
       "norma": "gob280"
     },
     {
       "id": "N2",
-      "si": [{ "hecho": "ventas_mes", "op": ">", "valor": "@nrus_mes" }],
-      "entonces": { "hecho": "nrus_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "ventas_mes",
+          "op": ">",
+          "valor": "@nrus_mes"
+        }
+      ],
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "no"
+      },
       "texto": "Tus ventas del mes pasan de S/ {nrus_mes}, el límite del Nuevo RUS.",
       "norma": "gob280"
     },
     {
       "id": "N3",
-      "si": [{ "hecho": "pide_factura", "op": "=", "valor": "si" }],
-      "entonces": { "hecho": "nrus_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "pide_factura",
+          "op": "=",
+          "valor": "si"
+        }
+      ],
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "no"
+      },
       "texto": "Tus clientes te piden factura y el Nuevo RUS solo permite boletas y tickets.",
       "norma": "gob280"
     },
     {
       "id": "N4",
-      "si": [{ "hecho": "compras_mes", "op": ">", "valor": "@nrus_mes" }],
-      "entonces": { "hecho": "nrus_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "compras_mes",
+          "op": ">",
+          "valor": "@nrus_mes"
+        }
+      ],
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "no"
+      },
       "texto": "Tus compras del mes pasan de S/ {nrus_mes}, el límite del Nuevo RUS.",
       "norma": "gob280"
     },
     {
       "id": "N4b",
-      "si": [{ "hecho": "activos_fijos", "op": ">", "valor": "@nrus_activos", "opcional": true }],
-      "entonces": { "hecho": "nrus_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "activos_fijos",
+          "op": ">",
+          "valor": "@nrus_activos",
+          "opcional": true
+        }
+      ],
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "no"
+      },
       "texto": "Tus equipos y herramientas valen más de S/ {nrus_activos}, el máximo del Nuevo RUS (sin contar predios ni vehículos).",
       "norma": "gob280"
     },
     {
       "id": "N5",
       "si": [
-        { "hecho": "tipo_persona", "op": "=", "valor": "natural" },
-        { "hecho": "pide_factura", "op": "=", "valor": "no" },
-        { "hecho": "ventas_mes", "op": "<=", "valor": "@nrus_mes" },
-        { "hecho": "compras_mes", "op": "<=", "valor": "@nrus_mes" }
+        {
+          "hecho": "tipo_persona",
+          "op": "=",
+          "valor": "natural"
+        },
+        {
+          "hecho": "pide_factura",
+          "op": "=",
+          "valor": "no"
+        },
+        {
+          "hecho": "ventas_mes",
+          "op": "<=",
+          "valor": "@nrus_mes"
+        },
+        {
+          "hecho": "compras_mes",
+          "op": "<=",
+          "valor": "@nrus_mes"
+        }
       ],
-      "entonces": { "hecho": "nrus_ok", "valor": "si" },
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "si"
+      },
       "texto": "Cumples las condiciones del Nuevo RUS: persona natural, sin facturas, y ventas y compras de hasta S/ {nrus_mes} al mes (S/ {nrus_anio} al año).",
       "norma": "gob280"
     },
     {
       "id": "N0",
       "por_defecto": true,
-      "entonces": { "hecho": "nrus_ok", "valor": "no" }
+      "entonces": {
+        "hecho": "nrus_ok",
+        "valor": "no"
+      }
     },
     {
       "id": "E1",
-      "si": [{ "hecho": "ventas_anual", "op": ">", "valor": "@rer_anio" }],
-      "entonces": { "hecho": "rer_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "ventas_anual",
+          "op": ">",
+          "valor": "@rer_anio"
+        }
+      ],
+      "entonces": {
+        "hecho": "rer_ok",
+        "valor": "no"
+      },
       "texto": "Tus ventas al año (ventas del mes × 12) pasan de S/ {rer_anio}, el límite del RER.",
       "norma": "rer"
     },
     {
       "id": "E2",
-      "si": [{ "hecho": "compras_anual", "op": ">", "valor": "@rer_anio", "opcional": true }],
-      "entonces": { "hecho": "rer_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "compras_anual",
+          "op": ">",
+          "valor": "@rer_anio",
+          "opcional": true
+        }
+      ],
+      "entonces": {
+        "hecho": "rer_ok",
+        "valor": "no"
+      },
       "texto": "Tus compras al año (compras del mes × 12) pasan de S/ {rer_anio}, el límite del RER.",
       "norma": "rer"
     },
     {
       "id": "E2b",
-      "si": [{ "hecho": "activos_fijos", "op": ">", "valor": "@rer_activos", "opcional": true }],
-      "entonces": { "hecho": "rer_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "activos_fijos",
+          "op": ">",
+          "valor": "@rer_activos",
+          "opcional": true
+        }
+      ],
+      "entonces": {
+        "hecho": "rer_ok",
+        "valor": "no"
+      },
       "texto": "Tus equipos y herramientas valen más de S/ {rer_activos}, el máximo del RER (sin contar predios ni vehículos).",
       "norma": "rer"
     },
     {
       "id": "E3",
-      "si": [{ "hecho": "trabajadores", "op": ">", "valor": "@rer_trabajadores", "opcional": true }],
-      "entonces": { "hecho": "rer_ok", "valor": "no" },
+      "si": [
+        {
+          "hecho": "trabajadores",
+          "op": ">",
+          "valor": "@rer_trabajadores",
+          "opcional": true
+        }
+      ],
+      "entonces": {
+        "hecho": "rer_ok",
+        "valor": "no"
+      },
       "texto": "Tienes más de {rer_trabajadores} personas por turno, el máximo del RER.",
       "norma": "rer"
     },
     {
       "id": "E4",
       "si": [
-        { "hecho": "ventas_anual", "op": "<=", "valor": "@rer_anio" },
-        { "hecho": "compras_anual", "op": "<=", "valor": "@rer_anio", "opcional": true },
-        { "hecho": "activos_fijos", "op": "<=", "valor": "@rer_activos", "opcional": true },
-        { "hecho": "trabajadores", "op": "<=", "valor": "@rer_trabajadores", "opcional": true }
+        {
+          "hecho": "ventas_anual",
+          "op": "<=",
+          "valor": "@rer_anio"
+        },
+        {
+          "hecho": "compras_anual",
+          "op": "<=",
+          "valor": "@rer_anio",
+          "opcional": true
+        },
+        {
+          "hecho": "activos_fijos",
+          "op": "<=",
+          "valor": "@rer_activos",
+          "opcional": true
+        },
+        {
+          "hecho": "trabajadores",
+          "op": "<=",
+          "valor": "@rer_trabajadores",
+          "opcional": true
+        }
       ],
-      "entonces": { "hecho": "rer_ok", "valor": "si" },
+      "entonces": {
+        "hecho": "rer_ok",
+        "valor": "si"
+      },
       "texto": "Cumples los límites del RER: ventas y compras de hasta S/ {rer_anio} al año, equipos de hasta S/ {rer_activos} y hasta {rer_trabajadores} personas por turno.",
       "norma": "rer"
     },
     {
       "id": "E5",
       "por_defecto": true,
-      "entonces": { "hecho": "rer_ok", "valor": "posible" }
+      "entonces": {
+        "hecho": "rer_ok",
+        "valor": "posible"
+      }
     },
     {
       "id": "G1",
-      "si": [{ "hecho": "nrus_ok", "op": "=", "valor": "si" }],
-      "entonces": { "hecho": "regimen", "valor": "NRUS" },
+      "si": [
+        {
+          "hecho": "nrus_ok",
+          "op": "=",
+          "valor": "si"
+        }
+      ],
+      "entonces": {
+        "hecho": "regimen",
+        "valor": "NRUS"
+      },
       "texto": "Puedes estar en el Nuevo RUS: es el régimen más simple, con cuota fija."
     },
     {
       "id": "G2",
-      "si": [{ "hecho": "rer_ok", "op": "en", "valor": ["si", "posible"] }],
-      "entonces": { "hecho": "regimen", "valor": "RER_RMT" },
+      "si": [
+        {
+          "hecho": "rer_ok",
+          "op": "en",
+          "valor": [
+            "si",
+            "posible"
+          ]
+        }
+      ],
+      "entonces": {
+        "hecho": "regimen",
+        "valor": "RER_RMT"
+      },
       "texto": "Te sirven el RER y el RMT: los dos permiten emitir facturas."
     },
     {
       "id": "G3",
-      "si": [{ "hecho": "ventas_anual", "op": ">", "valor": "@rmt_limite_anio" }],
-      "entonces": { "hecho": "regimen", "valor": "RG" },
+      "si": [
+        {
+          "hecho": "ventas_anual",
+          "op": ">",
+          "valor": "@rmt_limite_anio"
+        }
+      ],
+      "entonces": {
+        "hecho": "regimen",
+        "valor": "RG"
+      },
       "texto": "Tus ventas al año pasan de {rmt_uit} UIT (S/ {rmt_limite_anio}), el límite del RMT: corresponde el Régimen General.",
       "norma": "rmt"
     },
     {
       "id": "G4",
       "por_defecto": true,
-      "entonces": { "hecho": "regimen", "valor": "RMT" },
+      "entonces": {
+        "hecho": "regimen",
+        "valor": "RMT"
+      },
       "texto": "Corresponde el Régimen MYPE Tributario (RMT): sirve hasta {rmt_uit} UIT de ingresos netos al año (S/ {rmt_limite_anio} con la UIT 2026) y permite emitir facturas.",
       "norma": "rmt"
     }
@@ -239,47 +457,109 @@
     "regimen": "Resultado"
   },
   "escalera": [
-    { "clave": "NRUS", "nombre": "Nuevo RUS", "corto": "NRUS", "limite": "S/ 96 mil" },
-    { "clave": "RER", "nombre": "RER", "corto": "RER", "limite": "S/ 525 mil" },
-    { "clave": "RMT", "nombre": "RMT", "corto": "RMT", "limite": "S/ 9,35 mill." },
-    { "clave": "RG", "nombre": "Régimen General", "corto": "RG", "limite": "Sin tope" }
+    {
+      "clave": "NRUS",
+      "nombre": "Nuevo RUS",
+      "corto": "NRUS",
+      "limite": "S/ 96 mil"
+    },
+    {
+      "clave": "RER",
+      "nombre": "RER",
+      "corto": "RER",
+      "limite": "S/ 525 mil"
+    },
+    {
+      "clave": "RMT",
+      "nombre": "RMT",
+      "corto": "RMT",
+      "limite": "S/ 9,35 mill."
+    },
+    {
+      "clave": "RG",
+      "nombre": "Régimen General",
+      "corto": "RG",
+      "limite": "Sin tope"
+    }
   ],
   "fichas": {
     "NRUS": {
       "nombre": "Nuevo RUS (NRUS)",
       "filas": [
-        { "titulo": "Cada mes", "texto": "Pagas una cuota fija: S/ 20 si tus ventas y compras llegan hasta S/ 5 000 al mes, o S/ 50 si llegan hasta S/ {nrus_mes}." },
-        { "titulo": "Cada año", "texto": "No presentas declaración anual de renta." },
-        { "titulo": "Límites", "texto": "Ventas y compras de hasta S/ {nrus_mes} al mes (S/ {nrus_anio} al año). Equipos de hasta S/ {nrus_activos}. Solo personas naturales." }
+        {
+          "titulo": "Cada mes",
+          "texto": "Pagas una cuota fija: S/ 20 si tus ventas y compras llegan hasta S/ 5 000 al mes, o S/ 50 si llegan hasta S/ {nrus_mes}."
+        },
+        {
+          "titulo": "Cada año",
+          "texto": "No presentas declaración anual de renta."
+        },
+        {
+          "titulo": "Límites",
+          "texto": "Ventas y compras de hasta S/ {nrus_mes} al mes (S/ {nrus_anio} al año). Equipos de hasta S/ {nrus_activos}. Solo personas naturales."
+        }
       ],
       "norma": "nrus"
     },
     "RER": {
       "nombre": "Régimen Especial de Renta (RER)",
       "filas": [
-        { "titulo": "Cada mes", "texto": "Pagas el IGV ({igv} %) y el impuesto a la renta: {rer_tasa} % de tus ventas sin IGV." },
-        { "titulo": "Cada año", "texto": "No presentas declaración anual: el pago mensual es el impuesto final." },
-        { "titulo": "Libros", "texto": "Llevas solo 2 registros: compras y ventas." },
-        { "titulo": "Límites", "texto": "Ventas y compras de hasta S/ {rer_anio} al año, equipos de hasta S/ {rer_activos} y hasta {rer_trabajadores} personas por turno. Algunas actividades no pueden estar en el RER." }
+        {
+          "titulo": "Cada mes",
+          "texto": "Pagas el IGV ({igv} %) y el impuesto a la renta: {rer_tasa} % de tus ventas sin IGV."
+        },
+        {
+          "titulo": "Cada año",
+          "texto": "No presentas declaración anual: el pago mensual es el impuesto final."
+        },
+        {
+          "titulo": "Libros",
+          "texto": "Llevas solo 2 registros: compras y ventas."
+        },
+        {
+          "titulo": "Límites",
+          "texto": "Ventas y compras de hasta S/ {rer_anio} al año, equipos de hasta S/ {rer_activos} y hasta {rer_trabajadores} personas por turno. Algunas actividades no pueden estar en el RER."
+        }
       ],
       "norma": "rer"
     },
     "RMT": {
       "nombre": "Régimen MYPE Tributario (RMT)",
       "filas": [
-        { "titulo": "Cada mes", "texto": "Pagas el IGV ({igv} %) y un adelanto de renta: {rmt_cuenta_tasa} % de tus ventas sin IGV, mientras no pases de S/ {rmt_cuenta_anio} al año ({rmt_cuenta_uit} UIT)." },
-        { "titulo": "Cada año", "texto": "Presentas la declaración anual y pagas según tu ganancia: {rmt_renta_t1} % hasta S/ {rmt_tramo} ({rmt_tramo_uit} UIT) y {rmt_renta_t2} % por el resto, descontando tus adelantos." },
-        { "titulo": "Libros", "texto": "Llevas libros contables según tus ingresos." },
-        { "titulo": "Límites", "texto": "Ingresos netos de hasta {rmt_uit} UIT al año (S/ {rmt_limite_anio}). Sin límite de trabajadores ni de equipos." }
+        {
+          "titulo": "Cada mes",
+          "texto": "Pagas el IGV ({igv} %) y un adelanto de renta: {rmt_cuenta_tasa} % de tus ventas sin IGV, mientras no pases de S/ {rmt_cuenta_anio} al año ({rmt_cuenta_uit} UIT)."
+        },
+        {
+          "titulo": "Cada año",
+          "texto": "Presentas la declaración anual y pagas según tu ganancia: {rmt_renta_t1} % hasta S/ {rmt_tramo} ({rmt_tramo_uit} UIT) y {rmt_renta_t2} % por el resto, descontando tus adelantos."
+        },
+        {
+          "titulo": "Libros",
+          "texto": "Llevas libros contables según tus ingresos."
+        },
+        {
+          "titulo": "Límites",
+          "texto": "Ingresos netos de hasta {rmt_uit} UIT al año (S/ {rmt_limite_anio}). Sin límite de trabajadores ni de equipos."
+        }
       ],
       "norma": "rmt"
     },
     "RG": {
       "nombre": "Régimen General (RG)",
       "filas": [
-        { "titulo": "Cada mes", "texto": "Pagas el IGV ({igv} %) y un adelanto de renta: el mayor entre un coeficiente o {rer_tasa} % de tus ventas sin IGV." },
-        { "titulo": "Cada año", "texto": "Presentas la declaración anual y pagas {rg_renta} % de tu ganancia del año, descontando tus adelantos." },
-        { "titulo": "Límites", "texto": "No hay límite de ingresos. Para cambiar de régimen solo puedes hacerlo en enero del año siguiente." }
+        {
+          "titulo": "Cada mes",
+          "texto": "Pagas el IGV ({igv} %) y un adelanto de renta: el mayor entre un coeficiente o {rer_tasa} % de tus ventas sin IGV."
+        },
+        {
+          "titulo": "Cada año",
+          "texto": "Presentas la declaración anual y pagas {rg_renta} % de tu ganancia del año, descontando tus adelantos."
+        },
+        {
+          "titulo": "Límites",
+          "texto": "No hay límite de ingresos. Para cambiar de régimen solo puedes hacerlo en enero del año siguiente."
+        }
       ],
       "norma": "rg"
     }
@@ -287,10 +567,17 @@
   "regimenes": {
     "NRUS": {
       "nombre": "Nuevo RUS (NRUS)",
-      "fichas": ["NRUS"],
+      "fichas": [
+        "NRUS"
+      ],
       "comprobantes": {
-        "emites": ["Boleta de venta", "Ticket (no da derecho a crédito fiscal, gasto o costo)"],
-        "nunca": ["Factura"],
+        "emites": [
+          "Boleta de venta",
+          "Ticket (no da derecho a crédito fiscal, gasto o costo)"
+        ],
+        "nunca": [
+          "Factura"
+        ],
         "texto": "Emites boletas de venta y tickets. Nunca factura."
       },
       "notas": [
@@ -301,9 +588,16 @@
     },
     "RER_RMT": {
       "nombre": "RER o RMT",
-      "fichas": ["RER", "RMT"],
+      "fichas": [
+        "RER",
+        "RMT"
+      ],
       "comprobantes": {
-        "emites": ["Factura", "Boleta de venta", "Los demás comprobantes permitidos"],
+        "emites": [
+          "Factura",
+          "Boleta de venta",
+          "Los demás comprobantes permitidos"
+        ],
         "nunca": [],
         "texto": "Puedes emitir factura, boleta y los demás comprobantes permitidos."
       },
@@ -313,9 +607,15 @@
     },
     "RMT": {
       "nombre": "Régimen MYPE Tributario (RMT)",
-      "fichas": ["RMT"],
+      "fichas": [
+        "RMT"
+      ],
       "comprobantes": {
-        "emites": ["Factura", "Boleta de venta", "Los demás comprobantes permitidos"],
+        "emites": [
+          "Factura",
+          "Boleta de venta",
+          "Los demás comprobantes permitidos"
+        ],
         "nunca": [],
         "texto": "Puedes emitir factura, boleta y los demás comprobantes permitidos."
       },
@@ -325,9 +625,15 @@
     },
     "RG": {
       "nombre": "Régimen General (RG)",
-      "fichas": ["RG"],
+      "fichas": [
+        "RG"
+      ],
       "comprobantes": {
-        "emites": ["Factura", "Boleta de venta", "Los demás comprobantes permitidos"],
+        "emites": [
+          "Factura",
+          "Boleta de venta",
+          "Los demás comprobantes permitidos"
+        ],
         "nunca": [],
         "texto": "Puedes emitir factura, boleta y los demás comprobantes permitidos."
       },
@@ -338,9 +644,61 @@
   },
   "riesgo": {
     "limites_mensuales": {
-      "NRUS": { "nombre": "Nuevo RUS", "mensual": "@nrus_mes", "nota": "Límite: S/ {nrus_mes} al mes" },
-      "RER": { "nombre": "RER", "anual": "@rer_anio", "nota": "Límite: S/ {rer_anio} al año (se compara con tus ventas promedio × 12)" },
-      "RMT": { "nombre": "RMT", "anual": "@rmt_limite_anio", "nota": "Límite: {rmt_uit} UIT = S/ {rmt_limite_anio} al año (UIT 2026)" }
+      "NRUS": {
+        "nombre": "Nuevo RUS",
+        "mensual": "@nrus_mes",
+        "nota": "Límite: S/ {nrus_mes} al mes"
+      },
+      "RER": {
+        "nombre": "RER",
+        "anual": "@rer_anio",
+        "nota": "Límite: S/ {rer_anio} al año (se compara con tus ventas promedio × 12)"
+      },
+      "RMT": {
+        "nombre": "RMT",
+        "anual": "@rmt_limite_anio",
+        "nota": "Límite: {rmt_uit} UIT = S/ {rmt_limite_anio} al año (UIT 2026)"
+      }
     }
+  },
+  "tareas": {
+    "NRUS": [
+      "Entrega boleta de venta o ticket por tus ventas. Nunca factura.",
+      "Al comprar, pide factura, salvo que le compres a otro negocio del Nuevo RUS.",
+      "Revisa tus ventas y compras del mes: hasta S/ 5 000 es categoría 1 (S/ 20); hasta S/ {nrus_mes}, categoría 2 (S/ 50). Si pasas S/ {nrus_mes}, debes cambiar de régimen.",
+      "Haz tu pago único mensual (Formulario Virtual 1611 por internet o en el banco) {hasta}."
+    ],
+    "RER": [
+      "Emite factura o boleta por cada venta.",
+      "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
+      "Anota tus compras y ventas en tus 2 registros.",
+      "Declara y paga el IGV ({igv} %) y la renta ({rer_tasa} % de tus ventas sin IGV) con Declara Fácil 621 {hasta}."
+    ],
+    "RMT": [
+      "Emite factura o boleta por cada venta.",
+      "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
+      "Lleva tus libros contables según tus ingresos.",
+      "Declara y paga el IGV ({igv} %) y el adelanto de renta ({rmt_cuenta_tasa} % de tus ventas sin IGV) con Declara Fácil 621 {hasta}.",
+      "Guarda los comprobantes de tus gastos: en la declaración anual pagas según tu ganancia."
+    ],
+    "RG": [
+      "Emite factura o boleta por cada venta.",
+      "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
+      "Declara y paga el IGV ({igv} %) y el adelanto de renta mensual {hasta}.",
+      "Trabaja con un contador: en el Régimen General presentas declaración anual y pagas {rg_renta} % de tu ganancia."
+    ],
+    "RER_RMT": [
+      "Emite factura o boleta por cada venta.",
+      "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
+      "Elige entre RER y RMT con la comparación de “Mi régimen” (si ya estás inscrito, sigue en el tuyo).",
+      "Declara y paga el IGV ({igv} %) y la renta con Declara Fácil 621 {hasta}."
+    ]
+  },
+  "tareas_fuente": {
+    "NRUS": "nrus_pagina",
+    "RER": "rer_pago",
+    "RMT": "rmt_pago",
+    "RG": "rg",
+    "RER_RMT": "rer_pago"
   }
 }

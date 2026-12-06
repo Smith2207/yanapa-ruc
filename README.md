@@ -40,6 +40,18 @@ GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es i
 | `tests/run-tests.js` | Los 5 casos de la sección 5, las 20 preguntas + 5 fuera de tema, el cronograma y los RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 5: servicio opcional "Mi contador"
+
+La orientación gratuita (Mi régimen, Riesgo, Fechas, Preguntar) **no cambia**. Encima hay un servicio que el usuario activa solo si quiere que lo acompañen cada mes:
+
+- **Se activa desde el resultado de Mi régimen** ("¿Quieres que te acompañe cada mes?") o desde la pestaña Mi contador. Después pide el último dígito del RUC (o "aún no tengo RUC").
+- **Tu plan de este mes:** la fecha límite para declarar y pagar, y las tareas del mes según el régimen (boletas o facturas, pedir factura al comprar, registros o libros, Formulario 1611 o Declara Fácil 621), con su fuente oficial.
+- **¿Cuánto pago este mes?:** en el Nuevo RUS, la cuota (S/ 20 o S/ 50) o el aviso de que debe cambiar de régimen. En RER, RMT y RG calcula el IGV (18 % de lo cobrado menos el de las compras con factura, con saldo a favor si corresponde) y la renta (1,5 %, o 1 % en el RMT hasta 300 UIT), con las tasas de gob.pe.
+- **Pregúntale a tu contador:** un agente que entiende la pregunta y responde con los datos de la persona (cuánto pago, cuándo vence, si me paso del límite, qué comprobantes doy, qué régimen me toca). Lo general lo responde con SUNAT y su fuente, y si no sabe, lo dice. Si falta el dígito del RUC, lo pide en vez de inventar una fecha.
+- **Privacidad (RNF-05):** las preguntas nunca se guardan. El negocio (respuestas, régimen y último dígito del RUC) se guarda **solo si la persona marca "Recordar"** y solo en su dispositivo; se borra con "Desactivar Mi contador y borrar mis datos".
+- **Planes:** el modo asesor ahora vive dentro de Mi contador, junto a los planes (Orientación gratis siempre; Mi contador y Modo asesor gratis durante el piloto, con lo que vendría después marcado como "próximamente"). Ver [PLANES.md](PLANES.md).
+- 100 pruebas en verde, incluidas las del pago del mes, las tareas y el agente.
+
 ## Versión 4: asesor, guía del RUC y voz
 
 - **Pestaña Asesor (piloto gratuito):** hasta 40 negocios a la vez con alias, último dígito del RUC, ventas, compras y si piden factura. Cada negocio muestra su régimen, el riesgo de pasar el límite y su próximo vencimiento; hay resumen general, descarga en Excel (.csv, con protección contra fórmulas) e impresión. Los datos viven solo en la página abierta.

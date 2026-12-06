@@ -484,3 +484,55 @@ dialog.detalle::backdrop { background: rgba(6, 20, 28, 0.62); }
   #p-asesor .btn-chico { display: none !important; }
   .negocio { break-inside: avoid; }
 }
+
+/* =====================================================================
+   Versión 5: servicio opcional "Mi contador"
+   ===================================================================== */
+.tabs button span { white-space: nowrap; }
+
+/* invitación al servicio dentro del resultado gratis */
+.bloque.servicio { background: var(--papel); border: 2px solid var(--totora); border-radius: var(--radio); padding: 16px; }
+.bloque + .bloque.servicio { border-top-width: 2px; padding-top: 16px; }
+
+/* botón sobre el panel oscuro */
+.hero .btn.en-hero { margin-top: 14px; width: auto; background: transparent; color: var(--sobre-lago); border-color: var(--sobre-lago); }
+
+/* pago del mes */
+.pago-salida { display: grid; gap: 12px; }
+.pago-total { display: grid; gap: 2px; padding: 16px; background: var(--lago-hondo); color: var(--sobre-lago); border-radius: var(--radio); }
+.pago-total b { font-size: clamp(2.2rem, 9vw, 2.8rem); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+.pago-total .chico { color: #cfe3ec; }
+.pago-lineas { display: grid; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.pago-linea { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; border-top: 1px solid var(--linea); }
+.pago-linea:first-child { border-top: 0; }
+.pago-linea span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pago-linea.fuerte { font-weight: 800; }
+
+/* chat del contador */
+.pregunta-linea { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.pregunta-linea input { min-height: 52px; padding: 0 14px; background: var(--papel); border: 2px solid var(--linea); border-radius: var(--radio); min-width: 0; }
+.pregunta-linea input:focus { border-color: var(--lago); outline: none; }
+.pregunta-linea .btn { width: auto; }
+.acciones-chat { display: flex; flex-wrap: wrap; gap: 8px; }
+.acciones-chat .digitos { width: 100%; }
+.acciones-chat .digitos button { min-height: 44px; font-size: 1.1rem; }
+
+/* planes */
+.planes { display: grid; gap: 12px; }
+.plan { display: grid; gap: 10px; align-content: start; padding: 16px; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.plan h4 { font-size: 1.15rem; font-weight: 800; margin: 0; }
+.plan-precio { font-weight: 800; color: var(--lago); }
+.plan.destacado { border: 2px solid var(--totora); }
+.proximamente { display: grid; gap: 4px; padding-top: 8px; border-top: 1px dashed var(--linea); color: var(--tinta-2); }
+@media (min-width: 900px) { .planes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .vista .planes { grid-template-columns: 1fr; } }
+@media (min-width: 1440px) { .vista .planes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ninguna columna puede crecer más que la pantalla (RNF-02: sin desplazamiento horizontal) */
+.cuerpo, .bloque, .vista { grid-template-columns: minmax(0, 1fr); }
+.cuerpo > *, .bloque > * { min-width: 0; }
+.norma a, .chico a, .burbuja a { overflow-wrap: anywhere; }
+@media (min-width: 1024px) { .vista { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+@media (min-width: 1440px) { .vista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.pago-linea { flex-wrap: wrap; }
+.pago-linea span:last-child { white-space: normal; text-align: right; margin-left: auto; }

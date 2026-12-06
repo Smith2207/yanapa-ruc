@@ -2,7 +2,7 @@
  * Al cambiar cualquier archivo, subir el número de versión de CACHE. */
 'use strict';
 
-const CACHE = 'yanapa-v4';
+const CACHE = 'yanapa-v5';
 const ARCHIVOS = [
   './',
   'index.html',

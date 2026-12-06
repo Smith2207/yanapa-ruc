@@ -163,6 +163,70 @@
       throw new Error('no terminó de evaluar');
     }
 
+    /* ---------- pago estimado del mes (lo que haría un contador) ----------
+     * reg: 'NRUS' | 'RER' | 'RMT' | 'RG'
+     * e.ventas: lo cobrado en el mes (en RER/RMT/RG, precio final con IGV)
+     * e.compras: compras del mes (solo Nuevo RUS, para la categoría)
+     * e.comprasConFactura: compras con factura del mes, precio final con IGV (RER/RMT/RG) */
+    function liquidar(reg, e) {
+      const ventas = Math.max(0, e.ventas || 0);
+      if (reg === 'NRUS') {
+        const compras = Math.max(0, e.compras || 0);
+        const mayor = Math.max(ventas, compras);
+        if (mayor > K.nrus_mes) {
+          return { regimen: reg, excedido: true, total: null, lineas: [],
+            notas: [texto('Tus ventas o compras del mes pasan de S/ {nrus_mes}: ya no puedes estar en el Nuevo RUS. Debes cambiar de régimen.')] };
+        }
+        const cat = datos.nrus_categorias.find(function (c) { return mayor <= c.hasta; });
+        return { regimen: reg, excedido: false, categoria: cat.categoria, total: cat.cuota,
+          lineas: [{ concepto: 'Cuota del Nuevo RUS, categoría ' + cat.categoria, monto: cat.cuota }],
+          notas: ['Es un pago único mensual: no presentas declaración anual ni llevas libros contables.'] };
+      }
+      const t = K.igv / 100;
+      const baseVentas = ventas / (1 + t);
+      const igvVentas = ventas - baseVentas;
+      const cf = Math.max(0, e.comprasConFactura || 0);
+      const igvCompras = cf - cf / (1 + t);
+      const neto = igvVentas - igvCompras;
+      const igvPagar = Math.max(0, neto);
+      const saldoFavor = Math.max(0, -neto);
+      let tasa, nota = null;
+      if (reg === 'RER') tasa = K.rer_tasa;
+      else if (reg === 'RMT') {
+        if (baseVentas * 12 <= K.rmt_cuenta_anio) tasa = K.rmt_cuenta_tasa;
+        else { tasa = K.rer_tasa; nota = texto('Como al año pasarías de {rmt_cuenta_uit} UIT, el adelanto es el mayor entre un coeficiente o {rer_tasa} %: puede salir más.'); }
+      } else { tasa = K.rer_tasa; nota = texto('El adelanto es el mayor entre un coeficiente o {rer_tasa} %: si tienes coeficiente, puede salir más.'); }
+      const renta = baseVentas * tasa / 100;
+      const notas = ['No incluye percepciones, retenciones ni detracciones.',
+        'Si parte de tus ventas está exonerada del IGV, el IGV real será menor.'];
+      if (nota) notas.unshift(nota);
+      if (reg === 'RER') notas.unshift('En el RER este pago de renta es el impuesto final: no declaras renta al año.');
+      if (reg === 'RMT') notas.unshift(texto('Es un adelanto: al año pagas {rmt_renta_t1} % de tu ganancia hasta S/ {rmt_tramo} y descuentas lo adelantado.'));
+      return {
+        regimen: reg, excedido: false, baseVentas: baseVentas, igvVentas: igvVentas, igvCompras: igvCompras,
+        igvPagar: igvPagar, saldoFavor: saldoFavor, tasaRenta: tasa, renta: renta, total: igvPagar + renta,
+        lineas: [
+          { concepto: 'IGV que cobraste en tus ventas (' + K.igv + ' %)', monto: igvVentas },
+          { concepto: 'Menos el IGV de tus compras con factura', monto: -igvCompras },
+          { concepto: 'IGV a pagar', monto: igvPagar, fuerte: true },
+          { concepto: 'Impuesto a la renta (' + miles(tasa) + ' % de tus ventas sin IGV)', monto: renta, fuerte: true }
+        ],
+        notas: notas
+      };
+    }
+
+    // Tareas del mes según el régimen; {hasta} se reemplaza por la fecha de vencimiento
+    function tareas(reg, hasta) {
+      const lista = (datos.tareas || {})[reg] || [];
+      const fuente = datos.fuentes[(datos.tareas_fuente || {})[reg]];
+      return {
+        items: lista.map(function (x) {
+          return texto(x).replace('{hasta}', hasta ? 'hasta el ' + hasta : 'en la fecha que te toca según tu RUC (mira Fechas)');
+        }),
+        fuente: fuente || null
+      };
+    }
+
     function ficha(f) {
       const d = datos.fichas[f];
       return {
@@ -225,6 +289,8 @@
     return {
       inferir: inferir,
       evaluar: evaluar,
+      liquidar: liquidar,
+      tareas: tareas,
       limiteMensual: limiteMensual,
       compararRerRmt: compararRerRmt,
       costoRentaAnual: costoRentaAnual,
@@ -431,8 +497,148 @@
     return { responder: responder };
   }
 
+
+  /* ---------- 5. El agente contador ----------
+   * Entiende la pregunta (por palabras clave), decide qué herramienta usar y responde con
+   * los datos de la persona: régimen (sistema experto), pago del mes, fechas (cronograma),
+   * límite (lógica difusa), comprobantes, guía del RUC. Lo general lo responde con
+   * fragmentos de SUNAT (siempre con fuente). Si no sabe, lo dice. No inventa. */
+
+  const INTENCIONES = [
+    { id: 'saludo', claves: ['hola', 'buenas', 'buenos', 'gracias', 'saludos'] },
+    { id: 'ruc', claves: ['sacar', 'saco', 'inscribir', 'inscribirme', 'inscripcion', 'tramitar', 'obtener', 'tengo ruc', 'sin ruc'] },
+    { id: 'vencimiento', claves: ['vence', 'vencimiento', 'vencimientos', 'cuando', 'fecha', 'fechas', 'plazo', 'hasta cuando', 'declarar', 'declaro'] },
+    { id: 'pago', claves: ['cuanto pago', 'cuanto debo', 'cuanto tengo', 'pagar', 'pago', 'impuesto', 'impuestos', 'cuota', 'igv', 'renta'] },
+    { id: 'limite', claves: ['limite', 'paso', 'pasando', 'pasar', 'riesgo', 'crecer', 'crecen', 'cambiar', 'cambio'] },
+    { id: 'comprobante', claves: ['comprobante', 'comprobantes', 'factura', 'facturas', 'boleta', 'boletas', 'ticket', 'emitir', 'doy', 'entregar'] },
+    { id: 'regimen', claves: ['regimen', 'conviene', 'corresponde', 'toca', 'nrus', 'rer', 'rmt'] }
+  ];
+  const NOMBRA_REGIMEN = /\b(nuevo rus|nrus|rer|rmt|regimen especial|regimen general|mype tributario|rg)\b/;
+
+  function crearAgente(motor, cronograma, asistente) {
+    function norm(s) { return quitarTildes(s).replace(/[^a-z0-9ñ\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
+    function puntaje(txt, claves) {
+      let n = 0;
+      claves.forEach(function (c) { if ((' ' + txt + ' ').indexOf(' ' + c + ' ') >= 0) n += c.indexOf(' ') > 0 ? 2 : 1; });
+      return n;
+    }
+    function intencion(txt) {
+      let mejor = null, max = 0;
+      INTENCIONES.forEach(function (it) {
+        const p = puntaje(txt, it.claves);
+        if (p > max) { max = p; mejor = it.id; }
+      });
+      return mejor;
+    }
+    function fechaTexto(iso) {
+      const MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'setiembre', 'octubre', 'noviembre', 'diciembre'];
+      const p = iso.split('-').map(Number);
+      return p[2] + ' de ' + MES[p[1] - 1];
+    }
+    function general(texto) {
+      const r = asistente.responder(texto);
+      return { intencion: r.encontrado ? 'conocimiento' : 'fuera', texto: r.texto, fuente: { texto: r.fuente, url: r.url }, acciones: [] };
+    }
+    const INICIAR = { tipo: 'ir', vista: 'regimen', texto: 'Contarte de mi negocio' };
+
+    // ctx: { perfil: { hechos, resultado, digito }, hoy: 'YYYY-MM-DD' }
+    function responder(texto, ctx) {
+      const txt = norm(texto);
+      const perfil = (ctx && ctx.perfil) || {};
+      const r = perfil.resultado || null;
+      const h = perfil.hechos || {};
+      const hoy = (ctx && ctx.hoy) || '2026-01-01';
+      if (!txt) return { intencion: 'vacio', texto: 'Escríbeme tu pregunta.', acciones: [] };
+
+      let it = intencion(txt);
+      // Si nombra un régimen concreto ("¿cuánto pago en el RER?"), es una pregunta general: responde con SUNAT
+      if (NOMBRA_REGIMEN.test(txt) && it !== 'saludo') {
+        const g = general(texto);
+        if (g.intencion === 'conocimiento') return g;
+      }
+      if (!it) return general(texto);
+
+      if (it === 'saludo') {
+        return { intencion: 'saludo', texto: r
+          ? 'Hola. Estás en ' + r.nombre + '. Puedo decirte cuánto pagar este mes, cuándo vence tu declaración o si te acercas al límite.'
+          : 'Hola, soy tu contador Yanapa. Cuéntame de tu negocio y te digo qué régimen te toca, cuánto pagar y cuándo.',
+          acciones: r ? [] : [INICIAR] };
+      }
+
+      if (it === 'ruc') {
+        const g = asistente.responder('pasos para sacar el ruc por internet');
+        return { intencion: 'ruc', texto: g.texto, fuente: { texto: g.fuente, url: g.url }, acciones: [{ tipo: 'guia', texto: 'Ver la lista de pasos' }] };
+      }
+
+      if (it === 'vencimiento') {
+        if (perfil.digito == null) {
+          return { intencion: 'vencimiento', pide: 'digito', texto: 'Dime el último dígito de tu RUC y te digo tu fecha.', acciones: [{ tipo: 'digito' }] };
+        }
+        const f = cronograma.proximos(perfil.digito, hoy, 2);
+        if (f.sinDatos) return { intencion: 'vencimiento', texto: 'Ya pasó la última fecha del cronograma cargado. Revisa el cronograma nuevo en SUNAT.', fuente: { texto: cronograma.datos.fuente, url: cronograma.datos.url }, acciones: [] };
+        const p = f.proximos[0];
+        return { intencion: 'vencimiento',
+          texto: 'Con RUC terminado en ' + perfil.digito + ', tu próxima declaración y pago vence el ' + fechaTexto(p.fecha) + ' (período ' + p.periodo + '), ' +
+            (p.dias === 0 ? 'hoy.' : p.dias === 1 ? 'mañana.' : 'en ' + p.dias + ' días.'),
+          fuente: { texto: cronograma.datos.fuente, url: cronograma.datos.url },
+          acciones: [{ tipo: 'ir', vista: 'fechas', texto: 'Ver todas mis fechas' }] };
+      }
+
+      if (!r) {
+        // Lo personal necesita conocer el negocio; si no, responde lo general si puede
+        const g = general(texto);
+        if (g.intencion === 'conocimiento') { g.acciones = [INICIAR]; return g; }
+        return { intencion: it, texto: 'Para responderte con tus números necesito conocer tu negocio. Son unas preguntas cortas.', acciones: [INICIAR] };
+      }
+
+      if (it === 'regimen') {
+        const motivos = r.explicacion.filter(function (e) { return e.hecho !== 'regimen'; }).map(function (e) { return e.texto; });
+        return { intencion: 'regimen', texto: 'Te corresponde ' + r.nombre + '. ' + motivos.slice(0, 2).join(' '),
+          fuente: r.explicacion[0] && r.explicacion[0].norma ? r.explicacion[0].norma : null,
+          acciones: [{ tipo: 'ir', vista: 'regimen', texto: 'Ver por qué' }] };
+      }
+
+      if (it === 'comprobante') {
+        return { intencion: 'comprobante', texto: 'En ' + r.nombre + ': ' + r.comprobantes.texto,
+          fuente: motor.datos.fuentes.gob280, acciones: [] };
+      }
+
+      if (it === 'limite') {
+        const lim = r.regimen === 'NRUS' ? 'NRUS' : r.regimen === 'RMT' ? 'RMT' : r.regimen === 'RER_RMT' ? 'RER' : null;
+        if (!lim || h.ventas_mes == null) return { intencion: 'limite', texto: 'En el Régimen General no hay límite de ingresos.', acciones: [] };
+        const l = motor.limiteMensual(lim);
+        const rz = riesgoDifuso(h.ventas_mes, l.mensual, 0);
+        const nivel = { bajo: 'bajo', medio: 'medio', alto: 'alto' }[rz.nivel];
+        return { intencion: 'limite',
+          texto: 'Con ventas de S/ ' + miles(Math.round(h.ventas_mes)) + ' al mes usas el ' + Math.round(rz.usoPct) + ' % del límite del ' + l.nombre +
+            '. Tu riesgo es ' + nivel + (rz.superado ? ': ya lo pasaste, debes cambiar de régimen.' : '. Si tus ventas crecen, calcula en cuántos meses llegarías.'),
+          fuente: motor.datos.fuentes.gob280,
+          acciones: [{ tipo: 'ir', vista: 'riesgo', texto: 'Calcular con mi crecimiento' }] };
+      }
+
+      if (it === 'pago') {
+        if (r.regimen === 'NRUS') {
+          return { intencion: 'pago', texto: 'En el Nuevo RUS pagas una cuota fija: S/ ' + r.cuota + ' al mes (categoría ' + r.categoria + '). Si este mes vendes o compras más de S/ 5 000, pasa a S/ 50.',
+            fuente: motor.datos.fuentes.nrus, acciones: [{ tipo: 'ir', vista: 'pago', texto: 'Calcular con este mes' }] };
+        }
+        if (r.regimen === 'RER_RMT' || r.regimen === 'RMT' || r.regimen === 'RG') {
+          const reg = r.regimen === 'RER_RMT' ? 'RER' : r.regimen;
+          const est = h.ventas_mes != null ? motor.liquidar(reg, { ventas: h.ventas_mes, comprasConFactura: 0 }) : null;
+          return { intencion: 'pago',
+            texto: (est ? 'Con ventas de S/ ' + miles(Math.round(h.ventas_mes)) + ' al mes, la renta en el ' + (reg === 'RG' ? 'Régimen General' : reg) + ' sería unos S/ ' + miles(Math.round(est.renta)) + '. ' : '') +
+              'El IGV depende de tus compras con factura del mes: escríbelas y te calculo el total.',
+            fuente: motor.datos.fuentes[reg === 'RER' ? 'rer_pago' : reg === 'RMT' ? 'rmt_pago' : 'rg'],
+            acciones: [{ tipo: 'ir', vista: 'pago', texto: 'Calcular mi pago del mes' }] };
+        }
+      }
+      return general(texto);
+    }
+    return { responder: responder, intencion: function (t) { return intencion(norm(t)); } };
+  }
+
   return {
     miles: miles,
+    crearAgente: crearAgente,
     crearMotor: crearMotor,
     riesgoDifuso: riesgoDifuso,
     proyeccion: proyeccion,

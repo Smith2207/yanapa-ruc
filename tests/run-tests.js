@@ -469,14 +469,103 @@ RUC_PREGUNTAS.forEach((par, i) => {
   });
 });
 
-prueba('Interfaz: pestaña Asesor, guía y voz conectadas', () => {
+prueba('Interfaz: Mi contador como pestaña, Asesor dentro del servicio, guía y voz conectadas', () => {
   const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
   const js = fs.readFileSync(path.join(RAIZ, 'js/app.js'), 'utf8');
-  cierto(/id="p-asesor"/.test(html) && /id="t-asesor"/.test(html), 'pestaña y panel');
-  cierto(/'asesor'\]/.test(js), 'asesor en la lista de paneles');
+  cierto(/id="p-asesor"/.test(html) && /id="t-contador"/.test(html) && /id="p-contador"/.test(html), 'paneles y pestaña');
+  cierto(/'contador', 'asesor'\]/.test(js) && /asesor: 'contador'/.test(js), 'asesor vive dentro de Mi contador');
   cierto(/speechSynthesis/.test(js) && /SpeechSynthesisUtterance/.test(js), 'voz');
   cierto(/guia_ruc\.json/.test(js), 'carga de la guía');
-  cierto(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(js), 'los negocios no se guardan en el navegador');
+  cierto(!/negocios[^\n]*localStorage|localStorage[^\n]*negocios/.test(js), 'los negocios del asesor no se guardan en el navegador');
+});
+
+console.log('\nMi contador · pago del mes, tareas y agente');
+
+prueba('Pago del mes, Nuevo RUS: ventas 4 500 y compras 4 000 → cuota S/ 20 (cat. 1); 7 600 → S/ 50 (cat. 2)', () => {
+  igual(motor.liquidar('NRUS', { ventas: 4500, compras: 4000 }).total, 20);
+  igual(motor.liquidar('NRUS', { ventas: 7600, compras: 4000 }).total, 50);
+});
+
+prueba('Pago del mes, Nuevo RUS: más de S/ 8 000 avisa que debe cambiar de régimen', () => {
+  const L = motor.liquidar('NRUS', { ventas: 8500, compras: 1000 });
+  cierto(L.excedido && L.total === null && /cambiar de régimen/.test(L.notas[0]), 'debe avisar');
+});
+
+prueba('Pago del mes, RER: cobra 11 800 (con IGV) y compra 5 900 con factura → IGV 900 + renta 150 = S/ 1 050', () => {
+  const L = motor.liquidar('RER', { ventas: 11800, comprasConFactura: 5900 });
+  igual([Math.round(L.baseVentas), Math.round(L.igvVentas), Math.round(L.igvCompras), Math.round(L.igvPagar), Math.round(L.renta), Math.round(L.total)],
+    [10000, 1800, 900, 900, 150, 1050]);
+});
+
+prueba('Pago del mes, RMT: renta 1 % hasta 300 UIT al año; más de eso usa 1,5 % y lo avisa', () => {
+  igual(Math.round(motor.liquidar('RMT', { ventas: 11800, comprasConFactura: 0 }).renta), 100);
+  const grande = motor.liquidar('RMT', { ventas: 200000 * 1.18, comprasConFactura: 0 }); // 2,4 millones al año > 1 650 000
+  igual(grande.tasaRenta, 1.5);
+  cierto(grande.notas.some((n) => /coeficiente/.test(n)), 'avisa del coeficiente');
+});
+
+prueba('Pago del mes: si las compras con factura superan las ventas, el IGV es 0 y queda saldo a favor', () => {
+  const L = motor.liquidar('RER', { ventas: 1180, comprasConFactura: 2360 });
+  igual([Math.round(L.igvPagar), Math.round(L.saldoFavor), Math.round(L.renta)], [0, 180, 15]);
+});
+
+prueba('Tareas del mes: incluyen la fecha límite y la forma de pago correcta de cada régimen', () => {
+  const n = motor.tareas('NRUS', 'jueves 17 de diciembre');
+  cierto(n.items.some((x) => /1611/.test(x) && /hasta el jueves 17 de diciembre/.test(x)), 'NRUS: Formulario 1611 con fecha');
+  cierto(n.items.some((x) => /Nunca factura/.test(x)), 'NRUS: nunca factura');
+  cierto(motor.tareas('RER', null).items.some((x) => /Declara Fácil 621/.test(x) && /mira Fechas/.test(x)), 'RER: 621 y sin fecha remite a Fechas');
+  ['NRUS', 'RER', 'RMT', 'RG', 'RER_RMT'].forEach((k) => {
+    const t2 = motor.tareas(k, 'x');
+    cierto(t2.items.length >= 4, 'pocas tareas en ' + k);
+    cierto(t2.fuente && /^https:\/\//.test(t2.fuente.url), 'sin fuente en ' + k);
+    t2.items.forEach((x) => cierto(!/[{}]/.test(x), 'llave sin reemplazar en ' + k));
+  });
+});
+
+const agente = Y.crearAgente(motor, cronograma, asistente);
+const rNrus = motor.evaluar({ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' });
+const ctxNrus = { perfil: { hechos: { tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' }, resultado: rNrus, digito: 5 }, hoy: '2026-12-05' };
+const rRer = motor.evaluar({ tipo_persona: 'natural', ventas_mes: 30000, trabajadores: 4 });
+const ctxRer = { perfil: { hechos: { tipo_persona: 'natural', ventas_mes: 30000, trabajadores: 4 }, resultado: rRer, digito: null }, hoy: '2026-12-05' };
+
+prueba('Agente: "¿Cuánto pago este mes?" con Nuevo RUS → cuota S/ 20 con fuente', () => {
+  const r = agente.responder('¿Cuánto pago este mes?', ctxNrus);
+  igual(r.intencion, 'pago');
+  cierto(/S\/ 20/.test(r.texto) && r.fuente && /^https/.test(r.fuente.url), r.texto);
+});
+
+prueba('Agente: "¿Cuándo vence mi declaración?" usa el dígito 5 → 22 de diciembre (en 17 días)', () => {
+  const r = agente.responder('¿Cuándo vence mi declaración?', ctxNrus);
+  cierto(/22 de diciembre/.test(r.texto) && /17 días/.test(r.texto), r.texto);
+});
+
+prueba('Agente: sin dígito del RUC lo pide en vez de inventar una fecha', () => {
+  const r = agente.responder('¿Hasta cuándo tengo que declarar?', ctxRer);
+  igual([r.intencion, r.pide], ['vencimiento', 'digito']);
+});
+
+prueba('Agente: RER o RMT → estima la renta (S/ 30 000 → S/ 381) y pide las compras para el IGV', () => {
+  const r = agente.responder('¿cuánto debo pagar?', ctxRer);
+  cierto(/381/.test(r.texto) && /compras con factura/.test(r.texto), r.texto);
+  cierto(r.acciones.some((a) => a.vista === 'pago'), 'ofrece calcular');
+});
+
+prueba('Agente: límite, comprobantes y régimen responden con los datos de la persona', () => {
+  cierto(/56 %/.test(agente.responder('¿me estoy pasando del límite?', ctxNrus).texto), 'límite');
+  cierto(/boletas/.test(agente.responder('¿qué comprobantes doy?', ctxNrus).texto), 'comprobantes');
+  cierto(/Nuevo RUS/.test(agente.responder('¿qué régimen me conviene?', ctxNrus).texto), 'régimen');
+});
+
+prueba('Agente: preguntas generales van a SUNAT con fuente; fuera de tema se rechazan', () => {
+  igual(agente.responder('¿Cuánto pago de impuesto en el RER?', ctxNrus).intencion, 'conocimiento');
+  igual(agente.responder('¿Cuál es la capital de Francia?', ctxNrus).intencion, 'fuera');
+  igual(agente.responder('¿Cómo saco mi RUC?', {}).intencion, 'ruc');
+});
+
+prueba('Agente: sin perfil, lo personal pide contar el negocio (no inventa números)', () => {
+  const r = agente.responder('¿cuánto pago este mes?', { perfil: {}, hoy: '2026-12-05' });
+  cierto(r.acciones.some((a) => a.vista === 'regimen'), 'ofrece empezar');
+  cierto(!/S\/ \d/.test(r.texto), 'no da montos sin datos');
 });
 
 console.log('\nRNF · No funcionales');
@@ -509,9 +598,16 @@ prueba('RNF-05: ningún campo pide DNI ni RUC completo', () => {
   cierto(!/name:\s*['"](dni|ruc)/i.test(js), 'campo DNI/RUC en app.js');
 });
 
-prueba('RNF-05: la app no guarda conversaciones (sin localStorage/sessionStorage/IndexedDB/cookies)', () => {
+prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la persona lo pide', () => {
   const js = fs.readFileSync(path.join(RAIZ, 'js/app.js'), 'utf8');
-  cierto(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(js), 'usa almacenamiento');
+  cierto(!/sessionStorage|indexedDB|document\.cookie/.test(js), 'otro almacenamiento');
+  const usos = js.match(/localStorage\.\w+\([^)]*\)?/g) || [];
+  igual(usos.length, 3, 'solo guardar, leer y borrar el perfil');
+  usos.forEach((u) => cierto(/CLAVE_PERFIL/.test(u), 'localStorage sin la clave del perfil: ' + u));
+  const guardar = js.slice(js.indexOf('function guardarPerfil'), js.indexOf('function borrarPerfilGuardado'));
+  cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
+  cierto(/\{ version: 1, hechos: perfil\.hechos, digito: perfil\.digito, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo régimen/respuestas/dígito');
+  cierto(!/chatAgente|conversacion/.test(guardar), 'nunca guarda preguntas');
 });
 
 prueba('RNF-06: el service worker guarda en caché todos los archivos de la app', () => {
