@@ -5,6 +5,7 @@
 import { motion } from 'motion/react';
 import { motor } from '@/lib/datos';
 import { cx, resorte, useApp } from './ui';
+import { Check, ChevronDown, X } from 'lucide-react';
 
 const ALTURAS = [30, 50, 72, 94];
 
@@ -27,7 +28,7 @@ export default function Escalera({ ventasMes, estados, compacta, anima = true })
               className="group relative flex h-full flex-col items-stretch justify-end cursor-pointer focus-visible:outline-white">
               {marca === p.clave && (
                 <motion.span layoutId="marca-ventas" transition={resorte} className="mb-1.5 text-center text-xs font-bold text-white">
-                  Tus ventas<span className="block leading-none" aria-hidden="true">▼</span>
+                  Tus ventas<ChevronDown className="mx-auto block size-4" strokeWidth={3} aria-hidden="true" />
                 </motion.span>
               )}
               <motion.span
@@ -35,8 +36,8 @@ export default function Escalera({ ventasMes, estados, compacta, anima = true })
                 animate={{ height: ALTURAS[i] + '%', opacity: 1 }}
                 transition={{ ...resorte, stiffness: 260, damping: 22, delay: anima ? 0.08 * i : 0 }}
                 className={cx('relative grid place-items-start justify-center rounded-t-2xl rounded-b-lg pt-2 text-xl font-extrabold transition-transform group-hover:-translate-y-1', estilo)}>
-                {e === 'recomendado' && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...resorte, delay: 0.45 + 0.08 * i }} aria-hidden="true">✓</motion.span>}
-                {e === 'no' && <span aria-hidden="true">✕</span>}
+                {e === 'recomendado' && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...resorte, delay: 0.45 + 0.08 * i }} aria-hidden="true"><Check className="size-5" strokeWidth={3} /></motion.span>}
+                {e === 'no' && <X className="size-5" strokeWidth={2.5} aria-hidden="true" />}
               </motion.span>
             </button>
           );

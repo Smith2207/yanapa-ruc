@@ -6,6 +6,7 @@ import { Y, cronograma, motor } from '@/lib/datos';
 import { cuando, descargar, fechaLarga, hoyISO, numero } from '@/lib/util';
 import { Boton, Chip, Lista, Selector, Tarjeta, resorte, suave, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
+import { ArrowLeft } from 'lucide-react';
 
 const ETIQUETAS = { compras_mes: 'compras', trabajadores: 'trabajadores', activos_fijos: 'equipos', pide_factura: 'si piden factura', ventas_mes: 'ventas' };
 const FALTA = { pide_factura: 'si le piden factura', compras_mes: 'las compras del mes', ventas_mes: 'las ventas del mes' };
@@ -59,7 +60,7 @@ export default function Asesor() {
   return (
     <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto="Para contadores, municipalidades y cámaras de comercio: revisa varios negocios a la vez, descarga la lista y llévate cada fecha de vencimiento. Piloto gratuito." />}>
       <Lista className="grid gap-5">
-        <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}>← Volver a Mi contador</Boton>
+        <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver a Mi contador</Boton>
         <Tarjeta titulo="Resumen">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" role="status">
             {[['Evaluados', listos.length + '/' + negocios.length], ['Nuevo RUS', cuenta('NRUS')], ['RER o RMT', cuenta('RER_RMT')], ['RMT', cuenta('RMT')], ['General', cuenta('RG')], ['Riesgo alto', altos]].map(([t, v]) => (

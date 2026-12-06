@@ -11,6 +11,7 @@ import { Hero, Pantalla } from './Pantalla';
 import { PlanesContenido } from './Planes';
 import Acordeon from './Acordeon';
 import Chat from './Chat';
+import { CalendarCheck, Check, MessagesSquare, ShieldCheck, Sparkles, X } from 'lucide-react';
 
 const FUENTE_REG = { NRUS: 'nrus_pagina', RER: 'rer_pago', RMT: 'rmt_pago', RG: 'rg' };
 const COMP = { boleta: 'Boleta', ticket: 'Ticket', factura: 'Factura', ninguno: 'Sin comprobante' };
@@ -57,19 +58,19 @@ function Intro() {
     else { ir('regimen'); aviso('Primero cuéntame de tu negocio'); }
   };
   const beneficios = [
-    ['⚡', 'Piloto automático', 'Registras tus ventas y compras; tu declaración sale lista con los montos exactos. Tú solo pagas.'],
-    ['📅', 'Nunca más tarde', 'Te dice hasta cuándo pagar según tu RUC y te arma las tareas del mes.'],
-    ['💬', 'Respuestas con tus números', '“¿Cuánto pago este mes?” y te responde con tus datos.'],
-    ['🔒', 'Tus datos, en tu celular', 'Solo se guardan si tú quieres, y nunca tus preguntas.']
+    [Sparkles, 'Piloto automático', 'Registras tus ventas y compras; tu declaración sale lista con los montos exactos. Tú solo pagas.'],
+    [CalendarCheck, 'Nunca más tarde', 'Te dice hasta cuándo pagar según tu RUC y te arma las tareas del mes.'],
+    [MessagesSquare, 'Respuestas con tus números', '“¿Cuánto pago este mes?” y te responde con tus datos.'],
+    [ShieldCheck, 'Tus datos, en tu celular', 'Solo se guardan si tú quieres, y nunca tus preguntas.']
   ];
   return (
     <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Para quien quiere que lo acompañen cada mes. La orientación de las otras pestañas sigue siendo gratis para todos." animacion="contador" />}>
       <Lista className="grid gap-5">
         <Tarjeta titulo="Qué hace por ti">
           <div className="grid gap-3 sm:grid-cols-2">
-            {beneficios.map(([ic, t, d]) => (
+            {beneficios.map(([Ic, t, d]) => (
               <motion.div key={t} whileHover={{ y: -2 }} className="grid gap-1 rounded-2xl bg-surface-2 p-4">
-                <span className="text-2xl" aria-hidden="true">{ic}</span>
+                <span className="mb-1 grid size-11 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><Ic className="size-5" strokeWidth={1.75} /></span>
                 <strong>{t}</strong>
                 <span className="text-sm text-ink-2">{d}</span>
               </motion.div>
@@ -156,7 +157,7 @@ function Panel() {
         texto={(fecha ? cuando(fecha.dias) + '. ' : 'Así te digo hasta cuándo pagar. ') + 'Régimen: ' + r.nombre + '.'}>
         <motion.p key={estadoMes ? 'ok' : 'pend'} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
           className={cx('mt-4 inline-flex rounded-full px-4 py-1.5 text-sm font-extrabold', estadoMes ? 'bg-[#4be39a]/25 text-[#c9ffe3]' : 'bg-white/15 text-white')}>
-          {estadoMes ? '✓ ' + nombrePeriodo(porDeclarar) + ' ya está declarado y pagado' : 'Pendiente: declarar ' + nombrePeriodo(porDeclarar)}
+          {estadoMes ? <><Check className="mr-1.5 size-4 self-center" strokeWidth={3} aria-hidden="true" />{nombrePeriodo(porDeclarar) + ' ya está declarado y pagado'}</> : 'Pendiente: declarar ' + nombrePeriodo(porDeclarar)}
         </motion.p>
         {!fecha && <div className="mt-4"><Boton variante="claro" ancho={false} onClick={() => perfil.actualizar({ configurando: true })}>Elegir mi dígito</Boton></div>}
       </Hero>
@@ -210,7 +211,7 @@ function Pasos({ hayCuentas, listo }) {
             )}
             <motion.span initial={false} animate={{ scale: actual ? [1, 1.08, 1] : 1 }} transition={{ duration: 1.6, repeat: actual ? Infinity : 0 }}
               className={cx('relative grid size-10 place-items-center rounded-full border-2 font-extrabold', hecho ? 'border-ok-solid bg-ok-solid text-on-ok' : actual ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface text-ink-2')}>
-              {hecho ? '✓' : i + 1}
+              {hecho ? <Check className="size-5" strokeWidth={3} aria-hidden="true" /> : i + 1}
             </motion.span>
             <span className={cx(hecho || actual ? 'text-ink' : 'text-ink-2')}>{t}</span>
           </li>
@@ -301,7 +302,7 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
                       <Chip tono={e.tipo === 'venta' ? 'ok' : 'aviso'}>{e.tipo === 'venta' ? 'Venta' : 'Compra'}</Chip>
                       <span className="min-w-0 truncate text-sm text-ink-2">{COMP[e.comprobante]}{e.nota ? ' · ' + e.nota : ''}</span>
                       <b>{soles(e.monto)}</b>
-                      <button type="button" onClick={() => quitar(e.id)} aria-label={'Quitar ' + e.tipo + ' de ' + soles(e.monto)} className="grid size-9 place-items-center rounded-full bg-surface hover:bg-danger-soft hover:text-danger cursor-pointer">✕</button>
+                      <button type="button" onClick={() => quitar(e.id)} aria-label={'Quitar ' + e.tipo + ' de ' + soles(e.monto)} className="grid size-9 place-items-center rounded-full bg-surface hover:bg-danger-soft hover:text-danger cursor-pointer"><X className="size-4" aria-hidden="true" /></button>
                     </motion.li>
                   ))}
                 </AnimatePresence>
@@ -393,7 +394,7 @@ function Historial({ reg, onElegir }) {
           return (
             <button key={k} type="button" onClick={() => onElegir(k)} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-surface-2 cursor-pointer">
               <span className="font-bold capitalize">{nombrePeriodo(k)}</span>
-              <span className="flex items-center gap-2">{monto != null && <span>{soles(monto)}</span>}<Chip tono={est ? 'ok' : 'aviso'}>{est ? '✓ Pagado' : 'Pendiente'}</Chip></span>
+              <span className="flex items-center gap-2">{monto != null && <span>{soles(monto)}</span>}<Chip tono={est ? 'ok' : 'aviso'}>{est ? <><Check className="size-4" strokeWidth={2.5} aria-hidden="true" />Pagado</> : 'Pendiente'}</Chip></span>
             </button>
           );
         })}

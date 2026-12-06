@@ -8,6 +8,7 @@ import { AnimatePresence, motion, useInView } from 'motion/react';
 import { CLIPS } from './Clips';
 import { cx, resorte, suave, useApp } from './ui';
 import { decir } from '@/lib/util';
+import { Volume2, VolumeX } from 'lucide-react';
 
 const narradas = new Set();
 
@@ -95,7 +96,7 @@ export function Animacion({ id, className }) {
         {hayVoz && (
           <button type="button" onClick={alternarVoz} aria-pressed={voz} aria-label={voz ? 'Apagar la voz' : 'Encender la voz'}
             className="absolute right-2.5 top-2.5 z-10 grid size-10 place-items-center rounded-full bg-white/15 text-lg backdrop-blur hover:bg-white/25 cursor-pointer">
-            <span aria-hidden="true">{voz ? '🔊' : '🔇'}</span>
+            {voz ? <Volume2 className="size-5 text-white" aria-hidden="true" /> : <VolumeX className="size-5 text-white" aria-hidden="true" />}
           </button>
         )}
       </div>

@@ -6,11 +6,12 @@ import { motor, reglas } from '@/lib/datos';
 import { copiar, fechaCorta, numero, soles, miles } from '@/lib/util';
 import { Alerta, Boton, Campo, Chip, Escuchar, Fuente, Lista, Marca, Monto, Tarjeta, cx, resorte, suave, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
+import { ArrowLeft, Building2, Check, CircleDot, ReceiptText, ShoppingBag, UserRound, X } from 'lucide-react';
 import Escalera from './Escalera';
 import Acordeon from './Acordeon';
 
 const ETIQUETAS = { compras_mes: 'tus compras', trabajadores: 'cuántas personas trabajan', activos_fijos: 'el valor de tus equipos', pide_factura: 'si te piden factura', ventas_mes: 'tus ventas' };
-const ICONOS = { natural: '👤', juridica: '🏢', si: '🧾', no: '🛒' };
+const ICONOS = { natural: UserRound, juridica: Building2, si: ReceiptText, no: ShoppingBag };
 
 function useMovil() {
   const [m, setM] = useState(false);
@@ -76,7 +77,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
       <div className="grid gap-2">
         <div className="flex items-center justify-between text-sm font-bold text-ink-2">
           <span>Pregunta {n}</span>
-          {atras && <button type="button" onClick={atras} className="cursor-pointer underline underline-offset-4 hover:text-ink">← Anterior</button>}
+          {atras && <button type="button" onClick={atras} className="cursor-pointer underline underline-offset-4 hover:text-ink"><span className="inline-flex items-center gap-1"><ArrowLeft className="size-4" aria-hidden="true" />Anterior</span></button>}
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
           <motion.div className="h-full rounded-full bg-gradient-to-r from-brand to-[var(--accent)]" initial={false} animate={{ width: avance * 100 + '%' }} transition={suave} />
@@ -98,7 +99,11 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
                   onClick={() => { setElegida(o.valor); setTimeout(() => responder(p.hecho, o.valor), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200); }}
                   className={cx('flex min-h-20 items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left text-lg font-bold cursor-pointer transition-colors',
                     elegida === o.valor ? 'border-brand bg-brand text-brand-ink' : 'border-line bg-surface-2/60 hover:border-brand/60')}>
-                  <span className="text-3xl" aria-hidden="true">{ICONOS[o.valor] || '•'}</span>
+                  {(() => { const I = ICONOS[o.valor] || CircleDot; return (
+                    <span className={cx('grid size-12 shrink-0 place-items-center rounded-2xl transition-colors', elegida === o.valor ? 'bg-white/20 text-brand-ink' : 'bg-brand-soft text-brand')} aria-hidden="true">
+                      <I className="size-6" strokeWidth={1.75} />
+                    </span>
+                  ); })()}
                   <span>{o.texto}</span>
                 </motion.button>
               ))}
@@ -183,8 +188,8 @@ function Resultado({ r, movil, atras, reiniciar }) {
         <Tarjeta titulo="Qué comprobantes emitir">
           <p>{r.comprobantes.texto}</p>
           <div className="flex flex-wrap gap-2">
-            {r.comprobantes.emites.map((t) => <Chip key={t} tono="ok">✓ {t}</Chip>)}
-            {r.comprobantes.nunca.map((t) => <Chip key={t} tono="peligro">✕ Nunca {t.toLowerCase()}</Chip>)}
+            {r.comprobantes.emites.map((t) => <Chip key={t} tono="ok"><Check className="size-4" strokeWidth={2.5} aria-hidden="true" />{t}</Chip>)}
+            {r.comprobantes.nunca.map((t) => <Chip key={t} tono="peligro"><X className="size-4" strokeWidth={2.5} aria-hidden="true" />Nunca {t.toLowerCase()}</Chip>)}
           </div>
         </Tarjeta>
 
@@ -223,7 +228,7 @@ function Resultado({ r, movil, atras, reiniciar }) {
             <div className="grid"><Escuchar texto={voz} chico={false} /></div>
           </div>
           <div className="flex flex-wrap justify-between gap-2">
-            <Boton variante="fantasma" ancho={false} onClick={atras}>← Cambiar mi última respuesta</Boton>
+            <Boton variante="fantasma" ancho={false} onClick={atras}><ArrowLeft className="size-4" aria-hidden="true" />Cambiar mi última respuesta</Boton>
             <Boton variante="fantasma" ancho={false} onClick={reiniciar}>Empezar de nuevo</Boton>
           </div>
         </motion.div>

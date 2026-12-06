@@ -719,7 +719,7 @@ prueba('Aviso fijo presente en los datos y en la página', () => {
 
 prueba('Animaciones: pasan solas en cada pantalla, sin play ni tiempo, sin archivos externos', () => {
   const clips = leerTexto('components/Clips.jsx'), anim = leerTexto('components/Animacion.jsx');
-  const ids = [...clips.matchAll(/id: '(\w+)', icono/g)].map((m) => m[1]);
+  const ids = [...clips.matchAll(/id: '(\w+)', titulo/g)].map((m) => m[1]);
   igual(ids.join(','), 'regimen,riesgo,fechas,preguntar,contador');
   const escenas = [...clips.matchAll(/\{ dur: ([\d.]+), Escena: \w+, texto: '([^']+)' \}/g)];
   cierto(escenas.length >= 15, 'escenas con texto: ' + escenas.length);
@@ -754,6 +754,18 @@ prueba('Videos: los montos de ejemplo salen del mismo motor (RER S/ 1 230, Nuevo
   igual(Math.round(L.igvVentas), 1800); igual(Math.round(L.igvCompras), 720); igual(Math.round(L.renta), 150); igual(Math.round(L.total), 1230);
   cierto(/ventas: 11800, comprasConFactura: 4720/.test(leerTexto('components/Clips.jsx')), 'ejemplo del video');
   igual(motor.liquidar('NRUS', { ventas: 6000, compras: 0 }).total, 50);
+});
+
+prueba('Íconos: de línea y uniformes (Lucide, dentro de la app), sin emojis en las pantallas', () => {
+  const pkg = JSON.parse(leerTexto('package.json'));
+  cierto(/^\d+\.\d+\.\d+$/.test(pkg.dependencies['lucide-react'] || ''), 'lucide-react con versión fija');
+  const archivos = fs.readdirSync(path.join(RAIZ, 'components')).filter((f) => f.endsWith('.jsx'));
+  const emoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}]/u;
+  archivos.forEach((f) => {
+    const lineas = leerTexto('components/' + f).split('\n').filter((l) => emoji.test(l));
+    cierto(lineas.length === 0, 'emoji en ' + f + ': ' + (lineas[0] || '').trim().slice(0, 80));
+  });
+  cierto(/from 'lucide-react'/.test(leerTexto('components/App.jsx')), 'la barra de pestañas usa los íconos de línea');
 });
 
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');

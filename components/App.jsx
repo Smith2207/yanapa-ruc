@@ -2,6 +2,7 @@
 // Estructura de Yanapa RUC: navegación, transiciones entre pantallas, hojas, avisos y estado compartido.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
+import { BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Gauge, MessageCircleQuestion } from 'lucide-react';
 import { AppCtx, Avisos, Hoja, cx, resorte } from './ui';
 import Regimen from './Regimen';
 import Riesgo from './Riesgo';
@@ -16,11 +17,11 @@ import { fechaCorta } from '@/lib/util';
 import { usePerfil } from '@/lib/perfil';
 
 const PESTANAS = [
-  { id: 'regimen', texto: 'Mi régimen', icono: 'M3 20h5v-5h5v-5h5V5h3' },
-  { id: 'riesgo', texto: 'Riesgo', icono: 'M3 17l5-6 4 3 8-9M15 5h5v5' },
-  { id: 'fechas', texto: 'Fechas', icono: 'M5 5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 20H5a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5 5zM3.5 10h17M8 3v4M16 3v4' },
-  { id: 'preguntar', texto: 'Preguntar', icono: 'M4 5h16v11H11l-4 4v-4H4z' },
-  { id: 'contador', texto: 'Mi contador', icono: 'M5 7.5h14a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V9A1.5 1.5 0 0 1 5 7.5zM9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 13h17' }
+  { id: 'regimen', texto: 'Mi régimen', Icono: ChartNoAxesColumnIncreasing },
+  { id: 'riesgo', texto: 'Riesgo', Icono: Gauge },
+  { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
+  { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion },
+  { id: 'contador', texto: 'Mi contador', Icono: BriefcaseBusiness }
 ];
 const VISTAS = PESTANAS.map((p) => p.id).concat(['asesor']);
 const PADRE = { asesor: 'contador' };
@@ -38,14 +39,6 @@ function Progreso() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
   return <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-brand to-accent" style={{ scaleX: x }} />;
-}
-
-function Icono({ d }) {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d={d} />
-    </svg>
-  );
 }
 
 function Logo() {
@@ -220,7 +213,7 @@ export default function App() {
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={activo ? 'page' : undefined}
                     className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 py-2 text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
                     {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-2 inset-y-1.5 rounded-2xl bg-brand-soft" />}
-                    <motion.span className="relative" animate={activo ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 0.35 }}><Icono d={p.icono} /></motion.span>
+                    <motion.span className="relative" animate={activo ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 0.35 }}><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
                     <span className="relative whitespace-nowrap">{p.texto}</span>
                   </button>
                 );

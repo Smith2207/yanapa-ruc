@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { animate, motion, useReducedMotion } from 'motion/react';
 import { cronograma, motor } from '@/lib/datos';
 import { MESES, hoyISO, miles, partes } from '@/lib/util';
+import { BellRing, CalendarDays, Check as Visto, Flag, Gift, Hand, Hash, ReceiptText, Search, ShieldCheck, UserRound, WifiOff } from 'lucide-react';
 
 const TURQUESA = '#2bd4c5', MENTA = '#8af3e8', AMBAR = '#ffc566', ROJO = '#ff8a8f';
 const ent = (d = 0) => ({ type: 'spring', stiffness: 240, damping: 22, delay: d });
@@ -39,7 +40,7 @@ function Cuenta({ a, d = 0, prefijo = 'S/ ', sufijo = '' }) {
 
 function Check({ d = 0, color = TURQUESA }) {
   return (
-    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={ent(d)} className="grid size-[5cqw] shrink-0 place-items-center rounded-full font-extrabold text-[2.8cqw]" style={{ background: color, color: '#06302c' }}>✓</motion.span>
+    <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={ent(d)} className="grid size-[5cqw] shrink-0 place-items-center rounded-full font-extrabold text-[2.8cqw]" style={{ background: color, color: '#06302c' }}><Visto className="size-[3.2cqw]" strokeWidth={3} /></motion.span>
   );
 }
 
@@ -81,7 +82,7 @@ function R1() {
     <Escenario className="grid grid-cols-[1.15fr_1fr] items-center gap-[4cqw]">
       <Luces />
       <div className="relative grid gap-[2cqw]">
-        <E d={0.15}><Texto>Hola 👋</Texto></E>
+        <E d={0.15}><Texto className="inline-flex items-center gap-[1cqw]">Hola <Hand className="size-[3.4cqw]" strokeWidth={2} /></Texto></E>
         <E d={0.3}><Grande>Tienes un negocio en Puno</Grande></E>
         <div className="flex flex-wrap gap-[1.4cqw]">
           {['Bodega', 'Taller', 'Restaurante', 'Tienda de ropa'].map((t, k) => <E key={t} d={0.9 + k * 0.18} s={0.7} className={k > 1 ? 'hidden @md:block' : undefined}><Pildora>{t}</Pildora></E>)}
@@ -156,13 +157,13 @@ function R4() {
       <div className="relative">
         <Escalones resalta={0} chica d={0} />
         <motion.span className="absolute left-[7%] grid size-[5cqw] place-items-center rounded-full bg-white text-[2.6cqw] shadow-xl" aria-hidden="true"
-          initial={{ top: '-30%', opacity: 0 }} animate={{ top: ['-30%', '58%', '50%', '56%'], opacity: 1 }} transition={{ duration: 1.1, delay: 1.2, times: [0, 0.6, 0.8, 1] }}>🧑🏽</motion.span>
+          initial={{ top: '-30%', opacity: 0 }} animate={{ top: ['-30%', '58%', '50%', '56%'], opacity: 1 }} transition={{ duration: 1.1, delay: 1.2, times: [0, 0.6, 0.8, 1] }}><UserRound className="size-[3.2cqw] text-[#4a2fe0]" strokeWidth={2.2} /></motion.span>
       </div>
       <div className="relative grid gap-[1.6cqw]">
         <E d={1.9}><Texto>Te corresponde</Texto></E>
         <E d={2.05} s={0.8}><Grande className="text-[clamp(1.3rem,7cqw,3.2rem)]">Nuevo RUS</Grande></E>
         <E d={2.6} x={30} y={0} className="flex items-center gap-[1.6cqw] rounded-[2cqw] bg-white px-[2.4cqw] py-[1.6cqw] text-[#17142b] shadow-xl">
-          <span className="text-[4cqw]">🧾</span>
+          <span className="grid size-[6cqw] shrink-0 place-items-center rounded-[1.4cqw] bg-[#ece8ff] text-[#5136e8]"><ReceiptText className="size-[3.6cqw]" strokeWidth={1.8} /></span>
           <span className="font-bold leading-tight text-[clamp(0.7rem,2.8cqw,1.2rem)]">Das boleta de venta o ticket</span>
         </E>
         <E d={3.2} s={0.7}><Pildora color={AMBAR} tinta="#3a2a0c">Cuota fija: S/ 50 al mes</Pildora></E>
@@ -172,15 +173,15 @@ function R4() {
 }
 
 function R5() {
-  const tiles = [['🔒', 'Sin pedir tu DNI'], ['7️⃣', 'Solo el último número del RUC'], ['📶', 'Funciona sin señal'], ['🎁', 'Gratis para todos']];
+  const tiles = [[ShieldCheck, 'Sin pedir tu DNI'], [Hash, 'Solo el último número del RUC'], [WifiOff, 'Funciona sin señal'], [Gift, 'Gratis para todos']];
   return (
     <Escenario>
       <Luces />
       <E d={0.1}><Grande className="mb-[2.4cqw]">Tus datos se quedan contigo</Grande></E>
       <div className="grid grid-cols-2 gap-[2cqw]">
-        {tiles.map(([i, t], k) => (
+        {tiles.map(([Ic, t], k) => (
           <E key={t} d={0.5 + k * 0.4} s={0.6} className="flex items-center gap-[1.8cqw] rounded-[2.4cqw] px-[2.4cqw] py-[2.2cqw]" style={{ background: 'rgb(255 255 255 / 0.14)' }}>
-            <motion.span className="text-[5cqw]" animate={{ rotate: [0, -10, 10, 0] }} transition={{ duration: 0.6, delay: 0.9 + k * 0.4 }}>{i}</motion.span>
+            <motion.span className="grid size-[7.4cqw] shrink-0 place-items-center rounded-[1.8cqw] text-white" style={{ background: 'rgb(255 255 255 / 0.16)' }} animate={{ rotate: [0, -10, 10, 0] }} transition={{ duration: 0.6, delay: 0.9 + k * 0.4 }}><Ic className="size-[4cqw]" strokeWidth={1.8} /></motion.span>
             <span className="font-bold text-white leading-tight text-[clamp(0.7rem,2.9cqw,1.25rem)]">{t}</span>
           </E>
         ))}
@@ -258,7 +259,7 @@ function G3() {
         {[1, 2, 3, 4].map((k) => (
           <motion.span key={k} className="grid size-[9cqw] place-items-center rounded-[1.8cqw] font-extrabold text-[3.4cqw]"
             style={{ background: k === 4 ? ROJO : 'rgb(255 255 255 / 0.85)', color: k === 4 ? '#3d1a1f' : '#17142b' }}
-            initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={ent(0.9 + k * 0.3)}>{k === 4 ? '🚩' : 'M' + k}</motion.span>
+            initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={ent(0.9 + k * 0.3)}>{k === 4 ? <Flag className="size-[4.2cqw]" strokeWidth={2} /> : 'M' + k}</motion.span>
         ))}
       </div>
     </Escenario>
@@ -359,10 +360,10 @@ function F3() {
     <Escenario className="grid content-center justify-items-center gap-[2.4cqw] text-center">
       <Luces />
       <E d={0.1} s={0.5}>
-        <motion.span className="inline-block text-[12cqw]" style={{ originY: 0.1 }} animate={{ rotate: [0, 18, -16, 12, -8, 0] }} transition={{ duration: 1.2, delay: 0.5, repeat: Infinity, repeatDelay: 1.4 }}>🔔</motion.span>
+        <motion.span className="inline-grid size-[16cqw] place-items-center rounded-full text-white" style={{ originY: 0.1, background: 'rgb(255 255 255 / 0.14)' }} animate={{ rotate: [0, 18, -16, 12, -8, 0] }} transition={{ duration: 1.2, delay: 0.5, repeat: Infinity, repeatDelay: 1.4 }}><BellRing className="size-[9cqw]" strokeWidth={1.6} /></motion.span>
       </E>
       <E d={0.7} y={-20} className="flex w-[78cqw] items-center gap-[2cqw] rounded-[2.4cqw] bg-white px-[3cqw] py-[2cqw] text-left text-[#17142b] shadow-2xl">
-        <span className="grid size-[7cqw] shrink-0 place-items-center rounded-[1.6cqw] text-[3.6cqw]" style={{ background: '#ece8ff' }}>📅</span>
+        <span className="grid size-[7cqw] shrink-0 place-items-center rounded-[1.6cqw] text-[#5136e8]" style={{ background: '#ece8ff' }}><CalendarDays className="size-[4cqw]" strokeWidth={1.8} /></span>
         <span className="grid">
           <span className="font-extrabold text-[clamp(0.75rem,3.1cqw,1.3rem)]">Mañana vence tu declaración</span>
           <span className="text-[#5b5776] font-semibold text-[clamp(0.62rem,2.5cqw,1.05rem)]">Aviso un día antes, en tu calendario</span>
@@ -418,8 +419,8 @@ function P2() {
             {[90, 70, 80, 60, 75].map((w, j) => <span key={j} className="mt-[1.2cqw] block h-[1cqw] rounded-full bg-[#e3e0f0]" style={{ width: w + '%' }} />)}
           </motion.div>
         ))}
-        <motion.span className="absolute text-[9cqw] drop-shadow-xl" initial={{ left: '5%', top: '40%', opacity: 0 }}
-          animate={{ left: ['5%', '45%', '25%', '45%'], top: ['40%', '20%', '50%', '35%'], opacity: 1 }} transition={{ duration: 3.2, delay: 0.9, ease: 'easeInOut' }}>🔍</motion.span>
+        <motion.span className="absolute grid size-[11cqw] place-items-center rounded-full bg-white text-[#5136e8] shadow-2xl" initial={{ left: '5%', top: '40%', opacity: 0 }}
+          animate={{ left: ['5%', '45%', '25%', '45%'], top: ['40%', '20%', '50%', '35%'], opacity: 1 }} transition={{ duration: 3.2, delay: 0.9, ease: 'easeInOut' }}><Search className="size-[6cqw]" strokeWidth={2.2} /></motion.span>
       </div>
       <div className="relative grid gap-[1.6cqw]">
         <E d={0.6}><Grande>Solo fuentes oficiales</Grande></E>
@@ -526,7 +527,7 @@ function C4() {
       <Luces />
       <E d={0.1} s={0.8} className="relative mx-auto grid h-[40cqw] w-[23cqw] content-center justify-items-center gap-[2cqw] rounded-[3.4cqw] border-[0.8cqw] border-[#140e3d] bg-white p-[2cqw] text-[#17142b] shadow-2xl">
         <motion.span className="grid size-[11cqw] place-items-center rounded-full font-extrabold text-[6cqw]" style={{ background: '#dcf5e6', color: '#0b7a3d' }}
-          initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.6, delay: 1.7 }}>✓</motion.span>
+          initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.6, delay: 1.7 }}><Visto className="size-[6cqw]" strokeWidth={3} /></motion.span>
         <motion.span className="whitespace-nowrap rounded-[1.4cqw] px-[1.6cqw] py-[1cqw] text-center font-extrabold text-[1.9cqw] text-white" style={{ background: '#5136e8' }}
           animate={{ scale: [1, 1, 0.9, 1] }} transition={{ duration: 0.5, delay: 1.1, times: [0, 0.3, 0.6, 1] }}>Pagar S/ {miles(L.total)}</motion.span>
         {[0, 1, 2, 3, 4, 5].map((k) => (
@@ -547,7 +548,7 @@ function C4() {
 
 export const CLIPS = [
   {
-    id: 'regimen', icono: '🧭', titulo: '¿Qué régimen me toca?',
+    id: 'regimen', titulo: '¿Qué régimen me toca?',
     escenas: [
       { dur: 5, Escena: R1, texto: '¡Hola! ¿Tienes un negocio en Puno? ¡Qué bien! Te ayudo a estar en regla con SUNAT.' },
       { dur: 6, Escena: R2, texto: 'Mira: hay cuatro regímenes, y cada uno tiene su límite de ventas al año.' },
@@ -557,7 +558,7 @@ export const CLIPS = [
     ]
   },
   {
-    id: 'riesgo', icono: '📈', titulo: '¿Me paso del límite?',
+    id: 'riesgo', titulo: '¿Me paso del límite?',
     escenas: [
       { dur: 6, Escena: G1, texto: '¿Tus ventas están creciendo? ¡Genial! Pero ojo: podrías pasarte del límite sin darte cuenta.' },
       { dur: 6, Escena: G2, texto: 'Yo miro cuánto usas del límite y cuánto creces cada mes, y te digo tu riesgo.' },
@@ -566,7 +567,7 @@ export const CLIPS = [
     ]
   },
   {
-    id: 'fechas', icono: '📅', titulo: 'Tus fechas de pago',
+    id: 'fechas', titulo: 'Tus fechas de pago',
     escenas: [
       { dur: 5, Escena: F1, texto: '¿Cuándo te toca pagar? Solo dime el último número de tu RUC.' },
       { dur: 6, Escena: F2, texto: '¡Y ya está! Te muestro el día exacto en que vence, según el cronograma de SUNAT.' },
@@ -574,7 +575,7 @@ export const CLIPS = [
     ]
   },
   {
-    id: 'preguntar', icono: '💬', titulo: 'Pregunta sin miedo',
+    id: 'preguntar', titulo: 'Pregunta sin miedo',
     escenas: [
       { dur: 6.5, Escena: P1, texto: '¡Pregúntame con tus propias palabras, como a un amigo!' },
       { dur: 5.5, Escena: P2, texto: 'Te respondo solo con documentos oficiales de SUNAT, y siempre te digo la fuente.' },
@@ -582,7 +583,7 @@ export const CLIPS = [
     ]
   },
   {
-    id: 'contador', icono: '💼', titulo: 'Mi contador (opcional)',
+    id: 'contador', titulo: 'Mi contador (opcional)',
     escenas: [
       { dur: 5.5, Escena: C1, texto: 'Con Mi contador anotas tus ventas y compras del mes. ¡Facilito!' },
       { dur: 6.5, Escena: C2, texto: 'Yo calculo cuánto te toca pagar. Por ejemplo, en el RER: el IGV más el 1,5 % de renta.' },

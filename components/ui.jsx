@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, animate, useReducedMotion } from 'motion/react';
 import { decir, soles } from '@/lib/util';
+import { Check, Square, Volume2, X } from 'lucide-react';
 
 export const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
@@ -160,7 +161,7 @@ export function Marca({ ok = true }) {
   return (
     <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...resorte, delay: 0.1 }} aria-hidden="true"
       className={cx('grid size-7 shrink-0 place-items-center rounded-full text-sm font-extrabold', ok ? 'bg-ok-soft text-ok' : 'bg-danger-soft text-danger')}>
-      {ok ? '✓' : '✕'}
+      {ok ? <Check className="size-4" strokeWidth={3} /> : <X className="size-4" strokeWidth={3} />}
     </motion.span>
   );
 }
@@ -205,7 +206,7 @@ export function Escuchar({ texto, chico = true }) {
   };
   return (
     <Boton variante="suave" chico={chico} ancho={false} onClick={clic} aria-pressed={hablando}>
-      <span aria-hidden="true">{hablando ? '■' : '🔊'}</span> {hablando ? 'Detener' : 'Escuchar'}
+      {hablando ? <Square className="size-4" fill="currentColor" aria-hidden="true" /> : <Volume2 className="size-[1.1rem]" aria-hidden="true" />} {hablando ? 'Detener' : 'Escuchar'}
     </Boton>
   );
 }
@@ -243,7 +244,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="text-2xl font-extrabold leading-tight">{titulo}</h2>
-              <button type="button" onClick={onCerrar} aria-label="Cerrar" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-lg font-bold hover:bg-brand-soft cursor-pointer">✕</button>
+              <button type="button" onClick={onCerrar} aria-label="Cerrar" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-lg font-bold hover:bg-brand-soft cursor-pointer"><X className="size-5" aria-hidden="true" /></button>
             </div>
             {children}
           </motion.div>

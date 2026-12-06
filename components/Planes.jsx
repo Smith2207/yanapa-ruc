@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Boton, Chip, Segmentado, cx, resorte, useApp } from './ui';
+import { Check } from 'lucide-react';
 
 export const PLANES = [
   { nombre: 'Orientación', precio: 'Gratis, siempre', para: 'Para cualquier emprendedor',
@@ -59,7 +60,7 @@ export function PlanesContenido({ sinSelector }) {
               <p className="font-display text-lg font-extrabold text-brand">{p.precio}</p>
               <p className="text-sm text-ink-2">{p.para}</p>
               <ul className="grid gap-2">
-                {p.incluye.map((x) => <li key={x} className="flex gap-2"><span className="text-ok font-extrabold" aria-hidden="true">✓</span><span>{x}</span></li>)}
+                {p.incluye.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-5 shrink-0 text-ok" strokeWidth={2.5} aria-hidden="true" /><span>{x}</span></li>)}
               </ul>
               {p.luego && (
                 <div className="grid gap-1 border-t border-dashed border-line pt-3 text-sm text-ink-2">

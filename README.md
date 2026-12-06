@@ -43,6 +43,10 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.4: íconos de línea
+
+- Los emojis se cambiaron por íconos de línea finos y uniformes (Lucide, licencia ISC, empaquetados dentro de la app: funcionan sin señal y se ven igual en todos los celulares). Van en la barra de pestañas, las opciones de las preguntas, los beneficios de Mi contador, las marcas de listo/descartado y las animaciones.
+
 ## Versión 7.3: animaciones automáticas y voz alegre
 
 - Cada pantalla trae su animación dentro del panel (régimen, riesgo, fechas, preguntar y Mi contador). **Pasan solas y en bucle**: no hay botón de play, ni barra, ni tiempo. Son animaciones hechas con Motion dentro de la app (no archivos de video): no gastan datos y se ven sin señal.
