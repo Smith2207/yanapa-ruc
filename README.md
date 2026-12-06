@@ -43,6 +43,12 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.8: menos texto y tarjetas más claras
+
+- **Planes:** las tarjetas se adaptan al espacio disponible (container queries). Si hay sitio, van en 3 columnas; si no, una debajo de otra, con el nombre, el precio y el botón a la izquierda y la lista a la derecha. Ya no quedan columnas angostas con pocas palabras por línea.
+- **Escena "Tú solo pagas":** el celular muestra una pantalla de pago real (monto que sube, IGV y renta, botón Pagar) y luego "¡Pagado!" con un check.
+- **Guía del RUC:** se quitó el párrafo largo porque la animación ya lo explica. Los pasos son más cortos y están en 3 pestañas (Ten a la mano, Por internet, En persona), cada una con su avance; se ve un grupo a la vez.
+
 ## Versión 7.7: animación de "Sacar tu RUC"
 
 - La guía "Sacar tu RUC (persona natural)" empieza con una animación automática y narrada en 6 escenas, igual que las demás pantallas:

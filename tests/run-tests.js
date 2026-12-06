@@ -457,7 +457,10 @@ prueba('Guía del RUC: grupos con pasos, fuente oficial https y sin campos vací
   cierto(/^https:\/\/www\.gob\.pe\//.test(g.fuente.url), 'fuente gob.pe');
   igual(g.grupos.map((x) => x.id), ['preparar', 'online', 'presencial']);
   g.grupos.forEach((x) => { cierto(x.items.length >= 3, x.id); x.items.forEach((i) => cierto(i.trim().length > 5, 'paso vacío en ' + x.id)); });
-  cierto(/11 dígitos/.test(g.intro), 'el RUC tiene 11 dígitos');
+  g.grupos.forEach((x) => cierto(x.corto && x.corto.length <= 14, 'pestaña corta en ' + x.id));
+  cierto(/11 dígitos/.test(leerTexto('components/Clips.jsx')), 'la animación dice que el RUC tiene 11 dígitos');
+  const h = leerTexto('components/Hojas.jsx');
+  cierto(!/guia\.intro/.test(h) && /<Segmentado/.test(h), 'guía con pestañas y sin párrafo largo');
 });
 
 const RUC_PREGUNTAS = [

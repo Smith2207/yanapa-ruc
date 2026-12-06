@@ -522,23 +522,42 @@ function C3() {
 
 function C4() {
   const L = pagoEjemplo();
+  const filas = [['IGV', L.igvVentas - L.igvCompras], ['Renta', L.renta]];
   return (
     <Escenario className="grid grid-cols-[1fr_1.15fr] items-center gap-[4cqw]">
       <Luces />
-      <E d={0.1} s={0.8} className="relative mx-auto grid h-[40cqw] w-[23cqw] content-center justify-items-center gap-[2cqw] rounded-[3.4cqw] border-[0.8cqw] border-[#0b1f3a] bg-white p-[2cqw] text-[#0f172a] shadow-2xl">
-        <motion.span className="grid size-[11cqw] place-items-center rounded-full font-extrabold text-[6cqw]" style={{ background: '#dcf5e6', color: '#0b7a3d' }}
-          initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.6, delay: 1.7 }}><Visto className="size-[6cqw]" strokeWidth={3} /></motion.span>
-        <motion.span className="whitespace-nowrap rounded-[1.4cqw] px-[1.6cqw] py-[1cqw] text-center font-extrabold text-[1.9cqw] text-white" style={{ background: '#1d4ed8' }}
-          animate={{ scale: [1, 1, 0.9, 1] }} transition={{ duration: 0.5, delay: 1.1, times: [0, 0.3, 0.6, 1] }}>Pagar S/ {miles(L.total)}</motion.span>
-        {[0, 1, 2, 3, 4, 5].map((k) => (
-          <motion.i key={k} className="absolute left-1/2 top-[35%] block size-[1.4cqw] rounded-[0.3cqw]" style={{ background: [TURQUESA, AMBAR, '#60a5fa', '#4be39a'][k % 4] }}
-            initial={{ opacity: 0, x: 0, y: 0 }} animate={{ opacity: [0, 1, 0], x: Math.cos(k) * 60, y: Math.sin(k) * 50 - 20 }} transition={{ duration: 1, delay: 1.8 }} />
-        ))}
+      {/* Celular con la pantalla de pago: montos, botón que se presiona y check de pagado */}
+      <E d={0.1} s={0.8} r={-3} className="relative mx-auto w-[25cqw] rounded-[3.6cqw] bg-[#0b1f3a] p-[0.9cqw] shadow-2xl">
+        <div className="relative grid h-[42cqw] content-start gap-[1.4cqw] overflow-hidden rounded-[2.8cqw] bg-white p-[2.2cqw] text-[#0f172a]">
+          <span className="mx-auto mb-[0.4cqw] block h-[0.9cqw] w-[7cqw] rounded-full bg-[#0b1f3a]" />
+          <p className="font-bold text-[#475467] text-[1.8cqw]">Pago del mes</p>
+          <p className="font-display font-extrabold leading-none text-[4.6cqw]"><Cuenta a={L.total} d={0.5} /></p>
+          <div className="grid gap-[0.8cqw] rounded-[1.4cqw] bg-[#eef2f6] p-[1.4cqw]">
+            {filas.map(([t, v], k) => (
+              <motion.div key={t} className="flex justify-between font-bold text-[1.8cqw]" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={ent(0.7 + k * 0.25)}>
+                <span className="text-[#475467]">{t}</span><span>S/ {miles(v)}</span>
+              </motion.div>
+            ))}
+          </div>
+          <motion.span className="mt-[0.6cqw] whitespace-nowrap rounded-[1.4cqw] py-[1.2cqw] text-center font-extrabold text-[2cqw] text-white" style={{ background: '#1d4ed8' }}
+            animate={{ scale: [1, 1, 0.92, 1] }} transition={{ duration: 0.5, delay: 1.5, times: [0, 0.3, 0.6, 1] }}>Pagar</motion.span>
+          {/* Al pagar, la pantalla se cubre con el check */}
+          <motion.div className="absolute inset-0 grid content-center justify-items-center gap-[1.4cqw] bg-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 2 }}>
+            <motion.span className="grid size-[12cqw] place-items-center rounded-full" style={{ background: '#dcf5e6', color: '#0b7a3d' }}
+              initial={{ scale: 0 }} animate={{ scale: [0, 1.2, 1] }} transition={{ duration: 0.6, delay: 2.1 }}><Visto className="size-[6.4cqw]" strokeWidth={3} /></motion.span>
+            <p className="font-extrabold text-[2.2cqw]">¡Pagado!</p>
+            <p className="font-bold text-[#475467] text-[1.7cqw]">S/ {miles(L.total)}</p>
+          </motion.div>
+          {[0, 1, 2, 3, 4, 5].map((k) => (
+            <motion.i key={k} className="absolute left-1/2 top-[38%] block size-[1.4cqw] rounded-[0.3cqw]" style={{ background: [TURQUESA, AMBAR, '#60a5fa', '#4be39a'][k % 4] }}
+              initial={{ opacity: 0, x: 0, y: 0 }} animate={{ opacity: [0, 1, 0], x: Math.cos(k) * 60, y: Math.sin(k) * 50 - 20 }} transition={{ duration: 1, delay: 2.2 }} />
+          ))}
+        </div>
       </E>
       <div className="relative grid gap-[1.6cqw]">
         <E d={0.4}><Grande>Tú solo pagas</Grande></E>
         <E d={1}><Texto>Declaras con tu Clave SOL en SUNAT. Yanapa nunca te la pide.</Texto></E>
-        <E d={2.2} s={0.7}><Pildora color="#4be39a" tinta="#052e16">¡Al día este mes!</Pildora></E>
+        <E d={2.4} s={0.7}><Pildora color="#4be39a" tinta="#052e16">¡Al día este mes!</Pildora></E>
       </div>
     </Escenario>
   );
