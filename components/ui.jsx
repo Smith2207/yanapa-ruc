@@ -2,7 +2,7 @@
 // Piezas de interfaz reutilizables: botones, tarjetas, campos, hojas, avisos y números animados.
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, animate, useReducedMotion } from 'motion/react';
-import { paraVoz, soles } from '@/lib/util';
+import { decir, soles } from '@/lib/util';
 
 export const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
@@ -200,15 +200,8 @@ export function Escuchar({ texto, chico = true }) {
   const clic = () => {
     const voz = window.speechSynthesis;
     if (hablando) { voz.cancel(); setHablando(false); return; }
-    voz.cancel();
-    const u = new SpeechSynthesisUtterance(paraVoz(typeof texto === 'function' ? texto() : texto));
-    u.lang = 'es-PE';
-    u.rate = 0.95;
-    const es = voz.getVoices().filter((v) => /^es/i.test(v.lang));
-    if (es.length) u.voice = es.find((v) => /es-(PE|MX|US|419)/i.test(v.lang)) || es[0];
-    u.onend = u.onerror = () => setHablando(false);
     setHablando(true);
-    voz.speak(u);
+    decir(typeof texto === 'function' ? texto() : texto, { alegre: false, alTerminar: () => setHablando(false) });
   };
   return (
     <Boton variante="suave" chico={chico} ancho={false} onClick={clic} aria-pressed={hablando}>
@@ -246,7 +239,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
           <motion.div className="absolute inset-0 bg-[#0b0820]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0 }} transition={resorte}
-            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-surface p-5 sm:p-7 shadow-2xl', ancha === 'media' ? 'sm:max-w-3xl' : ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
+            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="text-2xl font-extrabold leading-tight">{titulo}</h2>

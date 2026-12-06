@@ -69,8 +69,8 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
 
   return (
     <Pantalla hero={
-      <Hero compacto={movil} titulo="¿Qué régimen te corresponde?" texto={movil ? null : 'Una pregunta a la vez, solo lo necesario. Al final te decimos qué comprobantes emitir y por qué.'} video={n === 1 ? 'regimen' : null}>
-        <Escalera ventasMes={ventas ?? null} compacta={movil} anima={n === 1} />
+      <Hero compacto={movil} titulo="¿Qué régimen te corresponde?" texto={movil ? null : 'Una pregunta a la vez, solo lo necesario. Al final te decimos qué comprobantes emitir y por qué.'} animacion={n === 1 ? 'regimen' : null}>
+        {n > 1 && <Escalera ventasMes={ventas ?? null} compacta={movil} anima={n === 2} />}
       </Hero>
     }>
       <div className="grid gap-2">

@@ -1,10 +1,10 @@
 'use client';
 import { motion } from 'motion/react';
 import { cx, suave } from './ui';
-import { VerVideo } from './Video';
+import { Animacion } from './Animacion';
 
 // Panel de marca de cada pantalla (fijo a la izquierda en pantallas grandes)
-export function Hero({ previo, titulo, texto, children, compacto, enfocar, video }) {
+export function Hero({ previo, titulo, texto, children, compacto, enfocar, animacion }) {
   const palabras = typeof titulo === 'string' ? titulo.split(' ') : null;
   return (
     <motion.div initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={suave}
@@ -26,7 +26,7 @@ export function Hero({ previo, titulo, texto, children, compacto, enfocar, video
         ) : titulo}
       </h1>
       {texto && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...suave, delay: 0.2 }} className="mt-3 max-w-prose text-white/85">{texto}</motion.p>}
-      {video && <VerVideo id={video} />}
+      {animacion && <Animacion id={animacion} />}
       {children}
     </motion.div>
   );

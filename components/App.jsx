@@ -10,7 +10,6 @@ import Preguntar from './Preguntar';
 import Contador from './Contador';
 import Asesor from './Asesor';
 import { PlanesContenido } from './Planes';
-import { VideosContenido } from './Video';
 import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
 import { fechaCorta } from '@/lib/util';
@@ -78,6 +77,8 @@ export default function App() {
   const [listo, setListo] = useState(false);
   const [vista, setVista] = useState('regimen');
   const [dir, setDir] = useState(1);
+  const [voz, setVoz] = useState(true);
+  const [tocado, setTocado] = useState(false);
   const actual = useRef('regimen');
   actual.current = vista;
   const [hoja, setHoja] = useState(null);
@@ -111,7 +112,16 @@ export default function App() {
       }).catch(() => {});
     }
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-    return () => { window.removeEventListener('online', red); window.removeEventListener('offline', red); window.removeEventListener('beforeinstallprompt', bip); };
+    // Los navegadores solo dejan hablar después del primer toque: ahí se habilita la voz (en iPhone hace falta decir algo en ese toque)
+    const primerToque = () => {
+      setTocado(true);
+      if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); }
+      window.removeEventListener('pointerdown', primerToque);
+      window.removeEventListener('keydown', primerToque);
+    };
+    if (navigator.userActivation?.hasBeenActive) setTocado(true);
+    else { window.addEventListener('pointerdown', primerToque); window.addEventListener('keydown', primerToque); }
+    return () => { window.removeEventListener('pointerdown', primerToque); window.removeEventListener('keydown', primerToque); window.removeEventListener('online', red); window.removeEventListener('offline', red); window.removeEventListener('beforeinstallprompt', bip); };
   }, []);
 
   const ir = useCallback((v) => {
@@ -140,13 +150,13 @@ export default function App() {
     ir('contador');
   }, [perfil, ir]);
 
-  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador }),
-    [ir, aviso, abrir, cerrar, wizard, riesgo, perfil, activarContador]);
+  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, voz, setVoz, tocado }),
+    [ir, aviso, abrir, cerrar, wizard, riesgo, perfil, activarContador, voz, tocado]);
 
   const pestana = PADRE[vista] || vista;
   const Pantalla = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, contador: Contador, asesor: Asesor }[vista];
 
-  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos', videos: 'Aprende en menos de un minuto' };
+  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -168,11 +178,6 @@ export default function App() {
             </LayoutGroup>
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
               {sinSenal && <span className="rounded-full bg-warn-soft px-3 py-1 text-sm font-bold text-warn" role="status">Sin señal</span>}
-              <motion.button type="button" onClick={() => abrir('videos', { id: PADRE[vista] || vista })} whileTap={{ scale: 0.94 }} aria-label="Ver videos de ayuda"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 font-bold text-brand cursor-pointer hover:border-brand/50">
-                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".15" /><path d="M10 8.2v7.6l6-3.8z" fill="currentColor" /></svg>
-                <span className="hidden sm:inline">Videos</span>
-              </motion.button>
               <motion.button type="button" onClick={() => abrir('planes')} whileTap={{ scale: 0.96 }}
                 className="rounded-full bg-gradient-to-r from-brand to-[var(--hero-3)] px-4 py-2 font-bold text-white shadow-[0_8px_20px_-8px_rgb(81_54_232/0.7)] cursor-pointer">
                 Planes
@@ -224,11 +229,10 @@ export default function App() {
           </nav>
         </LayoutGroup>
 
-        <Hoja abierta={!!hoja} onCerrar={cerrar} titulo={hoja ? titulosHoja[hoja.tipo] : ''} ancha={hoja?.tipo === 'planes' ? true : hoja?.tipo === 'videos' ? 'media' : false}>
+        <Hoja abierta={!!hoja} onCerrar={cerrar} titulo={hoja ? titulosHoja[hoja.tipo] : ''} ancha={hoja?.tipo === 'planes'}>
           {hoja?.tipo === 'detalle' && <DetalleRegimen {...hoja.datos} />}
           {hoja?.tipo === 'guia' && <Guia />}
           {hoja?.tipo === 'planes' && <PlanesContenido />}
-          {hoja?.tipo === 'videos' && <VideosContenido inicial={hoja.datos?.id} />}
         </Hoja>
         <Avisos lista={avisos} />
         <p ref={vivo} className="sr-only" role="status" aria-live="polite" />

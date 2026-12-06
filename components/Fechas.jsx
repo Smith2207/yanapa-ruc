@@ -20,7 +20,7 @@ export default function Fechas() {
   const ics = (nombre, lista) => { descargar(nombre, Y.crearICS(lista.map(evento), ahoraUTC()), 'text/calendar;charset=utf-8'); aviso('Archivo de calendario descargado'); };
 
   return (
-    <Pantalla hero={<Hero compacto titulo="¿Cuándo declaro y pago?" texto="Elige solo el último número de tu RUC. No necesitamos el RUC completo." video="fechas" />}>
+    <Pantalla hero={<Hero compacto titulo="¿Cuándo declaro y pago?" texto="Elige solo el último número de tu RUC. No necesitamos el RUC completo." animacion="fechas" />}>
       <Lista className="grid gap-5">
         <Tarjeta titulo="Mi RUC termina en">
           <div role="group" aria-label="Último dígito de tu RUC" className="grid grid-cols-5 gap-2 sm:grid-cols-10">

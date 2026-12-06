@@ -1,5 +1,5 @@
 'use client';
-// Guiones de los videos cortos. Cada escena es una animación de Motion medida en unidades del escenario (cqw),
+// Guiones de las animaciones de cada pantalla. Cada escena es una animación de Motion medida en unidades del escenario (cqw),
 // así se ve igual en celular, tablet y computadora. Los montos son ejemplos con las reglas vigentes.
 import { useEffect, useRef } from 'react';
 import { animate, motion, useReducedMotion } from 'motion/react';
@@ -84,7 +84,7 @@ function R1() {
         <E d={0.15}><Texto>Hola 👋</Texto></E>
         <E d={0.3}><Grande>Tienes un negocio en Puno</Grande></E>
         <div className="flex flex-wrap gap-[1.4cqw]">
-          {['Bodega', 'Taller', 'Restaurante', 'Tienda de ropa'].map((t, k) => <E key={t} d={0.9 + k * 0.18} s={0.7}><Pildora>{t}</Pildora></E>)}
+          {['Bodega', 'Taller', 'Restaurante', 'Tienda de ropa'].map((t, k) => <E key={t} d={0.9 + k * 0.18} s={0.7} className={k > 1 ? 'hidden @md:block' : undefined}><Pildora>{t}</Pildora></E>)}
         </div>
       </div>
       <div className="relative">
@@ -547,50 +547,47 @@ function C4() {
 
 export const CLIPS = [
   {
-    id: 'regimen', icono: '🧭', titulo: '¿Qué régimen me toca?', cierre: '¿Vemos cuál te toca a ti?', cta: { texto: 'Empezar ahora', vista: 'regimen' },
+    id: 'regimen', icono: '🧭', titulo: '¿Qué régimen me toca?',
     escenas: [
-      { dur: 5, Escena: R1, texto: 'Tienes un negocio y quieres estar bien con SUNAT. Yanapa te orienta paso a paso.' },
-      { dur: 6, Escena: R2, texto: 'Hay cuatro regímenes y cada uno tiene un límite de ventas al año: Nuevo RUS, RER, MYPE Tributario y General.' },
-      { dur: 6, Escena: R3, texto: 'Te hago solo las preguntas que faltan, una a la vez. Si no sabes algo, puedes saltarlo.' },
-      { dur: 6.5, Escena: R4, texto: 'Al final te digo qué régimen te conviene, qué comprobantes dar y cuánto pagarías.' },
-      { dur: 5, Escena: R5, texto: 'Es gratis, no pide tu DNI ni tu RUC completo y funciona sin señal.' }
+      { dur: 5, Escena: R1, texto: '¡Hola! ¿Tienes un negocio en Puno? ¡Qué bien! Te ayudo a estar en regla con SUNAT.' },
+      { dur: 6, Escena: R2, texto: 'Mira: hay cuatro regímenes, y cada uno tiene su límite de ventas al año.' },
+      { dur: 6, Escena: R3, texto: 'Te pregunto solo lo necesario, una cosa a la vez. ¿No sabes algo? ¡Lo saltamos!' },
+      { dur: 6.5, Escena: R4, texto: '¡Y listo! Te digo qué régimen te conviene, qué comprobantes dar y cuánto pagarías.' },
+      { dur: 5, Escena: R5, texto: 'Y lo mejor: es gratis, no te pido tu DNI y funciona hasta sin señal.' }
     ]
   },
   {
-    id: 'riesgo', icono: '📈', titulo: '¿Me paso del límite?', cierre: 'Mide tu riesgo en un minuto', cta: { texto: 'Medir mi riesgo', vista: 'riesgo' },
+    id: 'riesgo', icono: '📈', titulo: '¿Me paso del límite?',
     escenas: [
-      { dur: 6, Escena: G1, texto: 'Si tus ventas crecen mes a mes, puedes pasarte del límite de tu régimen sin darte cuenta.' },
-      { dur: 6, Escena: G2, texto: 'Yanapa mira cuánto usas del límite y cuánto creces cada mes, y calcula tu riesgo.' },
-      { dur: 5.5, Escena: G3, texto: 'Te dice en cuántos meses llegarías al tope si sigues creciendo igual.' },
-      { dur: 5.5, Escena: G4, texto: 'Así te preparas a tiempo: guardas tus facturas y comparas el régimen que viene.' }
+      { dur: 6, Escena: G1, texto: '¿Tus ventas están creciendo? ¡Genial! Pero ojo: podrías pasarte del límite sin darte cuenta.' },
+      { dur: 6, Escena: G2, texto: 'Yo miro cuánto usas del límite y cuánto creces cada mes, y te digo tu riesgo.' },
+      { dur: 5.5, Escena: G3, texto: 'Te aviso en cuántos meses llegarías al tope si sigues así.' },
+      { dur: 5.5, Escena: G4, texto: '¡Así te preparas con tiempo y sin sustos!' }
     ]
   },
   {
-    id: 'fechas', icono: '📅', titulo: 'Tus fechas de pago', cierre: '¿En qué número termina tu RUC?', cta: { texto: 'Ver mis fechas', vista: 'fechas' },
+    id: 'fechas', icono: '📅', titulo: 'Tus fechas de pago',
     escenas: [
-      { dur: 5, Escena: F1, texto: 'Para saber tus fechas solo necesitas el último número de tu RUC.' },
-      { dur: 6, Escena: F2, texto: 'Con ese número te muestro el día exacto en que vence tu declaración, según el cronograma de SUNAT.' },
-      { dur: 5.5, Escena: F3, texto: 'Guarda las fechas en tu calendario con un aviso un día antes. Así no pagas multas.' }
+      { dur: 5, Escena: F1, texto: '¿Cuándo te toca pagar? Solo dime el último número de tu RUC.' },
+      { dur: 6, Escena: F2, texto: '¡Y ya está! Te muestro el día exacto en que vence, según el cronograma de SUNAT.' },
+      { dur: 5.5, Escena: F3, texto: 'Guárdalo en tu calendario con aviso un día antes. ¡Chau multas!' }
     ]
   },
   {
-    id: 'preguntar', icono: '💬', titulo: 'Pregunta sin miedo', cierre: 'Haz tu primera pregunta', cta: { texto: 'Preguntar ahora', vista: 'preguntar' },
+    id: 'preguntar', icono: '💬', titulo: 'Pregunta sin miedo',
     escenas: [
-      { dur: 6.5, Escena: P1, texto: 'Pregunta con tus propias palabras, como le hablarías a un amigo.' },
-      { dur: 5.5, Escena: P2, texto: 'Respondo solo con documentos oficiales de SUNAT y siempre te digo la fuente.' },
-      { dur: 6, Escena: P3, texto: 'Si no tengo la información, te lo digo. Nunca invento una respuesta.' }
+      { dur: 6.5, Escena: P1, texto: '¡Pregúntame con tus propias palabras, como a un amigo!' },
+      { dur: 5.5, Escena: P2, texto: 'Te respondo solo con documentos oficiales de SUNAT, y siempre te digo la fuente.' },
+      { dur: 6, Escena: P3, texto: 'Y si no sé algo, te lo digo con sinceridad. ¡Nunca invento!' }
     ]
   },
   {
-    id: 'contador', icono: '💼', titulo: 'Mi contador (opcional)', cierre: 'Es opcional: actívalo si quieres compañía cada mes', cta: { texto: 'Ver Mi contador', vista: 'contador' },
+    id: 'contador', icono: '💼', titulo: 'Mi contador (opcional)',
     escenas: [
-      { dur: 5.5, Escena: C1, texto: 'Con Mi contador anotas tus ventas y compras del mes, sin enredos.' },
-      { dur: 6.5, Escena: C2, texto: 'Yanapa calcula cuánto te toca pagar. Por ejemplo, en el RER: el IGV más el 1,5 % de renta.' },
-      { dur: 5.5, Escena: C3, texto: 'Te deja el borrador de tu declaración listo para revisar.' },
-      { dur: 6, Escena: C4, texto: 'Tú declaras con tu Clave SOL y pagas. Yanapa nunca te pide tu clave.' }
+      { dur: 5.5, Escena: C1, texto: 'Con Mi contador anotas tus ventas y compras del mes. ¡Facilito!' },
+      { dur: 6.5, Escena: C2, texto: 'Yo calculo cuánto te toca pagar. Por ejemplo, en el RER: el IGV más el 1,5 % de renta.' },
+      { dur: 5.5, Escena: C3, texto: 'Te dejo el borrador de tu declaración listo para revisar.' },
+      { dur: 6, Escena: C4, texto: 'Tú declaras con tu Clave SOL y pagas. ¡Yo nunca te pido tu clave!' }
     ]
   }
 ];
-
-export const duracion = (c) => c.escenas.reduce((s, e) => s + e.dur, 0);
-export const mmss = (s) => { const t = Math.round(s); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };

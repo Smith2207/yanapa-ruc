@@ -43,12 +43,14 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
-## Versión 7.2: videos cortos y más movimiento
+## Versión 7.3: animaciones automáticas y voz alegre
 
-- **5 videos de menos de 30 segundos** (régimen, riesgo, fechas, preguntar y Mi contador), con botón “Mira cómo funciona” en cada pantalla y en el botón de videos del encabezado. Son animaciones hechas con Motion dentro de la app, no archivos de video: no gastan datos y se ven sin señal.
-- Cada escena trae subtítulo (anunciado a lectores de pantalla), voz opcional del dispositivo, pausa, escena anterior y siguiente, teclado (espacio y flechas) y pausa sola si cambias de app. Al final ofrece probar la pantalla correspondiente.
+- Cada pantalla trae su animación dentro del panel (régimen, riesgo, fechas, preguntar y Mi contador). **Pasan solas y en bucle**: no hay botón de play, ni barra, ni tiempo. Son animaciones hechas con Motion dentro de la app (no archivos de video): no gastan datos y se ven sin señal.
+- **Voz más humana y alegre:** la app elige la voz más natural que tenga el dispositivo (voces “Natural” de Microsoft, de Google, Siri o “Premium”, de preferencia de Perú o Latinoamérica), evita las voces de efecto y habla un poco más ágil y con tono más alto. Los textos se reescribieron en tono cercano.
+- La voz narra cada escena una sola vez por visita y luego la animación sigue en silencio; un botón 🔊/🔇 la apaga. Los navegadores solo dejan hablar después del primer toque en la página, así que empieza ahí.
+- Se detiene sola si no está a la vista o cambias de app, y se pausa con un toque (para leer con calma).
 - Los montos de ejemplo salen del mismo motor (RER: S/ 1 230; Nuevo RUS: cuota S/ 50) y la fecha de ejemplo sale del cronograma real.
-- Más movimiento en toda la app: las pantallas entran desde el lado de la pestaña elegida, el título del panel aparece palabra por palabra, luces que flotan en el panel, destello en el botón principal y una barra de avance al bajar. Todo respeta “reducir movimiento”.
+- Más movimiento en toda la app: las pantallas entran desde el lado de la pestaña elegida, el título aparece palabra por palabra, luces que flotan en el panel, destello en el botón principal y una barra de avance al bajar. Todo respeta “reducir movimiento”.
 
 ## Versión 7.1: revisión de calidad
 

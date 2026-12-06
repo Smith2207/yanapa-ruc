@@ -717,18 +717,36 @@ prueba('Aviso fijo presente en los datos y en la página', () => {
   cierto(/la decisión es tuya o de tu contador/.test(leerTexto('components/App.jsx')), 'aviso en la página');
 });
 
-prueba('Videos: 5 videos cortos con subtítulos, sin archivos externos y con un botón en cada pantalla', () => {
-  const clips = leerTexto('components/Clips.jsx'), video = leerTexto('components/Video.jsx');
+prueba('Animaciones: pasan solas en cada pantalla, sin play ni tiempo, sin archivos externos', () => {
+  const clips = leerTexto('components/Clips.jsx'), anim = leerTexto('components/Animacion.jsx');
   const ids = [...clips.matchAll(/id: '(\w+)', icono/g)].map((m) => m[1]);
   igual(ids.join(','), 'regimen,riesgo,fechas,preguntar,contador');
   const escenas = [...clips.matchAll(/\{ dur: ([\d.]+), Escena: \w+, texto: '([^']+)' \}/g)];
-  cierto(escenas.length >= 15, 'escenas con subtítulo: ' + escenas.length);
+  cierto(escenas.length >= 15, 'escenas con texto: ' + escenas.length);
   escenas.forEach((m) => cierto(+m[1] >= 4 && +m[1] <= 8 && m[2].length > 20, 'escena muy corta o sin texto: ' + m[2]));
-  cierto(!/<video|<iframe|https?:\/\/|fetch\(/.test(clips + video), 'no carga videos ni datos de internet');
-  cierto(/aria-live="polite"/.test(video) && /visibilitychange/.test(video), 'subtítulos anunciados y pausa al cambiar de app');
+  cierto(!/<video|<iframe|<audio|https?:\/\/|fetch\(/.test(clips + anim), 'no carga videos ni audio de internet');
+  cierto(!/mmss|Reproducir|Escena siguiente/.test(clips + anim), 'sin tiempo ni controles de video');
+  cierto(/useInView/.test(anim) && /visibilitychange/.test(anim), 'se detiene si no está a la vista o cambias de app');
+  cierto(/aria-pressed=\{pausa\}/.test(anim), 'se puede pausar tocándola (WCAG 2.2.2)');
+  cierto(/narradas/.test(anim), 'la voz narra una sola vez por visita');
   [['Regimen', 'regimen'], ['Riesgo', 'riesgo'], ['Fechas', 'fechas'], ['Preguntar', 'preguntar'], ['Contador', 'contador']].forEach(([f, id]) =>
-    cierto(new RegExp("video=\\{?[^>]*'?" + id).test(leerTexto('components/' + f + '.jsx')), 'falta el botón de video en ' + f));
-  cierto(/'videos'/.test(leerTexto('components/App.jsx')), 'hoja de videos');
+    cierto(new RegExp("animacion=\\{?[^>]*'?" + id).test(leerTexto('components/' + f + '.jsx')), 'falta la animación en ' + f));
+});
+
+prueba('Voz: elige la voz más natural en español y evita las voces de efecto', () => {
+  const U = leerTexto('lib/util.js');
+  const cuerpo = U.slice(U.indexOf('const VOCES_RARAS'), U.indexOf('export function mejorVoz'));
+  const puntajeVoz = new Function(cuerpo.replace('export function', 'function') + '; return puntajeVoz;')();
+  const voces = [
+    { name: 'Grandma (Español (México))', lang: 'es-MX' },
+    { name: 'Microsoft Camila Online (Natural) - Spanish (Peru)', lang: 'es-PE' },
+    { name: 'Google español de Estados Unidos', lang: 'es-US' },
+    { name: 'Samantha', lang: 'en-US' },
+    { name: 'Mónica', lang: 'es-ES' }
+  ].sort((a, b) => puntajeVoz(b) - puntajeVoz(a));
+  igual(voces[0].name, 'Microsoft Camila Online (Natural) - Spanish (Peru)');
+  cierto(puntajeVoz({ name: 'Samantha', lang: 'en-US' }) < 0, 'solo voces en español');
+  cierto(puntajeVoz({ name: 'Grandma', lang: 'es-MX' }) < puntajeVoz({ name: 'Mónica', lang: 'es-ES' }), 'evita voces de efecto');
 });
 
 prueba('Videos: los montos de ejemplo salen del mismo motor (RER S/ 1 230, Nuevo RUS S/ 50)', () => {
