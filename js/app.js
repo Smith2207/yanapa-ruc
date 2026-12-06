@@ -86,6 +86,36 @@
   }
 
   var movil = window.matchMedia('(max-width: 639px)');
+  var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Aviso breve en pantalla (y para lectores de pantalla)
+  function aviso(texto) {
+    anunciar(texto);
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = texto;
+    t.classList.remove('visible');
+    void t.offsetWidth;
+    t.classList.add('visible');
+    clearTimeout(aviso.timer);
+    aviso.timer = setTimeout(function () { t.classList.remove('visible'); }, 2400);
+  }
+  function enfocar(selector) {
+    var el = document.querySelector(selector);
+    if (!el) return;
+    el.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'start' });
+    if (el.focus) el.focus({ preventScroll: true });
+  }
+  // Pequeña celebración cuando un mes queda al día
+  function celebrar() {
+    if (sinMovimiento.matches) return;
+    var capa = h('div', { class: 'confeti', 'aria-hidden': 'true' });
+    for (var i = 0; i < 26; i++) {
+      capa.appendChild(h('i', { style: 'left:' + Math.round(Math.random() * 100) + '%;animation-delay:' + Math.round(Math.random() * 250) + 'ms;--giro:' + Math.round(Math.random() * 720 - 360) + 'deg' }));
+    }
+    document.body.appendChild(capa);
+    setTimeout(function () { capa.remove(); }, 1600);
+  }
 
   /* ---------- pestañas ---------- */
 
@@ -95,7 +125,14 @@
   function mostrar(nombre, enfocar) {
     var pestana = PADRE[nombre] || nombre;
     PANELES.forEach(function (p) {
-      document.getElementById('p-' + p).hidden = p !== nombre;
+      var el = document.getElementById('p-' + p);
+      var antes = el.hidden;
+      el.hidden = p !== nombre;
+      if (!el.hidden && antes && !sinMovimiento.matches) {
+        el.classList.remove('entrando');
+        void el.offsetWidth;
+        el.classList.add('entrando');
+      }
     });
     Array.prototype.forEach.call(document.querySelectorAll('.tabs button'), function (t) {
       var activo = t.dataset.panel === pestana;
@@ -222,7 +259,7 @@
   /* Cuatro escalones con los límites oficiales de ingresos al año. Muestra dónde caen tus ventas,
    * qué regímenes ya quedaron descartados (borde punteado) o recomendados (amarillo totora).
    * Cada escalón se puede tocar para leer cómo funciona ese régimen. */
-  function escalera(ventasMes, estados, compacta) {
+  function escalera(ventasMes, estados, compacta, anima) {
     var W = 340, w = 79, gap = 8;
     var base = compacta ? 92 : 148;
     var alturas = compacta ? [20, 36, 52, 68] : [30, 56, 82, 108];
@@ -243,7 +280,7 @@
         onclick: abrir,
         onkeydown: function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); abrir(); } } });
       g.appendChild(s('rect', { x: x - 2, y: y - 4, width: w + 4, height: alturas[i] + 4 + 46, fill: 'transparent' })); // zona táctil amplia
-      g.appendChild(s('rect', { x: x, y: y, width: w, height: alturas[i], rx: 5, class: clase }));
+      g.appendChild(s('rect', { x: x, y: y, width: w, height: alturas[i], rx: 5, class: clase, style: 'animation-delay:' + (i * 80) + 'ms' }));
       if (e === 'recomendado') g.appendChild(s('text', { x: x + w / 2, y: y + 24, 'text-anchor': 'middle', class: 'esc-signo recomendado', text: '✓' }));
       if (e === 'no') g.appendChild(s('text', { x: x + w / 2, y: y + 24, 'text-anchor': 'middle', class: 'esc-signo no', text: '✕' }));
       g.appendChild(s('text', { x: x + w / 2, y: base + 19, 'text-anchor': 'middle', class: 'esc-corto', text: p.corto }));
@@ -256,7 +293,7 @@
           s('text', { x: cx, y: y - 17, 'text-anchor': 'middle', text: 'Tus ventas' })));
       }
     });
-    return h('div', { class: 'escalera' }, svg,
+    return h('div', { class: 'escalera' + (anima ? ' anima' : '') }, svg,
       h('p', { class: 'esc-leyenda', text: compacta ? 'Toca un escalón para ver cómo funciona.' : 'Límite de ingresos al año de cada régimen. Toca un escalón para ver cómo funciona.' }));
   }
 
@@ -274,17 +311,21 @@
     ventas_mes: 'tus ventas'
   };
 
+  var direccion = '';
   function responder(hecho, valor) {
+    direccion = 'avanza';
     estado.hechos[hecho] = valor;
     estado.orden.push(hecho);
     renderRegimen();
   }
   function atras() {
+    direccion = 'retrocede';
     var u = estado.orden.pop();
     if (u) delete estado.hechos[u];
     renderRegimen();
   }
   function reiniciar() {
+    direccion = '';
     estado = { hechos: {}, orden: [] };
     renderRegimen();
   }
@@ -317,11 +358,11 @@
     panelRegimen.appendChild(h('div', { class: 'hero' + (compacta ? ' compacto' : '') },
       h('h2', { class: 'hero-titulo', text: '¿Qué régimen te corresponde?' }),
       h('p', { class: 'hero-texto', text: 'Una pregunta a la vez, solo lo necesario. Al final te decimos qué comprobantes emitir y por qué.' }),
-      escalera(ventas != null ? ventas : null, null, compacta)
+      escalera(ventas != null ? ventas : null, null, compacta, n === 1)
     ));
 
     var cuerpo = h('div', { class: 'cuerpo' });
-    var bloque = h('div', { class: 'bloque' },
+    var bloque = h('div', { class: 'bloque paso ' + direccion },
       h('p', { class: 'pregunta-n', text: 'Pregunta ' + n }),
       h('h2', { class: 'pregunta-titulo', text: p.texto, tabindex: '-1', 'data-foco': p.tipo === 'opcion' ? '1' : null }),
       p.ayuda ? h('p', { class: 'ayuda', text: p.ayuda }) : null
@@ -329,7 +370,13 @@
 
     if (p.tipo === 'opcion') {
       bloque.appendChild(h('div', { class: 'opciones' }, p.opciones.map(function (o) {
-        return h('button', { class: 'opcion', type: 'button', onclick: function () { responder(p.hecho, o.valor); } },
+        return h('button', { class: 'opcion', type: 'button', onclick: function (ev) {
+          var b = ev.currentTarget;
+          if (b.disabled) return;
+          Array.prototype.forEach.call(b.parentNode.children, function (x) { x.disabled = true; });
+          b.classList.add('elegida');
+          setTimeout(function () { responder(p.hecho, o.valor); }, sinMovimiento.matches ? 0 : 180);
+        } },
           h('span', { class: 'radio', 'aria-hidden': 'true' }), h('span', { text: o.texto }));
       })));
     } else {
@@ -379,7 +426,7 @@
       h('p', { class: 'hero-previo', text: 'Tu régimen' }),
       h('h2', { class: 'hero-titulo', text: r.nombre, tabindex: '-1', 'data-foco': '1' }),
       h('p', { class: 'hero-texto', text: final.texto }),
-      escalera(estado.hechos.ventas_mes, r.estados, movil.matches)
+      escalera(estado.hechos.ventas_mes, r.estados, movil.matches, true)
     ));
 
     var cuerpo = h('div', { class: 'cuerpo' });
@@ -1063,17 +1110,27 @@
 
   var panelContador = document.getElementById('p-contador');
   var CLAVE_PERFIL = 'yanapa-mi-contador-v1';
-  var perfil = { activo: false, hechos: null, resultado: null, digito: null, recordar: false };
+  var perfil = perfilVacio();
   var configurando = false;
   var tareasHechas = {};   // solo en memoria
   var chatAgente = [];     // solo en memoria: las conversaciones nunca se guardan
   var pago = { regimen: 'RER', ventas: '', compras: '' };
+  var periodoActivo = null; // 'YYYY-MM' que se está registrando y declarando
+  var tipoNuevo = 'venta';
+
+  function perfilVacio() {
+    return { activo: false, hechos: null, resultado: null, digito: null, recordar: false, cuentas: {}, estados: {} };
+  }
 
   // Solo se guarda lo mínimo del negocio, y solo si la persona marca "Recordar"
   function guardarPerfil() {
     if (!perfil.recordar || !perfil.hechos) return;
     try {
-      localStorage.setItem(CLAVE_PERFIL, JSON.stringify({ version: 1, hechos: perfil.hechos, digito: perfil.digito, guardado: hoyISO() }));
+      var ultimos = Object.keys(perfil.cuentas).concat(Object.keys(perfil.estados)).sort().reverse()
+        .filter(function (k, i, a) { return a.indexOf(k) === i; }).slice(0, 13);
+      var cuentas = {}, estados = {};
+      ultimos.forEach(function (k) { if (perfil.cuentas[k]) cuentas[k] = perfil.cuentas[k]; if (perfil.estados[k]) estados[k] = perfil.estados[k]; });
+      localStorage.setItem(CLAVE_PERFIL, JSON.stringify({ version: 2, hechos: perfil.hechos, digito: perfil.digito, cuentas: cuentas, estados: estados, guardado: hoyISO() }));
     } catch (e) { /* sin almacenamiento: funciona igual mientras la página esté abierta */ }
   }
   function borrarPerfilGuardado() {
@@ -1082,10 +1139,11 @@
   function cargarPerfil() {
     try {
       var x = JSON.parse(localStorage.getItem(CLAVE_PERFIL) || 'null');
-      if (!x || x.version !== 1 || !x.hechos) return;
+      if (!x || (x.version !== 1 && x.version !== 2) || !x.hechos) return;
       var r = motor.evaluar(x.hechos);
       if (r.estado !== 'completo') return;
-      perfil = { activo: true, hechos: x.hechos, resultado: r, digito: x.digito == null ? null : Number(x.digito), recordar: true };
+      perfil = { activo: true, hechos: x.hechos, resultado: r, digito: x.digito == null ? null : Number(x.digito), recordar: true,
+        cuentas: x.cuentas || {}, estados: x.estados || {} };
       if (perfil.digito != null) digito = perfil.digito;
       prellenarPago();
     } catch (e) { /* datos dañados o sin permiso: empezamos de cero */ }
@@ -1118,7 +1176,8 @@
   function desactivar() {
     if (!window.confirm('¿Desactivar Mi contador y borrar tus datos de este dispositivo?')) return;
     borrarPerfilGuardado();
-    perfil = { activo: false, hechos: null, resultado: null, digito: null, recordar: false };
+    perfil = perfilVacio();
+    periodoActivo = null;
     chatAgente = []; tareasHechas = {}; configurando = false;
     renderContador();
     renderRegimen();
@@ -1156,6 +1215,7 @@
         h('h3', { class: 'bloque-titulo', text: 'Qué hace por ti' }),
         h('div', { class: 'comprobantes' },
           filaCheck('Recuerda tu negocio para que no respondas todo otra vez (solo si tú quieres, y solo en tu dispositivo).', true),
+          filaCheck('Piloto automático: registras tus ventas y compras, y Yanapa arma tu declaración con los montos exactos. Tú solo pagas.', true),
           filaCheck('Te dice cuánto pagar cada mes: la cuota del Nuevo RUS, o el IGV y la renta.', true),
           filaCheck('Te arma la lista de tareas del mes con la fecha límite de tu RUC.', true),
           filaCheck('Responde tus preguntas con tus propios números.', true)),
@@ -1185,59 +1245,239 @@
           onclick: function () { perfil.digito = null; renderContador(); } })),
       h('div', { class: 'bloque' },
         h('label', { class: 'chequeo', for: 'mc-recordar' }, recordar,
-          h('span', { text: 'Recordar mis datos en este dispositivo. Se guarda solo tu régimen, tus respuestas y el último dígito del RUC; nunca tus preguntas.' })),
+          h('span', { text: 'Recordar mis datos en este dispositivo: tus respuestas, el último dígito del RUC y las ventas y compras que registres. Nunca tus preguntas.' })),
         h('button', { class: 'btn', type: 'button', text: 'Listo, ver mi plan del mes',
           onclick: function () { configurando = false; guardarPerfil(); renderContador(); window.scrollTo(0, 0); } }))));
   }
 
-  function bloquePago() {
+  /* ---------- piloto automático de la declaración ----------
+   * 1) registras tus ventas y compras  2) Yanapa arma la declaración  3) tú solo pagas.
+   * Yanapa no entra a SUNAT por ti ni pide tu Clave SOL: la presentas tú con estos montos. */
+
+  function claveMes(iso) { return iso.slice(0, 7); }
+  function mesAnterior(clave) {
+    var p = clave.split('-').map(Number);
+    return p[1] === 1 ? (p[0] - 1) + '-12' : p[0] + '-' + pad(p[1] - 1);
+  }
+  function nombrePeriodo(clave) {
+    var p = clave.split('-').map(Number);
+    return MESES[p[1] - 1] + ' de ' + p[0];
+  }
+  // El período que toca declarar ahora: el de la próxima fecha de vencimiento (o el mes pasado)
+  function periodoPorDeclarar() {
+    if (perfil.digito != null) {
+      var f = cronograma.proximos(perfil.digito, hoyISO(), 1);
+      if (!f.sinDatos) return f.proximos[0].clave;
+    }
+    return mesAnterior(claveMes(hoyISO()));
+  }
+  function vencimientoDe(clave) {
+    if (perfil.digito == null) return null;
+    var p = cronograma.datos.periodos.filter(function (x) { return x.periodo === clave; })[0];
+    return p ? cronograma.fecha(perfil.digito, p.etiqueta) : null;
+  }
+  function entradasDe(clave) { return perfil.cuentas[clave] || []; }
+  function totalesDe(clave) {
+    var e = entradasDe(clave);
+    if (e.length) return motor.totalesCuentas(e);
+    var v = numero(pago.ventas), c = numero(pago.compras);
+    if (v === null) return null;
+    return regimenPago() === 'NRUS' ? { ventas: v, compras: c || 0, comprasConFactura: 0 } : { ventas: v, compras: c || 0, comprasConFactura: c || 0 };
+  }
+
+  function pasosPiloto(clave) {
+    var hayCuentas = entradasDe(clave).length > 0 || numero(pago.ventas) !== null;
+    var listo = !!(perfil.estados[clave] && perfil.estados[clave].declarado);
+    var pasos = [['Registra tus ventas y compras', hayCuentas], ['Yanapa arma tu declaración', hayCuentas], ['Tú solo declaras y pagas', listo]];
+    return h('ol', { class: 'piloto' }, pasos.map(function (x, i) {
+      return h('li', { class: x[1] ? 'hecho' : (i === 0 || pasos[i - 1][1] ? 'actual' : '') },
+        h('span', { class: 'piloto-num', 'aria-hidden': 'true', text: x[1] ? '✓' : String(i + 1) }), h('span', { text: x[0] }));
+    }));
+  }
+
+  function animarNumero(el, valor) {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !window.requestAnimationFrame) { el.textContent = soles(valor); return; }
+    var inicio = null, dur = 550;
+    function paso(ts) {
+      if (!inicio) inicio = ts;
+      var k = Math.min(1, (ts - inicio) / dur);
+      el.textContent = soles(valor * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(paso);
+    }
+    requestAnimationFrame(paso);
+  }
+
+  function bloqueDeclaracion() {
     var reg0 = perfil.resultado.regimen;
-    var salida = h('div', { class: 'pago-salida', 'aria-live': 'polite' });
-    var esNrus = function () { return regimenPago() === 'NRUS'; };
-    var etV = h('label', { for: 'mc-ventas' }), etC = h('label', { for: 'mc-compras' });
-    var ventas = h('input', { id: 'mc-ventas', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: pago.ventas });
-    var compras = h('input', { id: 'mc-compras', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: pago.compras });
-    var selector = null;
+    if (!periodoActivo) periodoActivo = periodoPorDeclarar();
+    var clave = periodoActivo;
+    var porDeclarar = periodoPorDeclarar();
+    var opciones = [porDeclarar, claveMes(hoyISO()), mesAnterior(porDeclarar)].filter(function (k, i, a) { return a.indexOf(k) === i; });
+    var cont = h('div', { class: 'bloque', id: 'mi-pago', tabindex: '-1' });
+
+    cont.appendChild(h('h3', { class: 'bloque-titulo', text: 'Tu declaración de ' + nombrePeriodo(clave) }));
+    cont.appendChild(h('div', { class: 'segmentos', role: 'group', 'aria-label': 'Mes que declaras' }, opciones.map(function (k) {
+      return h('button', { type: 'button', 'aria-pressed': k === clave ? 'true' : 'false', text: nombrePeriodo(k).replace(/ de \d{4}$/, '') + (k === porDeclarar ? ' (toca ahora)' : ''),
+        onclick: function () { periodoActivo = k; renderContador(); enfocar('#mi-pago'); } });
+    })));
+    cont.appendChild(pasosPiloto(clave));
+
+    // selector RER / RMT si aún no eligió
     if (reg0 === 'RER_RMT') {
-      selector = h('select', { id: 'mc-reg' }, [['RER', 'RER'], ['RMT', 'RMT']].map(function (o) { return h('option', { value: o[0], text: o[1], selected: pago.regimen === o[0] }); }));
-      selector.addEventListener('change', function () { pago.regimen = selector.value; pintar(); });
+      var sel = h('select', { id: 'mc-reg' }, [['RER', 'RER'], ['RMT', 'RMT']].map(function (o) { return h('option', { value: o[0], text: o[1], selected: pago.regimen === o[0] }); }));
+      sel.addEventListener('change', function () { pago.regimen = sel.value; renderContador(); enfocar('#mi-pago'); });
+      cont.appendChild(h('div', { class: 'campo' }, h('label', { for: 'mc-reg', text: '¿En cuál régimen estás inscrito?' }), sel));
     }
-    function etiquetas() {
-      etV.textContent = esNrus() ? 'Lo que vendiste este mes' : 'Lo que cobraste por tus ventas este mes (precio final, con IGV)';
-      etC.textContent = esNrus() ? 'Lo que compraste este mes' : 'Lo que pagaste en compras con factura este mes (con IGV)';
+
+    // 1) registro rápido
+    var nrus = regimenPago() === 'NRUS';
+    var monto = h('input', { id: 'mc-monto', type: 'text', inputmode: 'decimal', autocomplete: 'off', placeholder: '0' });
+    var opcionesComp = tipoNuevo === 'venta'
+      ? (nrus ? [['boleta', 'Boleta'], ['ticket', 'Ticket']] : [['boleta', 'Boleta'], ['factura', 'Factura'], ['ticket', 'Ticket']])
+      : [['factura', 'Con factura'], ['boleta', 'Con boleta o ticket'], ['ninguno', 'Sin comprobante']];
+    var comp = h('select', { id: 'mc-comp' }, opcionesComp.map(function (o) { return h('option', { value: o[0], text: o[1] }); }));
+    var nota = h('input', { id: 'mc-nota', type: 'text', maxlength: '40', autocomplete: 'off', placeholder: 'Opcional, ej.: venta del día', class: 'simple' });
+    var error = h('p', { class: 'error', role: 'alert' });
+    var form = h('form', { class: 'registro', novalidate: true, onsubmit: function (e) {
+      e.preventDefault();
+      var m = numero(monto.value);
+      if (m === null || m <= 0) { error.textContent = 'Escribe el monto en soles, por ejemplo 350.'; monto.focus(); return; }
+      if (!perfil.cuentas[clave]) perfil.cuentas[clave] = [];
+      if (perfil.cuentas[clave].length >= 500) { error.textContent = 'Llegaste al máximo de 500 registros este mes.'; return; }
+      perfil.cuentas[clave].push({ id: Date.now() + Math.random(), tipo: tipoNuevo, comprobante: comp.value, monto: Math.round(m * 100) / 100, nota: nota.value.trim().slice(0, 40), fecha: hoyISO() });
+      guardarPerfil();
+      renderContador();
+      aviso((tipoNuevo === 'venta' ? 'Venta' : 'Compra') + ' de ' + soles(m) + ' agregada');
+      var nuevo = panelContador.querySelector('.registro-lista li');
+      if (nuevo) nuevo.classList.add('entra');
+      enfocar('#mc-monto');
+    } },
+      h('div', { class: 'segmentos', role: 'group', 'aria-label': 'Tipo de registro' },
+        [['venta', 'Venta'], ['compra', 'Compra']].map(function (o) {
+          return h('button', { type: 'button', 'aria-pressed': tipoNuevo === o[0] ? 'true' : 'false', text: o[1],
+            onclick: function () { tipoNuevo = o[0]; renderContador(); enfocar('#mc-monto'); } });
+        })),
+      h('div', { class: 'registro-campos' },
+        h('div', { class: 'campo' }, h('label', { for: 'mc-monto', text: tipoNuevo === 'venta' ? (nrus ? 'Monto de la venta' : 'Monto cobrado (con IGV)') : (nrus ? 'Monto de la compra' : 'Monto pagado (con IGV)') }),
+          h('div', { class: 'entrada' }, h('span', { text: 'S/' }), monto)),
+        h('div', { class: 'campo' }, h('label', { for: 'mc-comp', text: 'Comprobante' }), comp),
+        h('div', { class: 'campo ancho' }, h('label', { for: 'mc-nota', text: 'Nota' }), nota)),
+      error,
+      h('button', { class: 'btn', type: 'submit', text: tipoNuevo === 'venta' ? 'Agregar venta' : 'Agregar compra' }));
+    cont.appendChild(h('div', { class: 'subbloque' }, h('h4', { text: '1. Registra lo que vendes y compras' }),
+      h('p', { class: 'chico', text: 'Anota cada venta o compra, o el total del día. Puedes hacerlo desde el celular apenas vendes.' }), form));
+
+    var entradas = entradasDe(clave);
+    if (entradas.length) {
+      var tot = motor.totalesCuentas(entradas);
+      cont.appendChild(h('div', { class: 'totales-chips' },
+        h('span', { class: 'chip' }, h('b', { text: soles(tot.ventas) }), ' en ' + tot.nVentas + (tot.nVentas === 1 ? ' venta' : ' ventas')),
+        h('span', { class: 'chip' }, h('b', { text: soles(tot.compras) }), ' en ' + tot.nCompras + (tot.nCompras === 1 ? ' compra' : ' compras')),
+        nrus ? null : h('span', { class: 'chip' }, h('b', { text: soles(tot.comprasConFactura) }), ' con factura')));
+      var nombresComp = { boleta: 'Boleta', ticket: 'Ticket', factura: 'Factura', ninguno: 'Sin comprobante' };
+      cont.appendChild(h('details', { class: 'ficha' }, h('summary', { text: 'Ver mis ' + entradas.length + ' registros' }),
+        h('ul', { class: 'registro-lista' }, entradas.slice().reverse().map(function (e) {
+          return h('li', { class: e.tipo },
+            h('span', { class: 'reg-tipo', text: e.tipo === 'venta' ? 'Venta' : 'Compra' }),
+            h('span', { class: 'reg-detalle', text: (nombresComp[e.comprobante] || '') + (e.nota ? ' · ' + e.nota : '') }),
+            h('b', { text: soles(e.monto) }),
+            h('button', { class: 'btn-quitar', type: 'button', 'aria-label': 'Quitar ' + (e.tipo === 'venta' ? 'venta' : 'compra') + ' de ' + soles(e.monto), text: '✕',
+              onclick: function () {
+                perfil.cuentas[clave] = entradasDe(clave).filter(function (x) { return x.id !== e.id; });
+                guardarPerfil(); renderContador(); aviso('Registro quitado'); enfocar('#mi-pago');
+              } }));
+        }))));
+    } else {
+      // sin registros: puede escribir solo los totales del mes
+      var ventasT = h('input', { id: 'mc-ventas', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: pago.ventas });
+      var comprasT = h('input', { id: 'mc-compras', type: 'text', inputmode: 'decimal', autocomplete: 'off', value: pago.compras });
+      var refrescar = function () { pintarBorrador(); };
+      ventasT.addEventListener('input', function () { pago.ventas = ventasT.value; refrescar(); });
+      comprasT.addEventListener('input', function () { pago.compras = comprasT.value; refrescar(); });
+      cont.appendChild(h('details', { class: 'ficha', open: true }, h('summary', { text: 'O escribe solo los totales del mes' }),
+        h('div', { class: 'ficha-cuerpo' },
+          h('div', { class: 'campo' }, h('label', { for: 'mc-ventas', text: nrus ? 'Lo que vendiste en el mes' : 'Lo que cobraste por tus ventas en el mes (con IGV)' }), h('div', { class: 'entrada' }, h('span', { text: 'S/' }), ventasT)),
+          h('div', { class: 'campo' }, h('label', { for: 'mc-compras', text: nrus ? 'Lo que compraste en el mes' : 'Lo que pagaste en compras con factura en el mes (con IGV)' }), h('div', { class: 'entrada' }, h('span', { text: 'S/' }), comprasT)))));
     }
-    function pintar() {
-      etiquetas();
+
+    // 2) borrador listo y 3) pagar
+    var salida = h('div', { class: 'subbloque', 'aria-live': 'polite' });
+    cont.appendChild(salida);
+    function pintarBorrador() {
       vaciar(salida);
+      salida.appendChild(h('h4', { text: '2. Tu declaración, lista' }));
+      var tot = totalesDe(clave);
+      if (!tot) { salida.appendChild(h('p', { class: 'chico', text: 'Cuando registres tus ventas, aquí aparece tu declaración con los montos exactos.' })); return; }
       var reg = regimenPago();
-      var v = numero(ventas.value), c = numero(compras.value);
-      if (v === null) { salida.appendChild(h('p', { class: 'chico', text: 'Escribe lo que vendiste este mes y te calculo el pago.' })); return; }
-      var L = motor.liquidar(reg, reg === 'NRUS' ? { ventas: v, compras: c || 0 } : { ventas: v, comprasConFactura: c || 0 });
-      if (L.excedido) { salida.appendChild(h('p', { class: 'alerta peligro', text: L.notas[0] })); return; }
-      var f = proximaFecha();
-      salida.appendChild(h('div', { class: 'pago-total' },
-        h('span', { text: 'Pagarías este mes, aprox.' }),
-        h('b', { text: soles(L.total) }),
-        h('span', { class: 'chico', text: f ? 'Hasta el ' + fechaLarga(f.fecha) + ' (' + cuando(f.dias).toLowerCase() + ')' : 'Elige el dígito de tu RUC para saber hasta cuándo.' })));
-      if (L.lineas.length > 1) {
-        salida.appendChild(h('div', { class: 'pago-lineas' }, L.lineas.map(function (x) {
-          return h('div', { class: 'pago-linea' + (x.fuerte ? ' fuerte' : '') }, h('span', { text: x.concepto }), h('span', { text: (x.monto < 0 ? '− ' : '') + soles(Math.abs(x.monto)) }));
+      var b = motor.borrador(reg, tot);
+      if (b.excedido) { salida.appendChild(h('p', { class: 'alerta peligro', text: b.aviso })); return; }
+      var venc = vencimientoDe(clave);
+      var dias = venc ? Math.round((Date.UTC.apply(null, partes(venc).map(function (x, i) { return i === 1 ? x - 1 : x; })) -
+        Date.UTC.apply(null, partes(hoyISO()).map(function (x, i) { return i === 1 ? x - 1 : x; }))) / 86400000) : null;
+      var totalEl = h('b', { text: soles(0) });
+      var declarado = perfil.estados[clave] && perfil.estados[clave].declarado;
+      salida.appendChild(h('div', { class: 'pago-total' + (declarado ? ' pagado' : '') },
+        h('span', { text: declarado ? 'Declarado y pagado' : 'Pagas a SUNAT' }),
+        totalEl,
+        h('span', { class: 'chico', text: venc ? 'Hasta el ' + fechaLarga(venc) + (dias !== null && dias >= 0 ? ' (' + cuando(dias).toLowerCase() + ')' : '') : 'Elige el dígito de tu RUC para saber hasta cuándo.' })));
+      animarNumero(totalEl, b.total);
+      salida.appendChild(h('p', { class: 'chico', text: 'Usa: ' + b.formulario + '. Período: ' + nombrePeriodo(clave) + '.' }));
+      salida.appendChild(h('div', { class: 'pago-lineas' }, b.filas.map(function (x) {
+        return h('div', { class: 'pago-linea' + (x.fuerte ? ' fuerte' : '') }, h('span', { text: x.concepto }), h('span', { text: x.texto ? String(x.valor) : soles(x.valor) }));
+      })));
+      if (b.tributos.length) {
+        salida.appendChild(h('div', { class: 'totales-chips' }, b.tributos.map(function (x) {
+          return h('span', { class: 'chip' }, x.codigo ? 'Código ' + x.codigo + ' · ' : '', x.nombre + ': ', h('b', { text: soles(x.monto) }));
         })));
       }
-      if (L.saldoFavor > 0.5) salida.appendChild(h('p', { class: 'alerta', text: 'El IGV de tus compras es mayor que el de tus ventas: te queda un saldo a favor de ' + soles(L.saldoFavor) + ' para el próximo mes.' }));
-      salida.appendChild(h('ul', { class: 'lista chico' }, L.notas.map(function (n) { return h('li', { text: n }); })));
+      if (b.saldoFavor > 0) salida.appendChild(h('p', { class: 'alerta', text: 'Te queda un saldo a favor de IGV de ' + soles(b.saldoFavor) + ' para el próximo mes.' }));
+      salida.appendChild(h('ul', { class: 'lista chico' }, b.liquidacion.notas.map(function (n) { return h('li', { text: n }); })));
+
+      salida.appendChild(h('h4', { text: '3. Declara y paga (5 minutos)' }));
+      salida.appendChild(h('ol', { class: 'pasos-pago' }, b.pasos.map(function (x) { return h('li', { text: x }); })));
+      salida.appendChild(h('p', { class: 'chico', text: 'Por tu seguridad, Yanapa no entra a SUNAT por ti ni te pide tu Clave SOL.' }));
+      var copiar = h('button', { class: 'btn btn-sec', type: 'button', text: 'Copiar montos' });
+      copiar.addEventListener('click', function () {
+        var l = ['Declaración de ' + nombrePeriodo(clave) + ' · ' + b.formulario];
+        b.filas.forEach(function (x) { l.push(x.concepto + ': ' + (x.texto ? x.valor : soles(x.valor))); });
+        b.tributos.forEach(function (x) { l.push((x.codigo ? 'Código ' + x.codigo + ' ' : '') + x.nombre + ': ' + soles(x.monto)); });
+        l.push('Total a pagar: ' + soles(b.total));
+        copiarTexto(l.join('\n'), copiar, 'Copiar montos');
+      });
+      salida.appendChild(h('div', { class: 'acciones-fila' }, copiar,
+        h('button', { class: 'btn btn-sec', type: 'button', text: 'Imprimir', onclick: function () { window.print(); } })));
+      salida.appendChild(h('button', { class: declarado ? 'btn btn-sec' : 'btn btn-ok', type: 'button',
+        text: declarado ? 'Deshacer: aún no lo pagué' : 'Ya declaré y pagué ' + nombrePeriodo(clave).replace(/ de \d{4}$/, ''),
+        onclick: function () {
+          if (declarado) delete perfil.estados[clave];
+          else perfil.estados[clave] = { declarado: true, fecha: hoyISO(), total: b.total };
+          guardarPerfil(); renderContador(); enfocar('#mi-pago');
+          aviso(declarado ? 'Marcado como pendiente' : '¡Listo! ' + nombrePeriodo(clave) + ' quedó al día');
+          if (!declarado) celebrar();
+        } }));
       var fu = datos.fuentes[reg === 'NRUS' ? 'nrus_pagina' : reg === 'RER' ? 'rer_pago' : reg === 'RMT' ? 'rmt_pago' : 'rg'];
       salida.appendChild(h('span', { class: 'norma' }, 'Fuente: ', enlace(fu.texto, fu.url)));
     }
-    ventas.addEventListener('input', function () { pago.ventas = ventas.value; pintar(); });
-    compras.addEventListener('input', function () { pago.compras = compras.value; pintar(); });
-    pintar();
-    return h('div', { class: 'bloque', id: 'mi-pago' },
-      h('h3', { class: 'bloque-titulo', text: '¿Cuánto pago este mes?' }),
-      selector ? h('div', { class: 'campo' }, h('label', { for: 'mc-reg', text: '¿En cuál régimen estás inscrito?' }), selector) : null,
-      h('div', { class: 'campo' }, etV, h('div', { class: 'entrada' }, h('span', { text: 'S/' }), ventas)),
-      h('div', { class: 'campo' }, etC, h('div', { class: 'entrada' }, h('span', { text: 'S/' }), compras)),
-      salida);
+    pintarBorrador();
+    return cont;
+  }
+
+  function bloqueHistorial() {
+    var claves = Object.keys(perfil.cuentas).concat(Object.keys(perfil.estados))
+      .filter(function (k, i, a) { return a.indexOf(k) === i && ((perfil.cuentas[k] || []).length || perfil.estados[k]); }).sort().reverse();
+    if (!claves.length) return null;
+    var reg = regimenPago();
+    return h('div', { class: 'bloque' },
+      h('h3', { class: 'bloque-titulo', text: 'Tus meses' }),
+      h('div', { class: 'pago-lineas' }, claves.map(function (k) {
+        var tot = (perfil.cuentas[k] || []).length ? motor.totalesCuentas(perfil.cuentas[k]) : null;
+        var b = tot ? motor.borrador(reg, tot) : null;
+        var est = perfil.estados[k];
+        return h('button', { class: 'pago-linea mes', type: 'button', onclick: function () { periodoActivo = k; renderContador(); enfocar('#mi-pago'); } },
+          h('span', { text: nombrePeriodo(k) }),
+          h('span', { class: est ? 'ok' : 'pendiente', text: (b && !b.excedido ? soles(b.total) + ' · ' : est && est.total != null ? soles(est.total) + ' · ' : '') + (est ? '✓ Pagado' : 'Pendiente') }));
+      })));
   }
 
   function accionAgente(a, pregunta) {
@@ -1246,7 +1486,7 @@
     if (a.vista === 'pago') {
       var el = document.getElementById('mi-pago');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      var inp = document.getElementById('mc-ventas');
+      var inp = document.getElementById('mc-monto');
       if (inp) inp.focus({ preventScroll: true });
       return;
     }
@@ -1264,7 +1504,9 @@
   function preguntarAgente(texto) {
     texto = String(texto).trim();
     if (!texto) return;
-    chatAgente.push({ yo: texto, resp: agente.responder(texto, { perfil: perfil, hoy: hoyISO() }) });
+    var clave = periodoActivo || periodoPorDeclarar();
+    var tot = perfil.activo ? totalesDe(clave) : null;
+    chatAgente.push({ yo: texto, resp: agente.responder(texto, { perfil: perfil, hoy: hoyISO(), totales: tot, periodo: nombrePeriodo(clave), regimenPago: pago.regimen }) });
     renderContador();
     var ult = panelContador.querySelector('.chat .burbuja.app');
     if (ult) { ult.scrollIntoView({ block: 'center' }); ult.focus({ preventScroll: true }); }
@@ -1334,12 +1576,18 @@
       h('p', { class: 'hero-previo', text: 'Tu plan de este mes' }),
       h('h2', { class: 'hero-titulo', tabindex: '-1', text: f ? 'Declara y paga hasta el ' + fechaLarga(f.fecha).replace(/ de \d{4}$/, '') : 'Elige el último dígito de tu RUC' }),
       h('p', { class: 'hero-texto', text: (f ? cuando(f.dias) + '. ' : 'Así te digo hasta cuándo pagar. ') + 'Régimen: ' + r.nombre + '.' }),
+      (function () {
+        var k = periodoPorDeclarar(), est = perfil.estados[k];
+        return h('p', { class: 'estado-mes ' + (est ? 'ok' : 'pendiente'), text: est ? '✓ ' + nombrePeriodo(k) + ' ya está declarado y pagado' : 'Pendiente: declarar ' + nombrePeriodo(k) });
+      })(),
       f ? null : h('button', { class: 'btn btn-sec en-hero', type: 'button', text: 'Elegir mi dígito', onclick: function () { configurando = true; renderContador(); } })));
 
     var cuerpo = h('div', { class: 'cuerpo' });
+    cuerpo.appendChild(bloqueDeclaracion());
     cuerpo.appendChild(bloqueTareas());
-    cuerpo.appendChild(bloquePago());
     cuerpo.appendChild(bloqueChat());
+    var hist = bloqueHistorial();
+    if (hist) cuerpo.appendChild(hist);
 
     var guardado = h('p', { class: 'chico', text: perfil.recordar ? 'Tus datos están guardados solo en este dispositivo.' : 'Tus datos se borran al cerrar la página.' });
     cuerpo.appendChild(h('div', { class: 'bloque' },
@@ -1363,29 +1611,88 @@
     { nombre: 'Orientación', precio: 'Gratis, siempre', estado: 'Disponible',
       incluye: ['Qué régimen te corresponde y por qué', 'Qué comprobantes emitir', 'Riesgo de pasar el límite', 'Fechas de vencimiento con aviso en tu calendario', 'Preguntas con fuente oficial', 'Guía para sacar tu RUC'] },
     { nombre: 'Mi contador', precio: 'Gratis durante el piloto', estado: 'Piloto',
-      incluye: ['Recuerda tu negocio (si tú quieres)', 'Cuánto pagar cada mes', 'Tareas del mes con fecha límite', 'Respuestas con tus números'],
-      luego: ['Avisos por WhatsApp o correo', 'Historial de tus meses', 'Revisión de tus comprobantes', 'Un contador humano para casos difíciles'] },
+      incluye: ['Piloto automático: registro de ventas y compras y declaración lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tareas del mes con fecha límite', 'Historial de tus meses pagados', 'Respuestas con tus números'],
+      luego: ['Avisos por WhatsApp o correo', 'Leer tus comprobantes electrónicos', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
     { nombre: 'Modo asesor', precio: 'Gratis durante el piloto', estado: 'Piloto', para: 'Para contadores, municipalidades y cámaras de comercio',
       incluye: ['Hasta 40 negocios a la vez', 'Régimen, riesgo y fecha de cada uno', 'Descarga en Excel e impresión'],
       luego: ['Guardar la cartera con una cuenta', 'Avisos a tus clientes', 'Tu logo en los reportes'], abrir: 'asesor' }
   ];
 
-  function bloquePlanes(plegado) {
-    var tarjetas = h('div', { class: 'planes' }, PLANES.map(function (p) {
-      return h('div', { class: 'plan' + (p.nombre === 'Mi contador' ? ' destacado' : '') },
+  var RECOMIENDA = { emprendedor: 'Mi contador', empresa: 'Mi contador', contador: 'Modo asesor', solo: 'Orientación' };
+
+  function ctaPlan(p) {
+    if (p.nombre === 'Orientación') return h('button', { class: 'btn btn-sec', type: 'button', text: 'Empezar gratis', onclick: function () { cerrarDetalle(); mostrar('regimen'); } });
+    if (p.nombre === 'Mi contador') return h('button', { class: 'btn', type: 'button', text: perfil.activo ? 'Ir a Mi contador' : 'Activar gratis',
+      onclick: function () { cerrarDetalle(); if (perfil.activo) mostrar('contador'); else activar(); } });
+    return h('button', { class: 'btn btn-sec', type: 'button', text: 'Abrir el modo asesor', onclick: function () { cerrarDetalle(); mostrar('asesor'); } });
+  }
+
+  function tarjetasPlanes(recomendado) {
+    return h('div', { class: 'planes' }, PLANES.map(function (p) {
+      var esReco = recomendado === p.nombre;
+      return h('div', { class: 'plan' + (p.nombre === 'Mi contador' ? ' destacado' : '') + (esReco ? ' recomendado' : ''), 'data-plan': p.nombre },
+        esReco ? h('span', { class: 'cinta', text: 'Recomendado para ti' }) : null,
         h('h4', { text: p.nombre }),
         h('p', { class: 'plan-precio', text: p.precio }),
         p.para ? h('p', { class: 'chico', text: p.para }) : null,
         h('div', { class: 'comprobantes' }, p.incluye.map(function (x) { return filaCheck(x, true); })),
         p.luego ? h('div', { class: 'proximamente' }, h('p', { class: 'chico', text: 'Próximamente (aún no existe):' }),
           h('ul', { class: 'lista chico' }, p.luego.map(function (x) { return h('li', { text: x }); }))) : null,
-        p.abrir ? h('button', { class: 'btn btn-sec', type: 'button', text: 'Abrir el modo asesor', onclick: function () { mostrar(p.abrir); } }) : null);
+        ctaPlan(p));
     }));
-    var nota = h('p', { class: 'chico', text: 'Hoy no se cobra nada. Si algún día hay un plan de pago, la orientación básica seguirá siendo gratis.' });
-    if (plegado) {
-      return h('div', { class: 'bloque' }, h('details', { class: 'ficha' }, h('summary', { text: 'Planes del servicio' }), h('div', { class: 'ficha-cuerpo' }, tarjetas, nota)));
+  }
+
+  function selectorPlan(alElegir) {
+    return h('div', { class: 'quien' },
+      h('p', { class: 'quien-titulo', text: '¿Quién eres? Te recomendamos un plan.' }),
+      h('div', { class: 'segmentos envolver', role: 'group', 'aria-label': 'Quién eres' },
+        [['emprendedor', 'Tengo un negocio pequeño'], ['empresa', 'Tengo una empresa'], ['contador', 'Soy contador'], ['solo', 'Solo quiero saber mi régimen']].map(function (o) {
+          return h('button', { type: 'button', 'aria-pressed': 'false', text: o[1], onclick: function (ev) {
+            Array.prototype.forEach.call(ev.currentTarget.parentNode.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+            ev.currentTarget.setAttribute('aria-pressed', 'true');
+            alElegir(RECOMIENDA[o[0]]);
+          } });
+        })));
+  }
+
+  function bloquePlanes(plegado) {
+    var caja = h('div', {});
+    function pintar(reco) {
+      vaciar(caja);
+      caja.appendChild(tarjetasPlanes(reco));
+      if (reco) {
+        var el = caja.querySelector('.plan.recomendado');
+        if (el) el.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'nearest' });
+        aviso('Te recomendamos: ' + reco);
+      }
     }
-    return h('div', { class: 'bloque' }, h('h3', { class: 'bloque-titulo', text: 'Planes' }), tarjetas, nota);
+    pintar(null);
+    var nota = h('p', { class: 'chico', text: 'Hoy no se cobra nada. Si algún día hay un plan de pago, la orientación básica seguirá siendo gratis.' });
+    var contenido = [selectorPlan(pintar), caja, nota];
+    if (plegado) {
+      return h('div', { class: 'bloque' }, h('details', { class: 'ficha' }, h('summary', { text: 'Planes del servicio' }), h('div', { class: 'ficha-cuerpo' }, contenido)));
+    }
+    return h('div', { class: 'bloque' }, h('h3', { class: 'bloque-titulo', text: 'Planes' }), contenido);
+  }
+
+  // Los planes, a un toque desde cualquier pantalla (botón "Planes" de la barra superior)
+  function abrirPlanes() {
+    vaciar(dlg);
+    var caja = h('div', {});
+    function pintar(reco) {
+      vaciar(caja);
+      caja.appendChild(tarjetasPlanes(reco));
+      var el = caja.querySelector('.plan.recomendado');
+      if (el) el.scrollIntoView({ behavior: sinMovimiento.matches ? 'auto' : 'smooth', block: 'nearest' });
+    }
+    pintar(null);
+    dlg.appendChild(h('div', { class: 'detalle-in ancho' },
+      h('div', { class: 'detalle-cab' },
+        h('h2', { class: 'bloque-titulo', id: 'detalle-titulo', text: 'Elige cómo te ayudamos' }),
+        h('button', { class: 'btn-cerrar', type: 'button', 'aria-label': 'Cerrar', text: '✕', onclick: cerrarDetalle })),
+      h('p', { class: 'ayuda', text: 'La orientación es gratis para todos. Si quieres que te acompañemos cada mes, activa Mi contador. Hoy todo es gratis durante el piloto.' }),
+      selectorPlan(pintar), caja));
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
 
   /* ---------- instalar, imprimir y red ---------- */
@@ -1444,12 +1751,15 @@
         document.getElementById('actualizado').textContent =
           'Reglas actualizadas el ' + fechaCorta(datos.actualizado) + '. Se revisan al inicio de cada año (la UIT y el cronograma cambian).';
         iniciarPestanas();
+        var bp = document.getElementById('btn-planes');
+        if (bp) bp.addEventListener('click', abrirPlanes);
         renderRegimen();
         renderRiesgo();
         renderFechas();
         renderPreguntar();
         renderAsesor();
         renderContador();
+        document.documentElement.classList.remove('cargando');
         // Si la ventana cambia entre celular y pantalla grande, se redibuja la escalera con su tamaño
         var cambio = function () { renderRegimen(); };
         if (movil.addEventListener) movil.addEventListener('change', cambio); else movil.addListener(cambio);

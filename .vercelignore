@@ -1,0 +1,6 @@
+tests
+tools
+.claude
+._*
+*.md
+.gitignore

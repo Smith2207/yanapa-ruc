@@ -568,6 +568,49 @@ prueba('Agente: sin perfil, lo personal pide contar el negocio (no inventa núme
   cierto(!/S\/ \d/.test(r.texto), 'no da montos sin datos');
 });
 
+console.log('\nPiloto automático · registro del mes y declaración lista');
+
+prueba('Registro: suma ventas, compras y compras con factura; ignora montos vacíos o negativos', () => {
+  const t2 = motor.totalesCuentas([
+    { tipo: 'venta', comprobante: 'boleta', monto: 5900 }, { tipo: 'venta', comprobante: 'factura', monto: '5900' },
+    { tipo: 'compra', comprobante: 'factura', monto: 5900 }, { tipo: 'compra', comprobante: 'boleta', monto: 300 },
+    { tipo: 'venta', monto: -50 }, { tipo: 'compra', monto: 'abc' }
+  ]);
+  igual([t2.ventas, t2.compras, t2.comprasConFactura, t2.nVentas, t2.nCompras], [11800, 6200, 5900, 2, 2]);
+});
+
+prueba('Declaración lista RER: Declara Fácil 621, IGV 900 (código 1011) + renta 150 (código 3111) = S/ 1 050', () => {
+  const b = motor.borrador('RER', { ventas: 11800, compras: 6200, comprasConFactura: 5900 });
+  igual(b.total, 1050);
+  cierto(/621/.test(b.formulario), b.formulario);
+  igual(b.tributos.map((x) => [x.codigo, x.monto]), [['1011', 900], ['3111', 150]]);
+  igual(b.filas.map((x) => x.valor), [10000, 1800, 5000, 900, 900, 150]);
+  cierto(b.pasos.length >= 3 && b.pasos.every((x) => !/clave sol de/i.test(x)), 'pasos');
+});
+
+prueba('Declaración lista Nuevo RUS: Formulario 1611, cuota S/ 20; si pasa S/ 8 000 avisa', () => {
+  const b = motor.borrador('NRUS', { ventas: 4500, compras: 4000 });
+  igual([b.total, /1611/.test(b.formulario)], [20, true]);
+  cierto(b.pasos.some((x) => /Nuevo RUS - 1611/.test(x)), 'ruta del 1611');
+  cierto(motor.borrador('NRUS', { ventas: 9000, compras: 0 }).excedido, 'excedido');
+});
+
+prueba('Declaración lista RMT: no inventa el código de tributo de renta (solo el del IGV)', () => {
+  const b = motor.borrador('RMT', { ventas: 11800, compras: 0, comprasConFactura: 0 });
+  igual(b.tributos.map((x) => x.codigo), ['1011', null]);
+});
+
+prueba('Cronograma: cada fecha trae su período en formato AAAA-MM (para saber qué mes declarar)', () => {
+  const r = cronograma.proximos(0, '2026-12-05', 1);
+  igual([r.proximos[0].clave, r.proximos[0].periodo, r.proximos[0].fecha], ['2026-11', 'Nov-2026', '2026-12-17']);
+});
+
+prueba('Agente con registros del mes: responde el total exacto del borrador', () => {
+  const ctx = { perfil: ctxRer.perfil, hoy: '2026-12-05', totales: { ventas: 11800, compras: 5900, comprasConFactura: 5900 }, periodo: 'noviembre de 2026', regimenPago: 'RER' };
+  const r = agente.responder('¿cuánto pago?', ctx);
+  cierto(/1\u00a0050/.test(r.texto) && /noviembre de 2026/.test(r.texto), r.texto);
+});
+
 console.log('\nRNF · No funcionales');
 
 prueba('RNF-01: 20 consultas completas tardan menos de 5 s (95 % bajo 5 s)', () => {
@@ -606,7 +649,8 @@ prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la pe
   usos.forEach((u) => cierto(/CLAVE_PERFIL/.test(u), 'localStorage sin la clave del perfil: ' + u));
   const guardar = js.slice(js.indexOf('function guardarPerfil'), js.indexOf('function borrarPerfilGuardado'));
   cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
-  cierto(/\{ version: 1, hechos: perfil\.hechos, digito: perfil\.digito, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo régimen/respuestas/dígito');
+  cierto(/\{ version: 2, hechos: perfil\.hechos, digito: perfil\.digito, cuentas: cuentas, estados: estados, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo respuestas, dígito, cuentas del mes y estado');
+  cierto(/slice\(0, 13\)/.test(guardar), 'guarda como máximo 13 meses');
   cierto(!/chatAgente|conversacion/.test(guardar), 'nunca guarda preguntas');
 });
 

@@ -40,6 +40,13 @@ GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es i
 | `tests/run-tests.js` | Los 5 casos de la sección 5, las 20 preguntas + 5 fuera de tema, el cronograma y los RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 6: piloto automático, movimiento y Vercel
+
+- **Piloto automático de la declaración (en Mi contador):** 1) registras cada venta o compra (o solo los totales del mes); 2) Yanapa arma la declaración del período que toca, con el formulario (1611 o Declara Fácil 621), los montos con nombre claro, los códigos de tributo verificados (IGV 1011, renta RER 3111), el total y la fecha límite; 3) tú declaras y pagas con los pasos en pantalla y marcas "Ya declaré y pagué". Queda un historial de tus meses. Yanapa **no entra a SUNAT por ti ni pide tu Clave SOL**.
+- **Planes a un toque:** botón "Planes" en la barra superior, selector "¿Quién eres?" que recomienda un plan, y botones claros en cada plan (Empezar gratis, Activar gratis, Abrir el modo asesor).
+- **Movimiento:** entrada suave entre pestañas, preguntas que deslizan hacia adelante o atrás, escalera que crece al dar el resultado, total que cuenta hasta el monto, avisos breves en pantalla, celebración al quedar al día. Todo se apaga si el sistema pide "reducir movimiento".
+- **Despliegue en Vercel** con `vercel.json` (cabeceras de seguridad, CSP estricta y caché) y `.vercelignore` (no se publican pruebas ni herramientas).
+
 ## Versión 5: servicio opcional "Mi contador"
 
 La orientación gratuita (Mi régimen, Riesgo, Fechas, Preguntar) **no cambia**. Encima hay un servicio que el usuario activa solo si quiere que lo acompañen cada mes:

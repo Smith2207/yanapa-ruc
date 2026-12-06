@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="cargando">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,7 @@
         <span>Yanapa RUC</span>
       </a>
       <p id="estado-red" class="sin-senal" role="status" hidden>Sin señal. Todo sigue funcionando.</p>
+      <button id="btn-planes" class="btn-planes" type="button">Planes</button>
     </div>
   </header>
 
@@ -45,6 +46,7 @@
 
   <dialog id="detalle" class="detalle" aria-labelledby="detalle-titulo"></dialog>
   <p id="aviso-vivo" class="solo-lectores" role="status" aria-live="polite"></p>
+  <div id="toast" class="toast" aria-hidden="true"></div>
 
   <nav class="tabs" role="tablist" aria-label="Secciones">
     <button role="tab" id="t-regimen" aria-controls="p-regimen" aria-selected="true" data-panel="regimen">

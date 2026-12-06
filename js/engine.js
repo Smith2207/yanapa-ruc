@@ -215,6 +215,69 @@
       };
     }
 
+    /* ---------- registro del mes y borrador de la declaración ----------
+     * entradas: [{ tipo: 'venta'|'compra', comprobante: 'boleta'|'ticket'|'factura'|'ninguno', monto }]
+     * Devuelve los totales que necesita liquidar(). */
+    function totalesCuentas(entradas) {
+      const t = { ventas: 0, compras: 0, comprasConFactura: 0, nVentas: 0, nCompras: 0 };
+      (entradas || []).forEach(function (e) {
+        const m = Number(e.monto);
+        if (!(m > 0)) return;
+        if (e.tipo === 'venta') { t.ventas += m; t.nVentas++; }
+        else if (e.tipo === 'compra') { t.compras += m; t.nCompras++; if (e.comprobante === 'factura') t.comprasConFactura += m; }
+      });
+      return t;
+    }
+
+    /* Borrador listo para copiar: qué formulario usar, montos con nombre claro, tributos y pasos.
+     * Códigos de tributo verificados en gob.pe/1165: IGV 1011, pago a cuenta del RER 3111. */
+    function borrador(reg, tot) {
+      const L = liquidar(reg, reg === 'NRUS' ? { ventas: tot.ventas, compras: tot.compras } : { ventas: tot.ventas, comprasConFactura: tot.comprasConFactura });
+      if (L.excedido) return { regimen: reg, excedido: true, aviso: L.notas[0], liquidacion: L };
+      const r2 = function (x) { return Math.round(x); };
+      if (reg === 'NRUS') {
+        return {
+          regimen: reg, excedido: false, liquidacion: L, total: L.total,
+          formulario: 'Formulario Virtual 1611 (Nuevo RUS)',
+          filas: [
+            { concepto: 'Ingresos del mes (venta total)', valor: r2(tot.ventas) },
+            { concepto: 'Compras del mes', valor: r2(tot.compras) },
+            { concepto: 'Categoría', valor: L.categoria, texto: true },
+            { concepto: 'Cuota a pagar', valor: L.total, fuerte: true }
+          ],
+          tributos: [],
+          pasos: [
+            'Entra a SUNAT Operaciones en Línea con tu Clave SOL.',
+            'Ve a Mis Declaraciones y Pagos y elige Nuevo RUS - 1611.',
+            'Escribe tus ingresos y compras del mes (los de arriba) y paga la cuota con cargo en cuenta o tarjeta.',
+            'También puedes pagar en el banco. Guarda la constancia que te da SUNAT.'
+          ]
+        };
+      }
+      const tributos = [{ codigo: '1011', nombre: 'IGV', monto: r2(L.igvPagar) }];
+      tributos.push({ codigo: reg === 'RER' ? '3111' : null, nombre: reg === 'RER' ? 'Renta RER' : 'Pago a cuenta de renta', monto: r2(L.renta) });
+      return {
+        regimen: reg, excedido: false, liquidacion: L, total: r2(L.igvPagar) + r2(L.renta),
+        formulario: 'Declara Fácil 621 (IGV - Renta mensual)',
+        filas: [
+          { concepto: 'Ventas del mes sin IGV', valor: r2(L.baseVentas) },
+          { concepto: 'IGV de tus ventas', valor: r2(L.igvVentas) },
+          { concepto: 'Compras con factura sin IGV', valor: r2(tot.comprasConFactura - L.igvCompras) },
+          { concepto: 'IGV de tus compras (crédito fiscal)', valor: r2(L.igvCompras) },
+          { concepto: 'IGV a pagar', valor: r2(L.igvPagar), fuerte: true },
+          { concepto: 'Renta (' + miles(L.tasaRenta) + ' % de tus ventas sin IGV)', valor: r2(L.renta), fuerte: true }
+        ],
+        saldoFavor: r2(L.saldoFavor),
+        tributos: tributos,
+        pasos: [
+          'Entra a SUNAT Operaciones en Línea con tu Clave SOL y abre Declara Fácil 621.',
+          'Elige el período y escribe tus ventas y compras del mes (los montos de arriba).',
+          'Revisa que el IGV y la renta coincidan con este borrador antes de enviar.',
+          'Paga en línea al terminar, o en el banco con el Formulario 1662 (Boleta de Pago). Guarda la constancia.'
+        ]
+      };
+    }
+
     // Tareas del mes según el régimen; {hasta} se reemplaza por la fecha de vencimiento
     function tareas(reg, hasta) {
       const lista = (datos.tareas || {})[reg] || [];
@@ -290,6 +353,8 @@
       inferir: inferir,
       evaluar: evaluar,
       liquidar: liquidar,
+      totalesCuentas: totalesCuentas,
+      borrador: borrador,
       tareas: tareas,
       limiteMensual: limiteMensual,
       compararRerRmt: compararRerRmt,
@@ -435,7 +500,7 @@
     function todas(digito) {
       const g = datos.grupos[String(digito)];
       if (!g) throw new Error('dígito inválido: ' + digito);
-      return datos.periodos.map(function (p) { return { periodo: p.etiqueta, fecha: p.venc[g] }; });
+      return datos.periodos.map(function (p) { return { periodo: p.etiqueta, clave: p.periodo, fecha: p.venc[g] }; });
     }
     function proximos(digito, hoy, n) {
       const lista = todas(digito);
@@ -444,7 +509,7 @@
       return {
         grupo: datos.grupos[String(digito)],
         proximos: futuros,
-        todas: lista.map(function (f) { return { periodo: f.periodo, fecha: f.fecha, pasada: f.fecha < hoy }; }),
+        todas: lista.map(function (f) { return { periodo: f.periodo, clave: f.clave, fecha: f.fecha, pasada: f.fecha < hoy }; }),
         ultimaFecha: lista[lista.length - 1].fecha,
         sinDatos: futuros.length === 0
       };
@@ -616,6 +681,15 @@
           acciones: [{ tipo: 'ir', vista: 'riesgo', texto: 'Calcular con mi crecimiento' }] };
       }
 
+      if (it === 'pago' && ctx.totales && ctx.totales.ventas > 0) {
+        const regP = r.regimen === 'RER_RMT' ? (ctx.regimenPago || 'RER') : r.regimen;
+        const b = motor.borrador(regP, ctx.totales);
+        if (b.excedido) return { intencion: 'pago', texto: b.aviso, acciones: [{ tipo: 'ir', vista: 'regimen', texto: 'Revisar mi régimen' }] };
+        return { intencion: 'pago',
+          texto: 'Con lo que registraste del período ' + (ctx.periodo || '') + ', pagas S/ ' + miles(b.total) + (regP === 'NRUS' ? ' (cuota del Nuevo RUS).' : ' entre IGV y renta.') + ' Ya tienes el borrador listo para declarar.',
+          fuente: motor.datos.fuentes[regP === 'NRUS' ? 'nrus_pagina' : regP === 'RER' ? 'rer_pago' : regP === 'RMT' ? 'rmt_pago' : 'rg'],
+          acciones: [{ tipo: 'ir', vista: 'pago', texto: 'Ver mi declaración lista' }] };
+      }
       if (it === 'pago') {
         if (r.regimen === 'NRUS') {
           return { intencion: 'pago', texto: 'En el Nuevo RUS pagas una cuota fija: S/ ' + r.cuota + ' al mes (categoría ' + r.categoria + '). Si este mes vendes o compras más de S/ 5 000, pasa a S/ 50.',
