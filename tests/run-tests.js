@@ -779,5 +779,17 @@ prueba('Preguntar: responde “¿cuál me conviene?” y aclara que el RUC no es
   cierto(/No tengo esa información/.test(A.responder('¿Quién gana el partido?').texto), 'fuera de tema: lo dice');
 });
 
+prueba('Preguntar: multas por declarar tarde e intereses por pagar tarde, con fuente oficial', () => {
+  const A = Y.crearAsistente(require(path.join(RAIZ, 'data/fragmentos.json')));
+  [['¿Qué pasa si no pago el IGV a tiempo?', 'pagar-tarde'], ['pagué tarde, ¿cuántos intereses?', 'pagar-tarde'],
+    ['me olvidé de declarar, ¿hay multa?', 'declarar-tarde'], ['¿Cuánto es la multa por declarar tarde?', 'declarar-tarde'],
+    ['¿Cuánto pago de impuesto en el RER?', 'rer-impuestos']].forEach(([q, id]) => igual(A.responder(q).id, id, q));
+  const d = A.responder('¿Cuánto es la multa por declarar tarde?');
+  cierto(/sunat\.gob\.pe/.test(d.url) && /100 %/.test(d.texto) && /S\/ 2 750/.test(d.texto), 'multa y rebaja con fuente de SUNAT');
+  igual(reglas.constantes.uit / 2, 2750);
+  const G = Y.crearAgente(motor, Y.crearCronograma(require(path.join(RAIZ, 'data/cronograma.json'))), A);
+  igual(G.responder('¿Qué pasa si no pago el IGV a tiempo?', { perfil: {}, hoy: '2026-12-07' }).intencion, 'conocimiento');
+});
+
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');
 process.exit(fallaron ? 1 : 0);

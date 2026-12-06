@@ -6,7 +6,7 @@ import { Boton, Tarjeta, Lista, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
 import Chat from './Chat';
 
-const SUGERENCIAS = ['¿Qué régimen me conviene?', '¿Qué comprobantes emite el Nuevo RUS?', '¿Cuánto pago de impuesto en el RER?', '¿Cuánto vale la UIT en 2026?', '¿Una empresa SAC puede estar en el Nuevo RUS?', '¿Qué es la categoría especial del Nuevo RUS?', '¿Cómo saco mi RUC?'];
+const SUGERENCIAS = ['¿Qué régimen me conviene?', '¿Qué comprobantes emite el Nuevo RUS?', '¿Cuánto pago de impuesto en el RER?', '¿Qué pasa si declaro tarde?', '¿Cuánto vale la UIT en 2026?', '¿Una empresa SAC puede estar en el Nuevo RUS?', '¿Qué es la categoría especial del Nuevo RUS?', '¿Cómo saco mi RUC?'];
 
 const ACCIONES = { regimen: { tipo: 'ir', vista: 'regimen', texto: 'Ver cuál me toca' } };
 

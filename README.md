@@ -43,6 +43,12 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.6: multas e intereses por atraso
+
+- Preguntar y Mi contador responden “¿Qué pasa si no pago a tiempo?” y “¿Hay multa si declaro tarde?”, con fuente oficial de SUNAT:
+  - **Pagar tarde:** intereses moratorios de 0,9 % al mes (TIM en soles, página de SUNAT de índices y tasas); desde 2024 a las multas se les aplica el interés legal y no la TIM (Ley 31962).
+  - **Declarar tarde:** multa de 1 UIT o media UIT según el régimen (S/ 5 500 o S/ 2 750 en 2026) y rebaja del 100 % si se presenta antes de que SUNAT notifique, para el RER, el RMT y el Régimen General con ingresos de hasta 150 UIT el año anterior (R. S. 007-2025/SUNAT, verificada el 07/12/2026).
+
 ## Versión 7.5: paleta azul y respuestas a “¿cuál me conviene?”
 
 - **Paleta nueva:** azul sobrio con grises neutros en lugar del morado (claro y oscuro), con el turquesa como acento. Se actualizaron los íconos de la app (PNG regenerados con `sharp`), el color del navegador y el manifiesto. La prueba de contraste WCAG AA sigue pasando.

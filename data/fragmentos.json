@@ -278,6 +278,28 @@
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
    "url": "https://www.gob.pe/280",
    "accion": "regimen"
+  },
+  {
+   "id": "declarar-tarde",
+   "claves": [
+    "declarar declaracion declaraciones presentar presente presento tarde atraso atrasado fuera plazo vencido vencida olvide omiti tiempo",
+    "multa multas sancion sanciones infraccion castigo pasa",
+    "gradualidad rebaja descuento"
+   ],
+   "texto": "No presentar tu declaración mensual a tiempo es una infracción con multa de 1 UIT o media UIT, según tu régimen (en 2026: S/ 5 500 o S/ 2 750). Pero hay rebaja: si estás en el RER, el RMT o el Régimen General, vendiste hasta 150 UIT el año anterior y presentas la declaración antes de que SUNAT te notifique, la rebaja es del 100 %: no pagas multa. Si ya te notificaron, la rebaja es menor. Por eso, si se te pasó la fecha, declara cuanto antes.",
+   "fuente": "SUNAT: Resolución de Superintendencia 007-2025/SUNAT (gradualidad de la multa)",
+   "url": "https://www.sunat.gob.pe/legislacion/superin/2025/000007-2025.pdf"
+  },
+  {
+   "id": "pagar-tarde",
+   "claves": [
+    "pago pagar pague pagas pagado tarde atraso atrasado fuera plazo vencido vencida tiempo",
+    "interes intereses moratorio tim mora pasa",
+    "igv renta cuota deuda"
+   ],
+   "texto": "Si pagas después de la fecha de vencimiento, tu deuda genera intereses moratorios por cada día de atraso: la Tasa de Interés Moratorio (TIM) es de 0,9 % al mes para deudas en soles. Mientras antes pagues, menos intereses. Desde 2024, a las multas no se les cobra la TIM sino el interés legal.",
+   "fuente": "SUNAT: Tasa de Interés Moratorio (TIM)",
+   "url": "https://www.sunat.gob.pe/indicestasas/tim.html"
   }
  ]
 }
