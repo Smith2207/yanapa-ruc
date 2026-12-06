@@ -437,3 +437,50 @@ dialog.detalle::backdrop { background: rgba(6, 20, 28, 0.62); }
 
 /* la escalera no se estira de más en tablet */
 @media (min-width: 640px) { .escalera { max-width: 32rem; } }
+
+/* =====================================================================
+   Versión 4: modo asesor, guía del RUC y voz
+   ===================================================================== */
+.tabs { grid-template-columns: repeat(5, 1fr); }
+.tabs button { font-size: 0.74rem; }
+@media (min-width: 1024px) { .tabs { grid-template-columns: 1fr; } .tabs button { font-size: 1.05rem; } }
+
+/* guía del RUC (lista para marcar) */
+.guia { display: grid; gap: 18px; }
+.guia-grupo { display: grid; gap: 8px; }
+.guia-grupo h3 { font-size: 1.05rem; font-weight: 800; }
+.chequeo { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; padding: 10px 12px; background: var(--niebla); border-radius: var(--radio); cursor: pointer; }
+.chequeo input { width: 24px; height: 24px; margin: 1px 0 0; accent-color: var(--lago); cursor: pointer; }
+.chequeo input:checked + span { color: var(--tinta-2); text-decoration: line-through; text-decoration-color: var(--linea); }
+.progreso-guia { font-weight: 800; }
+.progreso-barra { height: 8px; background: var(--linea); border-radius: 99px; overflow: hidden; }
+.progreso-barra i { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width 0.2s; }
+
+/* modo asesor */
+.resumen-asesor { display: flex; flex-wrap: wrap; gap: 8px; }
+.ficha-num { display: grid; gap: 0; min-width: 6.5rem; padding: 10px 14px; background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); }
+.ficha-num b { font-size: 1.6rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; }
+.ficha-num.alerta-num b { color: var(--peligro); }
+.negocios { display: grid; gap: 14px; }
+.negocio { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px; display: grid; gap: 12px; }
+.negocio-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.negocio-campos .ancho { grid-column: 1 / -1; }
+.negocio .campo label { font-size: var(--t-chico); font-weight: 700; color: var(--tinta-2); }
+.negocio .entrada input { min-height: 48px; font-size: 1.1rem; }
+.negocio select, .negocio input[type="text"].simple { min-height: 48px; padding: 8px 10px; border: 2px solid var(--linea); border-radius: var(--radio); background: var(--niebla); width: 100%; }
+.negocio-res { padding-top: 10px; border-top: 1px dashed var(--linea); display: grid; gap: 4px; }
+.negocio-res .regimen { font-weight: 800; font-size: 1.1rem; }
+.etiqueta-riesgo { display: inline-block; padding: 1px 10px; border-radius: 99px; font-size: var(--t-chico); font-weight: 800; }
+.etiqueta-riesgo.bajo { background: var(--ok-fondo); color: var(--ok); }
+.etiqueta-riesgo.medio { background: var(--aviso-fondo); color: var(--aviso); }
+.etiqueta-riesgo.alto { background: var(--peligro-fondo); color: var(--peligro); }
+.negocio-pie { display: flex; justify-content: flex-end; }
+.btn-chico { min-height: 40px; padding: 6px 12px; width: auto; font-size: var(--t-chico); }
+@media (min-width: 640px) {
+  .negocio-campos { grid-template-columns: repeat(4, 1fr); }
+  .negocio-campos .ancho { grid-column: span 2; }
+}
+@media print {
+  #p-asesor .btn-chico { display: none !important; }
+  .negocio { break-inside: avoid; }
+}

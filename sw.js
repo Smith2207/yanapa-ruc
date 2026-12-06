@@ -2,7 +2,7 @@
  * Al cambiar cualquier archivo, subir el número de versión de CACHE. */
 'use strict';
 
-const CACHE = 'yanapa-v3';
+const CACHE = 'yanapa-v4';
 const ARCHIVOS = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ const ARCHIVOS = [
   'data/reglas.json',
   'data/cronograma.json',
   'data/fragmentos.json',
+  'data/guia_ruc.json',
   'manifest.json',
   'icon.svg'
 ];

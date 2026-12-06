@@ -150,6 +150,19 @@
       return res;
     }
 
+    /* Evalúa un negocio completo sin preguntar: lo opcional que falta se toma como "no sé".
+     * Si falta un dato obligatorio, devuelve cuál (para el modo asesor). */
+    function evaluar(hechos) {
+      const h = Object.assign({}, hechos);
+      for (let i = 0; i < 12; i++) {
+        const r = inferir(h);
+        if (r.estado === 'completo') return r;
+        if (r.opcional) h[r.hecho] = null;
+        else return { estado: 'faltan', hecho: r.hecho, texto: r.texto };
+      }
+      throw new Error('no terminó de evaluar');
+    }
+
     function ficha(f) {
       const d = datos.fichas[f];
       return {
@@ -211,6 +224,7 @@
 
     return {
       inferir: inferir,
+      evaluar: evaluar,
       limiteMensual: limiteMensual,
       compararRerRmt: compararRerRmt,
       costoRentaAnual: costoRentaAnual,
@@ -307,6 +321,21 @@
       salida.push({ mes: m, ventas: ventasMes * Math.pow(1 + crecimientoPct / 100, m) });
     }
     return salida;
+  }
+
+  // Tabla en CSV (comillas dobles escapadas; las celdas que empiezan con = + - @ se neutralizan para que
+  // una hoja de cálculo no las ejecute como fórmula).
+  function crearCSV(columnas, filas) {
+    function celda(v) {
+      let t = v === null || v === undefined ? '' : String(v);
+      if (/^[=+\-@\t\r]/.test(t) && isNaN(Number(t))) t = "'" + t;
+      return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    }
+    const lineas = [columnas.map(function (c) { return celda(c.titulo); }).join(',')];
+    filas.forEach(function (f) {
+      lineas.push(columnas.map(function (c) { return celda(f[c.clave]); }).join(','));
+    });
+    return lineas.join('\r\n') + '\r\n';
   }
 
   /* ---------- 3. Cronograma ---------- */
@@ -407,6 +436,7 @@
     crearMotor: crearMotor,
     riesgoDifuso: riesgoDifuso,
     proyeccion: proyeccion,
+    crearCSV: crearCSV,
     crearICS: crearICS,
     crearCronograma: crearCronograma,
     crearAsistente: crearAsistente

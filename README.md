@@ -40,6 +40,13 @@ GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es i
 | `tests/run-tests.js` | Los 5 casos de la sección 5, las 20 preguntas + 5 fuera de tema, el cronograma y los RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 4: asesor, guía del RUC y voz
+
+- **Pestaña Asesor (piloto gratuito):** hasta 40 negocios a la vez con alias, último dígito del RUC, ventas, compras y si piden factura. Cada negocio muestra su régimen, el riesgo de pasar el límite y su próximo vencimiento; hay resumen general, descarga en Excel (.csv, con protección contra fórmulas) e impresión. Los datos viven solo en la página abierta.
+- **Guía "Sacar mi RUC":** lista para ir marcando con los pasos oficiales de SUNAT (requisitos, por internet con la App Personas y en persona), con barra de avance. Las preguntas libres también responden sobre requisitos y pasos del RUC.
+- **Escuchar:** el resultado, cada respuesta y la próxima fecha se pueden oír en voz alta (voz del dispositivo, sin enviar nada a ningún servidor).
+- **[PLANES.md](PLANES.md):** niveles Emprendedor (gratis siempre), Asesor e Institucional como hipótesis a validar, qué falta para cobrar de verdad y por qué no se hizo.
+
 ## Versión 3: adaptable a celular, tablet y computadora, y más interactiva
 
 - **Diseño adaptable:** en celular, barra de pestañas abajo y pregunta siempre visible; en tablet, columna más ancha y fichas en dos columnas; en pantallas grandes (1024 px o más), menú lateral y dos columnas (la escalera queda fija a la izquierda mientras respondes a la derecha). Probado a 375, 768 y 1280 px, en claro y oscuro, con teclado (flechas en el menú, Esc para cerrar) y con "reducir movimiento".

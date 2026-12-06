@@ -409,6 +409,76 @@ prueba('Interfaz: hay hoja de detalle, aviso para lectores de pantalla, instalac
   ['(min-width: 640px)', '(min-width: 1024px)', '(min-width: 1440px)'].forEach((q) => cierto(css.indexOf(q) >= 0, 'falta ' + q));
 });
 
+console.log('\nAsesor, guía del RUC y voz');
+
+prueba('Asesor: evalúa un negocio completo sin preguntar (lo opcional queda sin verificar)', () => {
+  const r = motor.evaluar({ tipo_persona: 'natural', ventas_mes: 30000 });
+  igual(r.estado, 'completo');
+  igual(r.regimen, 'RER_RMT');
+  cierto(r.noVerificado.length > 0, 'debe listar lo no verificado');
+});
+
+prueba('Asesor: dice qué dato obligatorio falta (si le piden factura / compras)', () => {
+  igual(motor.evaluar({ tipo_persona: 'natural', ventas_mes: 7000 }).hecho, 'pide_factura');
+  igual(motor.evaluar({ tipo_persona: 'natural', ventas_mes: 4500, pide_factura: 'no' }).hecho, 'compras_mes');
+  igual(motor.evaluar({ tipo_persona: 'natural' }).hecho, 'ventas_mes');
+});
+
+prueba('Asesor: da lo mismo que "Mi régimen" en los casos 1 a 4', () => {
+  igual(motor.evaluar({ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' }).categoria, 1);
+  igual(motor.evaluar({ tipo_persona: 'natural', ventas_mes: 7000, pide_factura: 'si' }).regimen, 'RER_RMT');
+  igual(motor.evaluar({ tipo_persona: 'natural', ventas_mes: 30000, trabajadores: 4 }).regimen, 'RER_RMT');
+  igual(motor.evaluar({ tipo_persona: 'juridica', ventas_mes: 80000 }).regimen, 'RMT');
+});
+
+prueba('CSV: escapa comas, comillas y saltos de línea, y neutraliza fórmulas (=, +, -, @)', () => {
+  const csv = Y.crearCSV([{ clave: 'a', titulo: 'Negocio' }, { clave: 'b', titulo: 'Nota' }], [
+    { a: 'Bodega "Rosa", Juliaca', b: 'línea 1\nlínea 2' },
+    { a: '=HYPERLINK("http://x")', b: -5 },
+    { a: '+51 999', b: '@x' }
+  ]);
+  const filas = csv.split('\r\n');
+  igual(filas[0], 'Negocio,Nota');
+  cierto(csv.indexOf('"Bodega ""Rosa"", Juliaca"') >= 0, 'comillas y comas');
+  cierto(csv.indexOf('"línea 1\nlínea 2"') >= 0, 'saltos de línea');
+  cierto(csv.indexOf("\"'=HYPERLINK(\"\"http://x\"\")\"") >= 0, 'fórmula neutralizada');
+  cierto(/,-5\r\n/.test(csv), 'los números negativos no se alteran');
+  cierto(csv.indexOf("'+51 999") >= 0 && csv.indexOf("'@x") >= 0, 'más fórmulas');
+  cierto(csv.endsWith('\r\n'), 'termina en CRLF');
+});
+
+prueba('Guía del RUC: grupos con pasos, fuente oficial https y sin campos vacíos', () => {
+  const g = leer('data/guia_ruc.json');
+  cierto(/^https:\/\/www\.gob\.pe\//.test(g.fuente.url), 'fuente gob.pe');
+  igual(g.grupos.map((x) => x.id), ['preparar', 'online', 'presencial']);
+  g.grupos.forEach((x) => { cierto(x.items.length >= 3, x.id); x.items.forEach((i) => cierto(i.trim().length > 5, 'paso vacío en ' + x.id)); });
+  cierto(/11 dígitos/.test(g.intro), 'el RUC tiene 11 dígitos');
+});
+
+const RUC_PREGUNTAS = [
+  ['¿Qué requisitos necesito para inscribirme en el RUC?', 'ruc-requisitos'],
+  ['¿Cuáles son los pasos para sacar el RUC por internet?', 'ruc-pasos'],
+  ['¿Cómo saco mi RUC?', 'ruc-pasos']
+];
+RUC_PREGUNTAS.forEach((par, i) => {
+  prueba('P' + (27 + i) + ' ' + par[0] + ' → ' + par[1], () => {
+    const r = asistente.responder(par[0]);
+    cierto(r.encontrado, 'no encontró respuesta');
+    igual(r.id, par[1]);
+    cierto(/^https:\/\/www\.gob\.pe\/284/.test(r.url), 'fuente oficial del RUC');
+  });
+});
+
+prueba('Interfaz: pestaña Asesor, guía y voz conectadas', () => {
+  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
+  const js = fs.readFileSync(path.join(RAIZ, 'js/app.js'), 'utf8');
+  cierto(/id="p-asesor"/.test(html) && /id="t-asesor"/.test(html), 'pestaña y panel');
+  cierto(/'asesor'\]/.test(js), 'asesor en la lista de paneles');
+  cierto(/speechSynthesis/.test(js) && /SpeechSynthesisUtterance/.test(js), 'voz');
+  cierto(/guia_ruc\.json/.test(js), 'carga de la guía');
+  cierto(!/localStorage|sessionStorage|indexedDB|document\.cookie/.test(js), 'los negocios no se guardan en el navegador');
+});
+
 console.log('\nRNF · No funcionales');
 
 prueba('RNF-01: 20 consultas completas tardan menos de 5 s (95 % bajo 5 s)', () => {
@@ -449,7 +519,7 @@ prueba('RNF-06: el service worker guarda en caché todos los archivos de la app'
   const bloque = sw.match(/const ARCHIVOS = \[([\s\S]*?)\]/);
   cierto(bloque, 'no se encontró la lista ARCHIVOS en sw.js');
   const lista = [...bloque[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  ['./', 'index.html', 'css/styles.css', 'fonts/atkinson-latin.woff2', 'js/engine.js', 'js/app.js', 'data/reglas.json', 'data/cronograma.json', 'data/fragmentos.json', 'manifest.json']
+  ['./', 'index.html', 'css/styles.css', 'fonts/atkinson-latin.woff2', 'js/engine.js', 'js/app.js', 'data/reglas.json', 'data/cronograma.json', 'data/fragmentos.json', 'data/guia_ruc.json', 'manifest.json']
     .forEach((a) => cierto(lista.indexOf(a) >= 0, 'falta en la caché: ' + a));
   lista.filter((s) => s !== './').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, a)), 'la caché lista un archivo que no existe: ' + a));
 });

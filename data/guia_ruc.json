@@ -1,0 +1,40 @@
+{
+  "titulo": "Sacar tu RUC (persona natural)",
+  "intro": "El RUC es un número de 11 dígitos, único, que te identifica ante SUNAT. Lo necesitas si vas a empezar un negocio propio, trabajar de forma independiente o alquilar un inmueble. Elige tu régimen antes de inscribirte: usa la pestaña Mi régimen.",
+  "fuente": { "texto": "SUNAT: Inscripción en el RUC, persona natural (gob.pe)", "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural" },
+  "grupos": [
+    {
+      "id": "preparar",
+      "titulo": "Antes de empezar, ten a la mano",
+      "items": [
+        "Tu DNI",
+        "Tu número de celular y tu correo electrónico",
+        "La fecha en que empiezas tu negocio",
+        "Tu domicilio fiscal: el que figura en tu DNI (si es otro, SUNAT puede verificarlo después)",
+        "Tu actividad económica principal, según la lista CIIU",
+        "El régimen que elegiste: Nuevo RUS, RER, RMT o Régimen General"
+      ]
+    },
+    {
+      "id": "online",
+      "titulo": "Opción 1: por internet (Sunat Virtual o la App Personas SUNAT)",
+      "items": [
+        "Abre la App Personas SUNAT en tu celular y ten tu DNI a la mano",
+        "Entra a Sunat Virtual, escribe tu DNI e indica que necesitas inscribirte en el RUC",
+        "Escanea el código QR con la App Personas SUNAT y valida tus huellas dactilares",
+        "Declara los datos que te piden y genera tu Clave SOL",
+        "Revisa tu correo: SUNAT te envía la constancia del trámite"
+      ]
+    },
+    {
+      "id": "presencial",
+      "titulo": "Opción 2: en persona",
+      "items": [
+        "Lleva tu DNI y el Formulario 2119 completo al Centro de Servicios al Contribuyente más cercano",
+        "Si tu domicilio es distinto al de tu DNI, lleva un recibo de luz, agua u otro documento que lo muestre",
+        "Pide tu Código de Usuario y tu Clave SOL, y descarga la Solicitud de Clave SOL"
+      ]
+    }
+  ],
+  "despues": "Cuando tengas tu RUC, mira el último dígito en la pestaña Fechas para saber cuándo declarar. SUNAT también puede inscribirte de oficio en el RUC."
+}

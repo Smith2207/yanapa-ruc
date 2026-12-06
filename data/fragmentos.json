@@ -4,143 +4,245 @@
   "fragmentos": [
     {
       "id": "nrus-limites",
-      "claves": ["nuevo rus nrus", "limite limites ingresos ventas vender compras", "96000 8000 mensual anual"],
+      "claves": [
+        "nuevo rus nrus",
+        "limite limites ingresos ventas vender compras",
+        "96000 8000 mensual anual"
+      ],
       "texto": "En el Nuevo RUS puedes tener ingresos y compras de hasta S/ 96 000 al año o S/ 8 000 al mes.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "nrus-comprobantes",
-      "claves": ["nuevo rus nrus", "comprobantes comprobante emitir emite emites emision factura boleta ticket tickets", "derecho credito fiscal gasto costo"],
+      "claves": [
+        "nuevo rus nrus",
+        "comprobantes comprobante emitir emite emites emision factura boleta ticket tickets",
+        "derecho credito fiscal gasto costo"
+      ],
       "texto": "En el Nuevo RUS solo puedes emitir boleta de venta y tickets, que no dan derecho a crédito fiscal, gasto o costo. No puedes emitir factura.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "nrus-categorias",
-      "claves": ["nuevo rus nrus", "categoria categorias cuota cuotas pagar pago", "5000 20 50"],
+      "claves": [
+        "nuevo rus nrus",
+        "categoria categorias cuota cuotas pagar pago",
+        "5000 20 50"
+      ],
       "texto": "El Nuevo RUS tiene dos categorías: la categoría 1 llega hasta S/ 5 000 de ventas y compras al mes y paga una cuota de S/ 20; la categoría 2 llega hasta S/ 8 000 al mes y paga una cuota de S/ 50.",
       "fuente": "SUNAT: categorías del Nuevo RUS",
       "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus"
     },
     {
       "id": "nrus-especial",
-      "claves": ["nuevo rus nrus", "especial categoria mercado mercados abastos frutas verduras hortalizas tuberculos agricultor agricola cultivo", "60000 sin cuota formulario 2010"],
+      "claves": [
+        "nuevo rus nrus",
+        "especial categoria mercado mercados abastos frutas verduras hortalizas tuberculos agricultor agricola cultivo",
+        "60000 sin cuota formulario 2010"
+      ],
       "texto": "La Categoría Especial del Nuevo RUS es para quien vende solo frutas, hortalizas, legumbres, tubérculos y otros bienes del Apéndice I de la Ley del IGV en mercados de abastos, o cultiva y vende sus productos en estado natural. Llega hasta S/ 60 000 al año y no paga cuota mensual; se pide con el Formulario N.º 2010 en la red bancaria.",
       "fuente": "SUNAT: categorías del Nuevo RUS",
       "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus"
     },
     {
       "id": "nrus-persona",
-      "claves": ["nuevo rus nrus", "empresa empresas sac eirl srl juridica juridicas", "persona natural puede estar"],
+      "claves": [
+        "nuevo rus nrus",
+        "empresa empresas sac eirl srl juridica juridicas",
+        "persona natural puede estar"
+      ],
       "texto": "El Nuevo RUS es solo para personas naturales. Una persona jurídica (empresa, por ejemplo una SAC) no puede estar en el Nuevo RUS; puede estar en el RER, el RMT o el Régimen General.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "rer-limites",
-      "claves": ["rer", "regimen especial renta", "525000 ingresos ventas vender compras limite limites anual anuales"],
+      "claves": [
+        "rer",
+        "regimen especial renta",
+        "525000 ingresos ventas vender compras limite limites anual anuales"
+      ],
       "texto": "En el Régimen Especial de Impuesto a la Renta (RER) puedes tener ingresos y compras de hasta S/ 525 000 al año.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "rer-comprobantes",
-      "claves": ["rer", "regimen especial renta", "comprobantes comprobante emitir emite emites factura boleta"],
+      "claves": [
+        "rer",
+        "regimen especial renta",
+        "comprobantes comprobante emitir emite emites factura boleta"
+      ],
       "texto": "En el RER puedes emitir factura, boleta y todos los demás comprobantes permitidos.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "rer-impuestos",
-      "claves": ["rer", "impuesto impuestos renta tasa porcentaje cuota", "1.5 igv 18 pagas pago"],
+      "claves": [
+        "rer",
+        "impuesto impuestos renta tasa porcentaje cuota",
+        "1.5 igv 18 pagas pago"
+      ],
       "texto": "En el RER pagas cada mes el IGV (18 %) y el impuesto a la renta, que es una cuota de 1,5 % de tus ingresos netos mensuales. No presentas declaración anual.",
       "fuente": "SUNAT: declarar y pagar impuestos en el RER (gob.pe)",
       "url": "https://www.gob.pe/1165"
     },
     {
       "id": "rer-actividades",
-      "claves": ["rer", "actividades actividad excluidas excluida comprendidas comprendida prohibidas", "no pueden puede estar"],
+      "claves": [
+        "rer",
+        "actividades actividad excluidas excluida comprendidas comprendida prohibidas",
+        "no pueden puede estar"
+      ],
       "texto": "Hay actividades que no pueden estar en el RER. SUNAT publica la lista de actividades no comprendidas en ese régimen.",
       "fuente": "SUNAT: actividades no comprendidas en el RER",
       "url": "https://www.gob.pe/7830-regimen-especial-de-renta-rer-actividades-no-comprendidas-en-el-rer"
     },
     {
       "id": "rmt",
-      "claves": ["rmt", "mype tributario mypes", "1700 uit ingresos netos limite limites"],
+      "claves": [
+        "rmt",
+        "mype tributario mypes",
+        "1700 uit ingresos netos limite limites"
+      ],
       "texto": "El Régimen MYPE Tributario (RMT) admite ingresos netos que no superen las 1700 UIT en el ejercicio gravable (proyectado o del ejercicio anterior). Permite emitir factura, boleta y los demás comprobantes permitidos.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "rmt-impuestos",
-      "claves": ["rmt", "impuesto impuestos renta tasa porcentaje cuota adelanto", "1 300 15 29.5 10 igv pagas pago ganancia utilidad"],
+      "claves": [
+        "rmt",
+        "impuesto impuestos renta tasa porcentaje cuota adelanto",
+        "1 300 15 29.5 10 igv pagas pago ganancia utilidad"
+      ],
       "texto": "En el RMT pagas cada mes el IGV (18 %) y un adelanto de renta: 1 % de tus ingresos netos mensuales hasta 300 UIT al año (S/ 1 650 000); pasado eso, el mayor entre un coeficiente o 1,5 %. Al año presentas la declaración anual: 10 % de tu ganancia hasta 15 UIT (S/ 82 500) y 29,5 % por el resto.",
       "fuente": "SUNAT: Régimen MYPE Tributario (gob.pe)",
       "url": "https://www.gob.pe/6990"
     },
     {
       "id": "rer-o-rmt",
-      "claves": ["rer rmt", "diferencia diferencias comparar comparacion conviene mejor elegir cambia", "anual libros contables registros"],
+      "claves": [
+        "rer rmt",
+        "diferencia diferencias comparar comparacion conviene mejor elegir cambia",
+        "anual libros contables registros"
+      ],
       "texto": "Diferencia principal: en el RER pagas 1,5 % de tus ingresos cada mes como impuesto final, llevas solo 2 registros (compras y ventas) y no presentas declaración anual. En el RMT pagas según tu ganancia, presentas declaración anual y llevas libros según tus ingresos.",
       "fuente": "SUNAT: RER y RMT (gob.pe)",
       "url": "https://www.gob.pe/6989"
     },
     {
       "id": "rg",
-      "claves": ["general rg", "regimen", "sin limite ingresos"],
+      "claves": [
+        "general rg",
+        "regimen",
+        "sin limite ingresos"
+      ],
       "texto": "El Régimen General no tiene límite de ingresos ni de compras, y permite emitir factura, boleta y los demás comprobantes permitidos.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "rg-impuestos",
-      "claves": ["general rg regimen", "impuesto impuestos renta tasa porcentaje", "29.5 igv 18 pagas pago utilidad ganancia enero cambiar cambio cambia"],
+      "claves": [
+        "general rg regimen",
+        "impuesto impuestos renta tasa porcentaje",
+        "29.5 igv 18 pagas pago utilidad ganancia enero cambiar cambio cambia"
+      ],
       "texto": "En el Régimen General pagas cada mes el IGV (18 %) y un adelanto de renta (el mayor entre un coeficiente o 1,5 % de tus ingresos netos). Al año pagas 29,5 % de tu utilidad. Solo puedes cambiar de régimen en enero del año siguiente.",
       "fuente": "SUNAT: Régimen General de Renta (gob.pe)",
       "url": "https://www.gob.pe/6991"
     },
     {
       "id": "regimenes",
-      "claves": ["regimenes tributarios tributario", "cuatro cuantos hay existen cuales", "persona natural juridica negocio emprendedor mejor conviene"],
+      "claves": [
+        "regimenes tributarios tributario",
+        "cuatro cuantos hay existen cuales",
+        "persona natural juridica negocio emprendedor mejor conviene"
+      ],
       "texto": "Hay cuatro regímenes tributarios: Nuevo RUS (NRUS), Régimen Especial de Impuesto a la Renta (RER), Régimen MYPE Tributario (RMT) y Régimen General (RG). Una persona natural puede estar en cualquiera; una persona jurídica no puede estar en el Nuevo RUS.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "uit-2026",
-      "claves": ["uit unidad impositiva tributaria", "valor vale cuesta 2026", "5500 decreto"],
+      "claves": [
+        "uit unidad impositiva tributaria",
+        "valor vale cuesta 2026",
+        "5500 decreto"
+      ],
       "texto": "La UIT de 2026 vale S/ 5 500 (Decreto Supremo N.º 301-2025-EF). Con ese valor, 1700 UIT equivalen a S/ 9 350 000.",
       "fuente": "Decreto Supremo N.º 301-2025-EF (El Peruano)",
       "url": "https://busquedas.elperuano.pe/dispositivo/NL/2469116-1"
     },
     {
       "id": "dj-anual",
-      "claves": ["declaracion declaraciones jurada jurado anual presentar presento", "renta", "nrus rer rmt rg"],
+      "claves": [
+        "declaracion declaraciones jurada jurado anual presentar presento",
+        "renta",
+        "nrus rer rmt rg"
+      ],
       "texto": "La declaración jurada anual de renta no se presenta en el Nuevo RUS ni en el RER; sí se presenta en el RMT y en el Régimen General.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "cronograma",
-      "claves": ["cronograma cronogramas calendario", "vence vencen venci vencimiento vencimientos fecha fechas plazo", "ultimo digito ruc declarar declarara multa pagar sunat"],
+      "claves": [
+        "cronograma cronogramas calendario",
+        "vence vencen venci vencimiento vencimientos fecha fechas plazo",
+        "ultimo digito ruc declarar declarara multa pagar sunat"
+      ],
       "texto": "Las obligaciones mensuales vencen en una fecha que depende del último dígito de tu RUC. Mira la pestaña Fechas para ver las próximas fechas de vencimiento del cronograma 2026.",
       "fuente": "SUNAT, Cronograma de obligaciones mensuales 2026",
       "url": "https://www.sunat.gob.pe/orientacion/cronogramas/2026/cObligacionMensual2026.html"
     },
     {
       "id": "activos-fijos",
-      "claves": ["activos activo fijos fijo", "nrus rer", "70000 126000 limite valor predios vehiculos"],
+      "claves": [
+        "activos activo fijos fijo",
+        "nrus rer",
+        "70000 126000 limite valor predios vehiculos"
+      ],
       "texto": "El valor de los activos fijos, sin contar predios ni vehículos, puede llegar hasta S/ 70 000 en el Nuevo RUS y hasta S/ 126 000 en el RER. En el RMT y el Régimen General no hay límite.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
     },
     {
       "id": "trabajadores",
-      "claves": ["trabajadores trabajador personal empleados turno", "rer nrus rmt rg nuevo rus", "cuantos tener tengo maximo"],
+      "claves": [
+        "trabajadores trabajador personal empleados turno",
+        "rer nrus rmt rg nuevo rus",
+        "cuantos tener tengo maximo"
+      ],
       "texto": "El RER admite hasta 10 trabajadores por turno. En el Nuevo RUS, el RMT y el Régimen General no hay límite de trabajadores.",
       "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"
+    },
+    {
+      "id": "ruc-requisitos",
+      "claves": [
+        "ruc inscribir inscripcion inscribirme inscribirse sacar obtener tramite",
+        "requisitos requisito necesito documentos dni formulario 2119",
+        "persona natural negocio abrir empezar"
+      ],
+      "texto": "Para sacar tu RUC como persona natural por internet necesitas tu DNI, tu número de celular y correo, la fecha de inicio de tu negocio, tu domicilio fiscal (el de tu DNI), tu actividad económica principal (lista CIIU) y el régimen que elegiste. En persona se pide el DNI y el Formulario 2119 completo.",
+      "fuente": "SUNAT: Inscripción en el RUC, persona natural (gob.pe)",
+      "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural"
+    },
+    {
+      "id": "ruc-pasos",
+      "claves": [
+        "ruc inscribir inscripcion inscribirme sacar saco tramite",
+        "pasos paso como hacer internet virtual online aplicacion app",
+        "clave sol personas sunat huellas qr celular"
+      ],
+      "texto": "Por internet: abre la App Personas SUNAT en tu celular, entra a Sunat Virtual con tu DNI, escanea el código QR y valida tus huellas dactilares, declara los datos que piden y genera tu Clave SOL. SUNAT te envía la constancia a tu correo. En persona: ve al Centro de Servicios al Contribuyente más cercano con tus requisitos y pide tu Clave SOL.",
+      "fuente": "SUNAT: Inscripción en el RUC, persona natural (gob.pe)",
+      "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural"
     }
   ]
 }
