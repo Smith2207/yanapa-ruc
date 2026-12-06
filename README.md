@@ -10,15 +10,21 @@ node tests/run-tests.js     # pruebas: deben salir todas en verde
 node tools/servir.js        # abre http://127.0.0.1:8765
 ```
 
-Para publicarlo (no hay paso de compilación; todas las rutas son relativas, así que funciona en `usuario.github.io/yanapa-ruc/`):
+**En línea:** https://yanapa-ruc.vercel.app (proyecto `yanapa-ruc` en Vercel). No hay paso de compilación.
+
+Para publicar un cambio basta con subirlo a `main`: Vercel está conectado al repositorio de GitHub y despliega solo.
 
 ```bash
-git add -A && git commit -m "Yanapa RUC: prototipo con pruebas en verde"
-gh repo create yanapa-ruc --public --source=. --push
-gh api -X POST repos/{owner}/yanapa-ruc/pages -f "source[branch]=main" -f "source[path]=/"
+git add -A && git commit -m "Describe el cambio" && git push
 ```
 
-GitHub Pages gratis necesita un repositorio público. Todo lo que hay aquí es información pública de SUNAT, sin datos personales.
+Para desplegar a mano desde la terminal:
+
+```bash
+npx vercel@latest deploy --prod
+```
+
+`vercel.json` define las cabeceras de seguridad (CSP estricta) y la caché; `.vercelignore` evita publicar pruebas, herramientas y variables de entorno. Antes de cada cambio que toque archivos de la app, sube el número de `CACHE` en `sw.js`. La copia antigua en GitHub Pages se apagó el 05/12/2026.
 
 ## Qué hay (y a qué requerimiento responde)
 
