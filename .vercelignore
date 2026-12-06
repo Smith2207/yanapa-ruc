@@ -4,3 +4,5 @@ tools
 ._*
 *.md
 .gitignore
+.env*
+.vercel
