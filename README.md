@@ -1,50 +1,54 @@
 # Yanapa RUC
 
 Asistente tributario para emprendedores y MYPES de Puno (EST331 · Inteligencia Artificial · Unidad II).
-Implementa la propuesta «Yanapa RUC» (v2): una página web en HTML, CSS y JavaScript que corre en el celular, sin servidor, sin base de datos y **sin señal** después de la primera visita.
+Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada como sitio estático en Vercel. Corre en el celular, sin servidor ni base de datos, y **sin señal** después de la primera visita.
+
+> Cambio respecto a la propuesta: la sección 7 había descartado Next.js por tiempo. En la versión 7 se adoptó para tener una interfaz moderna y animada; la lógica del sistema experto, la lógica difusa y el cronograma siguen siendo el mismo motor probado (`lib/engine.js`).
 
 ## Cómo probarlo
 
 ```bash
-node tests/run-tests.js     # pruebas: deben salir todas en verde
-node tools/servir.js        # abre http://127.0.0.1:8765
+npm install
+npm test            # 106 pruebas: deben salir todas en verde
+npm run dev         # abre http://localhost:3000
+npm run build       # genera el sitio estático en out/
 ```
 
-**En línea:** https://yanapa-ruc.vercel.app (proyecto `yanapa-ruc` en Vercel). No hay paso de compilación.
-
-Para publicar un cambio basta con subirlo a `main`: Vercel está conectado al repositorio de GitHub y despliega solo.
+**En línea:** https://yanapa-ruc.vercel.app (proyecto `yanapa-ruc` en Vercel, conectado a este repositorio: cada push a `main` se despliega solo).
 
 ```bash
-git add -A && git commit -m "Describe el cambio" && git push
+npx vercel@latest deploy --prod   # despliegue a mano
 ```
 
-Para desplegar a mano desde la terminal:
-
-```bash
-npx vercel@latest deploy --prod
-```
-
-`vercel.json` define las cabeceras de seguridad (CSP estricta) y la caché; `.vercelignore` evita publicar pruebas, herramientas y variables de entorno. Antes de cada cambio que toque archivos de la app, sube el número de `CACHE` en `sw.js`. La copia antigua en GitHub Pages se apagó el 05/12/2026.
+`vercel.json` define las cabeceras de seguridad (CSP, sin marcos, sin cámara ni micrófono) y `.vercelignore` evita publicar pruebas, herramientas y variables de entorno. Al cambiar archivos de la app, sube el número de `CACHE` en `public/sw.js`.
 
 ## Qué hay (y a qué requerimiento responde)
 
-| Pestaña / archivo | Requerimiento | Qué hace |
+| Pestaña | Requerimiento | Qué hace |
 |---|---|---|
-| **Mi régimen** | RF-01, RF-02, RF-03 | Sistema experto con encadenamiento hacia atrás: pregunta solo lo necesario, recomienda régimen, explica con las reglas y la norma, y dice qué comprobantes emitir (Nuevo RUS: nunca factura). |
-| **Riesgo** | RF-04 | Lógica difusa (Mamdani): ventas como % del límite + crecimiento mensual → riesgo bajo, medio o alto. |
-| **Fechas** | RF-05 | Próximos vencimientos según el último dígito del RUC (cronograma oficial SUNAT 2026). |
-| **Preguntar** | RF-06 (opcional) | Preguntas libres respondidas solo con fragmentos de documentos de SUNAT; si no hay uno que calce, dice «No tengo esa información» y da el enlace de SUNAT. |
+| **Mi régimen** | RF-01, RF-02, RF-03 | Sistema experto con encadenamiento hacia atrás: pregunta solo lo necesario, recomienda régimen, explica con las reglas y la norma, y dice qué comprobantes emitir. Escalera de regímenes tocable y comparador RER/RMT. |
+| **Riesgo** | RF-04 | Lógica difusa (Mamdani) en vivo: medidor semicircular, gráfico de 12 meses y explicación de los grados. |
+| **Fechas** | RF-05 | Próximos vencimientos según el último dígito del RUC (cronograma oficial 2026) y archivo de calendario. |
+| **Preguntar** | RF-06 (opcional) | Respuestas solo con fragmentos de SUNAT y su fuente; lo que no sabe, lo dice. |
+| **Mi contador** | Servicio opcional | Piloto automático de la declaración, tareas del mes, agente con tus datos, historial y modo asesor. |
 
-| Archivo | Contenido |
+| Carpeta / archivo | Contenido |
 |---|---|
-| `js/engine.js` | Motor: sistema experto, lógica difusa, cronograma y preguntas libres (sin dependencias; corre en navegador y en Node). |
-| `js/app.js`, `css/styles.css`, `index.html` | Interfaz móvil (375 px sin desplazamiento horizontal), modo oscuro, teclado y lectores de pantalla. |
-| `data/reglas.json` | Las reglas del sistema experto, los límites de cada régimen y los textos. Aquí se cambia una regla sin tocar el código. |
-| `data/cronograma.json` | 12 períodos × 10 dígitos, generado desde la tabla oficial de SUNAT. |
-| `data/fragmentos.json` | Fragmentos con fuente para las preguntas libres. |
-| `sw.js`, `manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
-| `tests/run-tests.js` | Los 5 casos de la sección 5, las 20 preguntas + 5 fuera de tema, el cronograma y los RNF. |
+| `lib/engine.js` | Motor: sistema experto, lógica difusa, cronograma, preguntas libres, agente, pago del mes, borrador de declaración, CSV y calendario (sin dependencias; corre en navegador y en Node). |
+| `lib/datos.js`, `lib/perfil.js`, `lib/util.js` | Instancias del motor, perfil de Mi contador (solo se guarda si la persona marca “Recordar”) y utilidades. |
+| `app/` | Next.js: `layout.jsx` (tipografías y metadatos), `page.jsx`, `globals.css` (paleta y tema oscuro). |
+| `components/` | Pantallas en React con Motion: `App`, `Regimen`, `Riesgo`, `Fechas`, `Preguntar`, `Contador`, `Asesor`, `Planes`, `Escalera`, `Chat`, `Hojas` y piezas de `ui`. |
+| `data/*.json` | Reglas, cronograma, fragmentos y guía del RUC (con sus fuentes oficiales). |
+| `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
+| `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 7: interfaz nueva con Next.js, React y Motion
+
+- **Paleta nueva:** violeta índigo como marca, turquesa (lago Titicaca) como acento, verde, ámbar y rojo para los estados; modo oscuro propio. Contraste de texto revisado para lectura fácil.
+- **Tipografía:** Bricolage Grotesque para títulos y Atkinson Hyperlegible para leer, servidas desde la app (funcionan sin señal).
+- **Movimiento con Motion:** indicador de pestaña que se desliza, transición entre pantallas, preguntas que entran desde el lado según avances o retrocedas, opciones que se marcan al tocarlas, escalera que crece con efecto de resorte y marca “Tus ventas” que se mueve de escalón, medidor de riesgo que se llena, gráfico que se dibuja, totales que cuentan hasta el monto, hojas que suben desde abajo, avisos breves y celebración al quedar al día. Todo respeta “reducir movimiento”.
+- **Diseño adaptable:** barra inferior en celular; navegación superior y dos columnas en pantalla grande. Probado a 375 y 1280 px en claro y oscuro, sin desplazamiento horizontal.
 
 ## Versión 6: piloto automático, movimiento y Vercel
 

@@ -5,7 +5,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const Y = require('../js/engine.js');
+const Y = require('../lib/engine.js');
 
 const RAIZ = path.join(__dirname, '..');
 const leer = (p) => JSON.parse(fs.readFileSync(path.join(RAIZ, p), 'utf8'));
@@ -14,6 +14,10 @@ const crono = leer('data/cronograma.json');
 const frag = leer('data/fragmentos.json');
 
 const motor = Y.crearMotor(reglas);
+const leerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
+const COMPONENTES = fs.readdirSync(path.join(RAIZ, 'components')).filter((f) => /^[^.].*\.jsx$/.test(f)).map((f) => 'components/' + f);
+const UI = COMPONENTES.concat(['app/layout.jsx', 'app/page.jsx', 'lib/perfil.js', 'lib/util.js', 'lib/datos.js']).map((f) => ({ f, t: leerTexto(f) }));
+const todoUI = UI.map((x) => x.t).join('\n');
 const cronograma = Y.crearCronograma(crono);
 const asistente = Y.crearAsistente(frag);
 
@@ -399,14 +403,15 @@ prueba('Calendario: las fechas del .ics salen del cronograma oficial (dígito 5,
   igual([r.periodo, r.fecha], ['Nov-2026', '2026-12-22']);
 });
 
-prueba('Interfaz: hay hoja de detalle, aviso para lectores de pantalla, instalación y estilos de impresión', () => {
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-  const css = fs.readFileSync(path.join(RAIZ, 'css/styles.css'), 'utf8');
-  cierto(/<dialog id="detalle"/.test(html), 'dialog');
-  cierto(/id="aviso-vivo"[^>]*aria-live/.test(html), 'aviso vivo');
-  cierto(/id="btn-instalar"/.test(html), 'instalar');
+prueba('Interfaz: hojas accesibles, aviso para lectores de pantalla, instalación, impresión y movimiento que respeta al usuario', () => {
+  const css = leerTexto('app/globals.css');
+  cierto(/role="dialog" aria-modal="true"/.test(todoUI), 'hoja como diálogo accesible');
+  cierto(/e\.key === 'Escape'/.test(todoUI) && /e\.key === 'Tab'/.test(todoUI), 'Esc cierra y el foco queda atrapado en la hoja');
+  cierto(/aria-live="polite"/.test(todoUI), 'aviso vivo');
+  cierto(/beforeinstallprompt/.test(todoUI), 'instalar');
   cierto(/@media print/.test(css), 'impresión');
-  ['(min-width: 640px)', '(min-width: 1024px)', '(min-width: 1440px)'].forEach((q) => cierto(css.indexOf(q) >= 0, 'falta ' + q));
+  cierto(/MotionConfig reducedMotion="user"/.test(todoUI) && /prefers-reduced-motion: reduce/.test(css), 'reducir movimiento');
+  cierto(/lg:grid-cols-\[minmax\(0,5fr\)_minmax\(0,7fr\)\]/.test(todoUI) && /lg:hidden/.test(todoUI), 'diseño adaptable: dos columnas en pantalla grande y barra inferior en celular');
 });
 
 console.log('\nAsesor, guía del RUC y voz');
@@ -470,13 +475,11 @@ RUC_PREGUNTAS.forEach((par, i) => {
 });
 
 prueba('Interfaz: Mi contador como pestaña, Asesor dentro del servicio, guía y voz conectadas', () => {
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-  const js = fs.readFileSync(path.join(RAIZ, 'js/app.js'), 'utf8');
-  cierto(/id="p-asesor"/.test(html) && /id="t-contador"/.test(html) && /id="p-contador"/.test(html), 'paneles y pestaña');
-  cierto(/'contador', 'asesor'\]/.test(js) && /asesor: 'contador'/.test(js), 'asesor vive dentro de Mi contador');
-  cierto(/speechSynthesis/.test(js) && /SpeechSynthesisUtterance/.test(js), 'voz');
-  cierto(/guia_ruc\.json/.test(js), 'carga de la guía');
-  cierto(!/negocios[^\n]*localStorage|localStorage[^\n]*negocios/.test(js), 'los negocios del asesor no se guardan en el navegador');
+  const app = leerTexto('components/App.jsx');
+  cierto(/id: 'contador'/.test(app) && /concat\(\['asesor'\]\)/.test(app) && /asesor: 'contador'/.test(app), 'asesor vive dentro de Mi contador');
+  cierto(/speechSynthesis/.test(todoUI) && /SpeechSynthesisUtterance/.test(todoUI), 'voz');
+  cierto(/guia_ruc\.json/.test(leerTexto('lib/datos.js')), 'carga de la guía');
+  cierto(!/localStorage/.test(leerTexto('components/Asesor.jsx')), 'los negocios del asesor no se guardan en el navegador');
 });
 
 console.log('\nMi contador · pago del mes, tareas y agente');
@@ -635,15 +638,16 @@ prueba('RNF-04: toda regla con texto de límite oficial cita su norma', () => {
 });
 
 prueba('RNF-05: ningún campo pide DNI ni RUC completo', () => {
-  const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
-  const js = fs.readFileSync(path.join(RAIZ, 'js/app.js'), 'utf8');
-  cierto(!/<input[^>]*(dni|ruc)/i.test(html), 'campo DNI/RUC en index.html');
-  cierto(!/name:\s*['"](dni|ruc)/i.test(js), 'campo DNI/RUC en app.js');
+  UI.forEach(({ f, t: x }) => {
+    cierto(!/<input[^>]*id=["'{][^"'}]*(dni|ruc)/i.test(x), 'campo DNI/RUC en ' + f);
+    cierto(!/inputMode="numeric"[^>]*maxLength=\{(8|11)\}/.test(x), 'campo con largo de DNI (8) o RUC (11) en ' + f);
+  });
 });
 
 prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la persona lo pide', () => {
-  const js = fs.readFileSync(path.join(RAIZ, 'js/app.js'), 'utf8');
-  cierto(!/sessionStorage|indexedDB|document\.cookie/.test(js), 'otro almacenamiento');
+  cierto(!/sessionStorage|indexedDB|document\.cookie/.test(todoUI), 'otro almacenamiento');
+  UI.filter((x) => x.f !== 'lib/perfil.js').forEach(({ f, t: x }) => cierto(!/localStorage/.test(x), 'localStorage fuera de lib/perfil.js: ' + f));
+  const js = leerTexto('lib/perfil.js');
   const usos = js.match(/localStorage\.\w+\([^)]*\)?/g) || [];
   igual(usos.length, 3, 'solo guardar, leer y borrar el perfil');
   usos.forEach((u) => cierto(/CLAVE_PERFIL/.test(u), 'localStorage sin la clave del perfil: ' + u));
@@ -651,22 +655,27 @@ prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la pe
   cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
   cierto(/\{ version: 2, hechos: perfil\.hechos, digito: perfil\.digito, cuentas: cuentas, estados: estados, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo respuestas, dígito, cuentas del mes y estado');
   cierto(/slice\(0, 13\)/.test(guardar), 'guarda como máximo 13 meses');
-  cierto(!/chatAgente|conversacion/.test(guardar), 'nunca guarda preguntas');
+  cierto(!/mensajes|chat/i.test(guardar), 'nunca guarda preguntas');
+  cierto(/solo en memoria/.test(leerTexto('components/Preguntar.jsx')), 'el chat vive solo en memoria');
 });
 
-prueba('RNF-06: el service worker guarda en caché todos los archivos de la app', () => {
-  const sw = fs.readFileSync(path.join(RAIZ, 'sw.js'), 'utf8');
+prueba('RNF-06: sin señal: service worker con caché de la página y de cada archivo que se usa', () => {
+  const sw = leerTexto('public/sw.js');
   const bloque = sw.match(/const ARCHIVOS = \[([\s\S]*?)\]/);
-  cierto(bloque, 'no se encontró la lista ARCHIVOS en sw.js');
+  cierto(bloque, 'no se encontró la lista ARCHIVOS');
   const lista = [...bloque[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  ['./', 'index.html', 'css/styles.css', 'fonts/atkinson-latin.woff2', 'js/engine.js', 'js/app.js', 'data/reglas.json', 'data/cronograma.json', 'data/fragmentos.json', 'data/guia_ruc.json', 'manifest.json']
-    .forEach((a) => cierto(lista.indexOf(a) >= 0, 'falta en la caché: ' + a));
-  lista.filter((s) => s !== './').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, a)), 'la caché lista un archivo que no existe: ' + a));
+  ['/', '/manifest.json', '/icon.svg'].forEach((a) => cierto(lista.indexOf(a) >= 0, 'falta en la caché inicial: ' + a));
+  lista.filter((s) => s !== '/').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, 'public', a)), 'la caché lista un archivo que no existe: ' + a));
+  cierto(/caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(/.test(sw), 'guarda cada archivo que se pide (scripts, estilos, tipografías)');
+  cierto(/caches\.match\('\/'\)/.test(sw), 'sin señal, la navegación abre la página guardada');
+  cierto(/serviceWorker\.register\('\/sw\.js'\)/.test(todoUI), 'la app registra el service worker');
+  cierto(/output: 'export'/.test(leerTexto('next.config.mjs')), 'se publica como sitio estático');
+  cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
 });
 
 prueba('Aviso fijo presente en los datos y en la página', () => {
   cierto(/la decisión es tuya o de tu contador/.test(reglas.aviso), 'aviso en datos');
-  cierto(/la decisión es tuya o de tu contador/.test(fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8')), 'aviso en index.html');
+  cierto(/la decisión es tuya o de tu contador/.test(leerTexto('components/App.jsx')), 'aviso en la página');
 });
 
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');

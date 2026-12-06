@@ -6,3 +6,6 @@ tools
 .gitignore
 .env*
 .vercel
+.next
+out
+node_modules
