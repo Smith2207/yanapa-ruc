@@ -191,9 +191,8 @@ export default function App() {
         </main>
 
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
-          <p className="font-bold text-ink">Es una orientación, la decisión es tuya o de tu contador.</p>
-          <p className="text-sm">Reglas actualizadas el {fechaCorta(reglas.actualizado)}. Se revisan al inicio de cada año (la UIT y el cronograma cambian).</p>
-          <p className="text-sm">No pedimos tu DNI ni tu RUC completo y nunca guardamos tus preguntas. Tus datos del negocio solo se guardan en tu dispositivo si activas “Recordar” en Mi contador.</p>
+          <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
+          <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan.</p>
           {listo && instalar.evento && (
             <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
               onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>

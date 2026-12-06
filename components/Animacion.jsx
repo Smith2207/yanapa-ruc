@@ -102,7 +102,7 @@ export function Animacion({ id, className, enHoja }) {
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.p key={i + '-' + vuelta} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={suave}
-          className={cx('min-h-[2.8em] px-1 text-center font-semibold leading-snug', enHoja ? 'text-ink' : 'text-white/90')} aria-hidden="true">
+          className={cx('min-h-[2.8em] px-1 text-center text-sm font-semibold leading-snug sm:text-[0.95rem]', enHoja ? 'text-ink' : 'text-white/90')} aria-hidden="true">
           {escenas[i].texto}
         </motion.p>
       </AnimatePresence>

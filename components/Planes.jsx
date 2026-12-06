@@ -40,8 +40,7 @@ export function PlanesContenido({ sinSelector }) {
     <div className="grid gap-5">
       {!sinSelector && (
         <div className="grid gap-2">
-          <p className="text-ink-2">La orientación es gratis para todos. Si quieres que te acompañemos cada mes, activa Mi contador. Hoy todo es gratis durante el piloto.</p>
-          <p className="font-bold">¿Quién eres? Te recomendamos un plan.</p>
+          <p className="font-bold">¿Quién eres? Te recomiendo un plan.</p>
           <Segmentado envolver etiqueta="Quién eres" valor={quien} onCambio={setQuien}
             opciones={[['emprendedor', 'Tengo un negocio pequeño'], ['empresa', 'Tengo una empresa'], ['contador', 'Soy contador'], ['solo', 'Solo quiero saber mi régimen']]} />
         </div>
@@ -84,7 +83,7 @@ export function PlanesContenido({ sinSelector }) {
           })}
         </div>
       </div>
-      <p className="text-sm text-ink-2">Hoy no se cobra nada. Si algún día hay un plan de pago, la orientación básica seguirá siendo gratis.</p>
+      <p className="text-sm text-ink-2">Hoy no se cobra nada. La orientación siempre será gratis.</p>
     </div>
   );
 }

@@ -58,7 +58,7 @@ export default function Asesor() {
   const altos = listos.filter((e) => e.riesgo && e.riesgo.nivel === 'alto').length;
 
   return (
-    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto="Para contadores, municipalidades y cámaras de comercio: revisa varios negocios a la vez, descarga la lista y llévate cada fecha de vencimiento. Piloto gratuito." />}>
+    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto="Revisa varios negocios a la vez. Gratis en el piloto." />}>
       <Lista className="grid gap-5">
         <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver a Mi contador</Boton>
         <Tarjeta titulo="Resumen">

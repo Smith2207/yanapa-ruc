@@ -8,7 +8,6 @@ import { agente, cronograma, motor, reglas } from '@/lib/datos';
 import { claveMes, copiar, cuando, diasEntre, fechaLarga, fechaSinAnio, hoyISO, mesAnterior, nombrePeriodo, numero, soles } from '@/lib/util';
 import { Alerta, Boton, Campo, Casilla, Chip, Escuchar, Fuente, Lista, Monto, Segmentado, Selector, Tarjeta, celebrar, cx, resorte, suave, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
-import { PlanesContenido } from './Planes';
 import Acordeon from './Acordeon';
 import Chat from './Chat';
 import { CalendarCheck, Check, MessagesSquare, ShieldCheck, Sparkles, X } from 'lucide-react';
@@ -51,35 +50,37 @@ export default function Contador() {
 }
 
 function Intro() {
-  const { wizard, activarContador, ir, aviso } = useApp();
+  const { wizard, activarContador, ir, aviso, abrir } = useApp();
   const activar = () => {
     const r = motor.inferir(wizard.hechos);
     if (r.estado === 'completo') activarContador(wizard.hechos);
     else { ir('regimen'); aviso('Primero cuéntame de tu negocio'); }
   };
+  // Pocas palabras: la animación del panel ya cuenta cómo funciona
   const beneficios = [
-    [Sparkles, 'Piloto automático', 'Registras tus ventas y compras; tu declaración sale lista con los montos exactos. Tú solo pagas.'],
-    [CalendarCheck, 'Nunca más tarde', 'Te dice hasta cuándo pagar según tu RUC y te arma las tareas del mes.'],
-    [MessagesSquare, 'Respuestas con tus números', '“¿Cuánto pago este mes?” y te responde con tus datos.'],
-    [ShieldCheck, 'Tus datos, en tu celular', 'Solo se guardan si tú quieres, y nunca tus preguntas.']
+    [Sparkles, 'Piloto automático', 'Tu declaración sale lista'],
+    [CalendarCheck, 'Nunca más tarde', 'Te avisa hasta cuándo pagar'],
+    [MessagesSquare, 'Con tus números', 'Pregunta “¿cuánto pago?”'],
+    [ShieldCheck, 'Tus datos, contigo', 'Se quedan en tu celular']
   ];
   return (
-    <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Para quien quiere que lo acompañen cada mes. La orientación de las otras pestañas sigue siendo gratis para todos." animacion="contador" />}>
+    <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Te acompaño cada mes." animacion="contador" />}>
       <Lista className="grid gap-5">
         <Tarjeta titulo="Qué hace por ti">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid gap-2 sm:grid-cols-2">
             {beneficios.map(([Ic, t, d]) => (
-              <motion.div key={t} whileHover={{ y: -2 }} className="grid gap-1 rounded-2xl bg-surface-2 p-4">
-                <span className="mb-1 grid size-11 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><Ic className="size-5" strokeWidth={1.75} /></span>
-                <strong>{t}</strong>
-                <span className="text-sm text-ink-2">{d}</span>
-              </motion.div>
+              <li key={t} className="flex items-center gap-3 rounded-2xl bg-surface-2 p-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><Ic className="size-5" strokeWidth={1.75} /></span>
+                <span className="grid leading-tight"><strong>{t}</strong><span className="text-sm text-ink-2">{d}</span></span>
+              </li>
             ))}
+          </ul>
+          <Boton onClick={activar}>Activar gratis</Boton>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-ink-2">
+            <span>Gratis en el piloto. Lo apagas cuando quieras.</span>
+            <button type="button" onClick={() => abrir('planes')} className="font-bold text-brand underline-offset-4 hover:underline cursor-pointer">Ver planes</button>
           </div>
-          <Boton onClick={activar}>Activar mi contador (gratis durante el piloto)</Boton>
-          <p className="text-sm text-ink-2">Puedes desactivarlo y borrar tus datos cuando quieras. No pedimos DNI ni RUC completo.</p>
         </Tarjeta>
-        <Tarjeta titulo="Planes"><PlanesContenido /></Tarjeta>
       </Lista>
     </Pantalla>
   );
@@ -169,10 +170,9 @@ function Panel() {
         <Tarjeta titulo="Pregúntale a tu contador">
           <Chat mensajes={mensajes} onPreguntar={preguntar} placeholder="Ej.: ¿cuánto pago este mes?" accion={accionAgente}
             sugerencias={['¿Cuánto pago este mes?', '¿Cuándo vence mi declaración?', '¿Me estoy pasando del límite?', '¿Qué comprobantes doy?']} />
-          <p className="text-sm text-ink-2">Respondo con tus datos y con documentos oficiales de SUNAT. Si no sé algo, te lo digo.</p>
         </Tarjeta>
         <Historial reg={reg} onElegir={(k) => { setPeriodo(k); document.getElementById('mi-declaracion')?.scrollIntoView({ behavior: 'smooth' }); }} />
-        <Tarjeta titulo="Tu negocio">
+        <Acordeon titulo="Tu negocio y tus datos">
           <div className="grid divide-y divide-line rounded-2xl border border-line">
             {[['Régimen', r.nombre], ['Último dígito del RUC', perfil.digito == null ? 'Sin elegir' : String(perfil.digito)], ['Ventas de un mes normal', perfil.hechos.ventas_mes != null ? soles(perfil.hechos.ventas_mes) : '—']].map(([a, b]) => (
               <div key={a} className="flex flex-wrap justify-between gap-2 px-4 py-3"><span className="text-ink-2">{a}</span><strong className="text-right">{b}</strong></div>
@@ -189,8 +189,7 @@ function Panel() {
           <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Desactivar Mi contador y borrar tus datos de este dispositivo?')) { perfil.desactivar(); aviso('Mi contador desactivado y datos borrados'); } }}>
             Desactivar Mi contador y borrar mis datos
           </Boton>
-        </Tarjeta>
-        <Acordeon titulo="Planes del servicio"><PlanesContenido /></Acordeon>
+        </Acordeon>
       </Lista>
     </Pantalla>
   );
@@ -272,7 +271,6 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
 
       <div className="grid gap-3 rounded-2xl bg-surface-2 p-4">
         <h3 className="text-lg font-extrabold">1. Registra lo que vendes y compras</h3>
-        <p className="text-sm text-ink-2">Anota cada venta o compra, o el total del día. Desde el celular, apenas vendes.</p>
         <form onSubmit={agregar} noValidate className="grid gap-3">
           <Segmentado etiqueta="Tipo de registro" valor={tipo} onCambio={(t) => { setTipo(t); setComp(t === 'venta' ? 'boleta' : 'factura'); }} opciones={[['venta', 'Venta'], ['compra', 'Compra']]} />
           <div className="grid gap-3 sm:grid-cols-[1.2fr_1fr]">

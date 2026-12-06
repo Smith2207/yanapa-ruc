@@ -70,7 +70,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
 
   return (
     <Pantalla hero={
-      <Hero compacto={movil} titulo="¿Qué régimen te corresponde?" texto={movil ? null : 'Una pregunta a la vez, solo lo necesario. Al final te decimos qué comprobantes emitir y por qué.'} animacion={n === 1 ? 'regimen' : null}>
+      <Hero compacto={movil} titulo="¿Qué régimen te corresponde?" texto={movil ? null : 'Una pregunta a la vez.'} animacion={n === 1 ? 'regimen' : null}>
         {n > 1 && <Escalera ventasMes={ventas ?? null} compacta={movil} anima={n === 2} />}
       </Hero>
     }>
@@ -205,17 +205,17 @@ function Resultado({ r, movil, atras, reiniciar }) {
         </Tarjeta>
 
         {r.notas.length > 0 && (
-          <Tarjeta titulo="Ten en cuenta">
+          <Acordeon titulo={'Ten en cuenta (' + r.notas.length + ')'}>
             <ul className="grid list-disc gap-2 pl-5 marker:text-brand">{r.notas.map((t) => <li key={t}>{t}</li>)}</ul>
             {r.regimen === 'RER_RMT' && <a href={reglas.fuentes.rer_actividades.url} target="_blank" rel="noopener noreferrer">Ver las actividades que no pueden estar en el RER</a>}
-          </Tarjeta>
+          </Acordeon>
         )}
 
         <Tarjeta destacada className="bg-gradient-to-br from-brand-soft to-surface">
           <div className="grid gap-2">
             <Chip tono="marca" className="justify-self-start">Servicio opcional</Chip>
             <h2 className="text-2xl font-extrabold">{perfil.activo ? 'Tu contador ya te acompaña' : '¿Quieres que te acompañe cada mes?'}</h2>
-            <p className="text-ink-2">{perfil.activo ? 'Si cambiaste alguna respuesta, actualiza tu contador para que use estos datos.' : 'Mi contador te dice cuánto pagar cada mes, arma tu declaración y te avisa hasta cuándo. Gratis durante el piloto.'}</p>
+            <p className="text-ink-2">{perfil.activo ? 'Si cambiaste alguna respuesta, actualiza tu contador para que use estos datos.' : 'Cuánto pagar, tu declaración lista y aviso de fechas. Gratis en el piloto.'}</p>
           </div>
           <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Actualizar mi contador' : 'Activar mi contador'}</Boton>
         </Tarjeta>

@@ -9,6 +9,9 @@ export function Hero({ previo, titulo, texto, children, compacto, enfocar, anima
   return (
     <motion.div initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={suave}
       className={cx('hero-fondo rounded-[28px] shadow-suave', compacto ? 'p-5 sm:p-7' : 'p-6 sm:p-8')}>
+      {/* En tablet (md hasta lg) el texto va a la izquierda y la animación a la derecha, para no alargar la pantalla */}
+      <div className={cx(animacion && 'md:max-lg:grid md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:max-lg:items-center md:max-lg:gap-6')}>
+      <div>
       {previo && <p className="mb-1 font-bold text-white/80">{previo}</p>}
       <h1 tabIndex={enfocar ? -1 : undefined} data-foco={enfocar ? '1' : undefined}
         className={cx('font-extrabold leading-[1.05] text-white outline-none', compacto ? 'text-[1.6rem] sm:text-4xl' : 'text-[2.1rem] sm:text-5xl')}>
@@ -26,7 +29,9 @@ export function Hero({ previo, titulo, texto, children, compacto, enfocar, anima
         ) : titulo}
       </h1>
       {texto && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...suave, delay: 0.2 }} className="mt-3 max-w-prose text-white/85">{texto}</motion.p>}
-      {animacion && <Animacion id={animacion} />}
+      </div>
+      {animacion && <Animacion id={animacion} className="md:max-lg:mt-0" />}
+      </div>
       {children}
     </motion.div>
   );

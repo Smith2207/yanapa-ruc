@@ -43,6 +43,17 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.9: pantallas más livianas y adaptadas a cada tamaño
+
+- **Menos texto:** los encabezados de cada pantalla tienen una sola frase corta, porque la animación ya explica el resto. El pie de página bajó de tres párrafos a dos líneas (con el aviso oficial completo).
+- **Mi contador (antes de activarlo):** bajó de 295 a 37 palabras y de unos 3 170 a unos 1 060 px de alto en celular. Quedan 4 beneficios de una línea, el botón "Activar gratis" y un enlace a los planes (que también están en el botón Planes de arriba).
+- **Mi contador (activado):** "Tu negocio y tus datos" ahora es una sección plegable, y se quitaron las notas repetidas y los planes duplicados.
+- **Resultado del régimen:** "Ten en cuenta" es plegable y la invitación a Mi contador es más corta.
+- **Según el tamaño de pantalla:**
+  - celular: una columna;
+  - tablet: el encabezado pone el texto a la izquierda y la animación a la derecha, para no alargar la pantalla;
+  - computadora: el encabezado queda fijo a la izquierda y el contenido a la derecha.
+
 ## Versión 7.8: menos texto y tarjetas más claras
 
 - **Planes:** las tarjetas se adaptan al espacio disponible (container queries). Si hay sitio, van en 3 columnas; si no, una debajo de otra, con el nombre, el precio y el botón a la izquierda y la lista a la derecha. Ya no quedan columnas angostas con pocas palabras por línea.
