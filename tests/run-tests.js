@@ -673,6 +673,44 @@ prueba('RNF-06: sin señal: service worker con caché de la página y de cada ar
   cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
 });
 
+prueba('RNF-06: al instalarse guarda todos los archivos de la página y acepta solo rutas del mismo sitio', () => {
+  const sw = leerTexto('public/sw.js');
+  cierto(/async function archivosDeLaPagina/.test(sw) && /\\\/_next\\\/static\\\//.test(sw), 'lee los archivos de la página al instalarse');
+  cierto(/e\.data\.tipo !== 'guardar'/.test(sw) && /u\.startsWith\('\/'\) && !u\.startsWith\('\/\/'\)/.test(sw), 'mensajes: solo rutas propias');
+  cierto(/postMessage\(\{ tipo: 'guardar'/.test(leerTexto('components/App.jsx')), 'la app avisa lo que ya cargó');
+});
+
+prueba('Instalable: manifiesto con íconos PNG 192 y 512 (y maskable) e ícono para iPhone', () => {
+  const m = JSON.parse(leerTexto('public/manifest.json'));
+  ['/icon-192.png', '/icon-512.png'].forEach((s) => cierto(m.icons.some((i) => i.src === s) && fs.existsSync(path.join(RAIZ, 'public', s)), 'falta ' + s));
+  cierto(m.icons.some((i) => i.purpose === 'maskable'), 'ícono maskable');
+  cierto(fs.existsSync(path.join(RAIZ, 'app/apple-icon.png')), 'ícono de iPhone');
+  cierto(fs.existsSync(path.join(RAIZ, 'app/not-found.jsx')), 'página 404 propia');
+});
+
+prueba('Accesibilidad: contraste de texto de 4,5:1 o más en claro y oscuro (WCAG AA)', () => {
+  const css = leerTexto('app/globals.css');
+  const bloque = (desde) => { const i = css.indexOf(desde); return css.slice(i, css.indexOf('}', i)); };
+  const vars = (b) => Object.fromEntries([...b.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
+  const claro = vars(bloque(':root {'));
+  const oscuro = vars(css.slice(css.indexOf('@media (prefers-color-scheme: dark)')));
+  const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const PARES = [['ink', 'bg'], ['ink-2', 'bg'], ['ink-2', 'surface'], ['ink-2', 'surface-2'], ['brand', 'surface'], ['brand', 'brand-soft'], ['brand-ink', 'brand'],
+    ['accent-ink', 'accent-soft'], ['ok', 'ok-soft'], ['warn', 'warn-soft'], ['danger', 'danger-soft'], ['on-ok', 'ok-solid']];
+  [['claro', claro], ['oscuro', oscuro]].forEach(([n, v]) => {
+    PARES.forEach(([a, b]) => cierto(v[a] && v[b] && ratio(v[a], v[b]) >= 4.5, n + ': ' + a + ' sobre ' + b + ' = ' + (v[a] && v[b] ? ratio(v[a], v[b]).toFixed(2) : 'falta')));
+    ['hero-1', 'hero-2', 'hero-3'].forEach((h) => cierto(ratio('#ffffff', v[h]) >= 4.5, n + ': blanco sobre ' + h + ' = ' + ratio('#ffffff', v[h]).toFixed(2)));
+  });
+});
+
+prueba('Accesibilidad: enlace para saltar al contenido y títulos en orden (h1 en el panel, h2 en tarjetas)', () => {
+  const app = leerTexto('components/App.jsx');
+  cierto(/href="#contenido"/.test(app) && /id="contenido"/.test(app), 'saltar al contenido');
+  cierto(/<h1/.test(leerTexto('components/Pantalla.jsx')) && /\{titulo && <h2/.test(leerTexto('components/ui.jsx')), 'jerarquía de títulos');
+  cierto(!/<h4/.test(todoUI), 'sin saltos a h4');
+});
+
 prueba('Aviso fijo presente en los datos y en la página', () => {
   cierto(/la decisión es tuya o de tu contador/.test(reglas.aviso), 'aviso en datos');
   cierto(/la decisión es tuya o de tu contador/.test(leerTexto('components/App.jsx')), 'aviso en la página');

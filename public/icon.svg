@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Yanapa RUC">
-  <rect width="64" height="64" rx="14" fill="#0b4f6c"/>
-  <path d="M10 50V40h11V30h11V20h11v-6h11v36z" fill="#f2f8fa" fill-opacity=".28"/>
-  <path d="M43 50V20h11v30z" fill="#e8b130"/>
-  <path d="M32 50V30h11v20z" fill="#f2f8fa" fill-opacity=".75"/>
-  <path d="M21 50V40h11v10z" fill="#f2f8fa" fill-opacity=".5"/>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f1560"/><stop offset="1" stop-color="#5136e8"/></linearGradient></defs>
+  <rect width="64" height="64" rx="16" fill="url(#g)"/>
+  <path d="M12 50V41h10v-9h10v-9h10v-7h10v34z" fill="#fff" fill-opacity=".22"/>
+  <path d="M42 50V23h10v27z" fill="#2bd4c5"/>
+  <path d="M32 50V32h10v18z" fill="#fff" fill-opacity=".8"/>
+  <path d="M22 50v-9h10v9z" fill="#fff" fill-opacity=".5"/>
 </svg>

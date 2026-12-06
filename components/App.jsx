@@ -84,6 +84,12 @@ export default function App() {
     setInstalar((x) => ({ ...x, ios: /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone }));
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
+      // Pide guardar todo lo que la página ya cargó, para que funcione sin señal desde ya
+      navigator.serviceWorker.ready.then((reg) => {
+        const urls = performance.getEntriesByType('resource').map((x) => x.name)
+          .filter((u) => u.startsWith(location.origin)).map((u) => u.slice(location.origin.length));
+        reg.active?.postMessage({ tipo: 'guardar', urls: ['/'].concat(urls) });
+      }).catch(() => {});
     }
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     return () => { window.removeEventListener('online', red); window.removeEventListener('offline', red); window.removeEventListener('beforeinstallprompt', bip); };
@@ -125,6 +131,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AppCtx.Provider value={ctx}>
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-ink">Saltar al contenido</a>
         <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl no-imprimir">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <Logo />
@@ -149,7 +156,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 pb-32 pt-5 lg:pb-16 lg:pt-8">
+        <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-8 pt-5 lg:pb-16 lg:pt-8 outline-none">
           {!listo ? <Esqueleto /> : (
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={vista} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>

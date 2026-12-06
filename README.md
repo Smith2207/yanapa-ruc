@@ -9,7 +9,7 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 106 pruebas: deben salir todas en verde
+npm test            # 110 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
 npm run build       # genera el sitio estático en out/
 ```
@@ -42,6 +42,15 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 7.1: revisión de calidad
+
+- **Sin señal, corregido:** en la versión 7 los archivos de la app se descargaban antes de que el modo sin señal tomara el control y no quedaban guardados. Ahora el service worker guarda la página y todos sus archivos al instalarse, y la app le avisa lo que ya cargó. Probado apagando el servidor: la app recarga y funciona (Mi régimen, Fechas, Preguntar).
+- **Contraste (WCAG AA):** el blanco sobre turquesa (2,96:1) y sobre el verde de "listo" (3,37:1 en claro, 2,38:1 en oscuro) quedó bajo el mínimo; se corrigió y una prueba mide ahora 15 pares de colores en claro y oscuro.
+- **Instalación:** ícono para iPhone (`app/apple-icon.png`), íconos PNG 192 y 512 (y maskable) en el manifiesto, e ícono nuevo con la paleta actual.
+- **Accesibilidad:** enlace "Saltar al contenido" y títulos en orden (h1, h2, h3).
+- **Página 404 propia** (`app/not-found.jsx`).
+- 110 pruebas en verde.
 
 ## Versión 7: interfaz nueva con Next.js, React y Motion
 

@@ -209,7 +209,7 @@ function Pasos({ hayCuentas, listo }) {
               </span>
             )}
             <motion.span initial={false} animate={{ scale: actual ? [1, 1.08, 1] : 1 }} transition={{ duration: 1.6, repeat: actual ? Infinity : 0 }}
-              className={cx('relative grid size-10 place-items-center rounded-full border-2 font-extrabold', hecho ? 'border-ok-solid bg-ok-solid text-white' : actual ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface text-ink-2')}>
+              className={cx('relative grid size-10 place-items-center rounded-full border-2 font-extrabold', hecho ? 'border-ok-solid bg-ok-solid text-on-ok' : actual ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface text-ink-2')}>
               {hecho ? '✓' : i + 1}
             </motion.span>
             <span className={cx(hecho || actual ? 'text-ink' : 'text-ink-2')}>{t}</span>
@@ -270,7 +270,7 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
       {regOriginal === 'RER_RMT' && <Segmentado etiqueta="¿En cuál régimen estás inscrito?" valor={regPago} onCambio={setRegPago} opciones={[['RER', 'Estoy en el RER'], ['RMT', 'Estoy en el RMT']]} />}
 
       <div className="grid gap-3 rounded-2xl bg-surface-2 p-4">
-        <h4 className="text-lg font-extrabold">1. Registra lo que vendes y compras</h4>
+        <h3 className="text-lg font-extrabold">1. Registra lo que vendes y compras</h3>
         <p className="text-sm text-ink-2">Anota cada venta o compra, o el total del día. Desde el celular, apenas vendes.</p>
         <form onSubmit={agregar} noValidate className="grid gap-3">
           <Segmentado etiqueta="Tipo de registro" valor={tipo} onCambio={(t) => { setTipo(t); setComp(t === 'venta' ? 'boleta' : 'factura'); }} opciones={[['venta', 'Venta'], ['compra', 'Compra']]} />
@@ -317,11 +317,11 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
       </div>
 
       <div className="grid gap-3" aria-live="polite">
-        <h4 className="text-lg font-extrabold">2. Tu declaración, lista</h4>
+        <h3 className="text-lg font-extrabold">2. Tu declaración, lista</h3>
         {!b ? <p className="text-ink-2">Cuando registres tus ventas, aquí aparece tu declaración con los montos exactos.</p>
           : b.excedido ? <Alerta tono="peligro">{b.aviso}</Alerta> : (
             <>
-              <motion.div layout className={cx('grid gap-1 rounded-3xl p-5 text-white', declarado ? 'bg-gradient-to-br from-[#0b7a3d] to-[#12a150]' : 'hero-fondo')}>
+              <motion.div layout className={cx('grid gap-1 rounded-3xl p-5 text-white', declarado ? 'bg-gradient-to-br from-[#08602f] to-[#0b7a3d]' : 'hero-fondo')}>
                 <span className="font-bold text-white/85">{declarado ? 'Declarado y pagado' : 'Pagas a SUNAT'}</span>
                 <Monto valor={b.total} className="font-display text-5xl font-extrabold leading-none" />
                 <span className="text-sm text-white/80">{venc ? 'Hasta el ' + fechaLarga(venc) + (dias >= 0 ? ' (' + cuando(dias).toLowerCase() + ')' : '') : 'Elige el dígito de tu RUC para saber hasta cuándo.'}</span>
@@ -338,7 +338,7 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
               {b.saldoFavor > 0 && <Alerta tono="info">Te queda un saldo a favor de IGV de {soles(b.saldoFavor)} para el próximo mes.</Alerta>}
               <ul className="grid list-disc gap-1 pl-5 text-sm text-ink-2">{b.liquidacion.notas.map((n) => <li key={n}>{n}</li>)}</ul>
 
-              <h4 className="text-lg font-extrabold">3. Declara y paga (5 minutos)</h4>
+              <h3 className="text-lg font-extrabold">3. Declara y paga (5 minutos)</h3>
               <ol className="grid gap-2">
                 {b.pasos.map((x, i) => (
                   <li key={x} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-extrabold text-brand">{i + 1}</span><span>{x}</span></li>

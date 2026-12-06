@@ -209,7 +209,7 @@ function Resultado({ r, movil, atras, reiniciar }) {
         <Tarjeta destacada className="bg-gradient-to-br from-brand-soft to-surface">
           <div className="grid gap-2">
             <Chip tono="marca" className="justify-self-start">Servicio opcional</Chip>
-            <h3 className="text-2xl font-extrabold">{perfil.activo ? 'Tu contador ya te acompaña' : '¿Quieres que te acompañe cada mes?'}</h3>
+            <h2 className="text-2xl font-extrabold">{perfil.activo ? 'Tu contador ya te acompaña' : '¿Quieres que te acompañe cada mes?'}</h2>
             <p className="text-ink-2">{perfil.activo ? 'Si cambiaste alguna respuesta, actualiza tu contador para que use estos datos.' : 'Mi contador te dice cuánto pagar cada mes, arma tu declaración y te avisa hasta cuándo. Gratis durante el piloto.'}</p>
           </div>
           <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Actualizar mi contador' : 'Activar mi contador'}</Boton>

@@ -17,7 +17,7 @@ const VARIANTES = {
   secundario: 'bg-surface text-brand border-2 border-brand/30 hover:border-brand',
   suave: 'bg-brand-soft text-brand hover:bg-brand-soft/70',
   fantasma: 'bg-transparent text-ink-2 underline underline-offset-4 hover:text-ink',
-  ok: 'bg-ok-solid text-white shadow-[0_8px_20px_-8px_rgb(18_161_80/0.6)]',
+  ok: 'bg-ok-solid text-on-ok shadow-[0_8px_20px_-8px_rgb(11_122_61/0.6)]',
   claro: 'bg-white/15 text-white border border-white/30 hover:bg-white/25 backdrop-blur'
 };
 
@@ -65,7 +65,7 @@ export function Tarjeta({ children, className, titulo, extra, id, destacada, ...
     >
       {(titulo || extra) && (
         <div className="flex items-start justify-between gap-3">
-          {titulo && <h3 className="text-xl font-bold leading-tight">{titulo}</h3>}
+          {titulo && <h2 className="text-xl font-bold leading-tight">{titulo}</h2>}
           {extra}
         </div>
       )}
@@ -147,7 +147,7 @@ export function Casilla({ checked, onChange, children }) {
     <label className={cx('flex items-start gap-3 rounded-2xl px-4 py-3 cursor-pointer transition-colors', checked ? 'bg-ok-soft' : 'bg-surface-2 hover:bg-brand-soft/60')}>
       <span className="relative mt-0.5 grid place-items-center">
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer size-6 appearance-none rounded-lg border-2 border-ink-2/40 bg-surface checked:border-ok-solid checked:bg-ok-solid cursor-pointer" />
-        <motion.svg viewBox="0 0 24 24" className="pointer-events-none absolute size-4 text-white" initial={false} animate={{ opacity: checked ? 1 : 0, scale: checked ? 1 : 0.5 }} transition={resorte} aria-hidden="true">
+        <motion.svg viewBox="0 0 24 24" className="pointer-events-none absolute size-4 text-on-ok" initial={false} animate={{ opacity: checked ? 1 : 0, scale: checked ? 1 : 0.5 }} transition={resorte} aria-hidden="true">
           <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </motion.svg>
       </span>
