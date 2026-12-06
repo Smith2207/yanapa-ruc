@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { animate, motion, useReducedMotion } from 'motion/react';
 import { cronograma, motor } from '@/lib/datos';
 import { MESES, hoyISO, miles, partes } from '@/lib/util';
-import { BellRing, CalendarDays, Check as Visto, Flag, Gift, Hand, Hash, ReceiptText, Search, ShieldCheck, UserRound, WifiOff } from 'lucide-react';
+import { BellRing, BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Check as Visto, FileText, Fingerprint, Flag, Gift, Hand, Hash, House, IdCard, KeyRound, Landmark, MailCheck, QrCode, ReceiptText, Search, ShieldCheck, Smartphone, UserRound, WifiOff } from 'lucide-react';
 
 const TURQUESA = '#2bd4c5', MENTA = '#8af3e8', AMBAR = '#ffc566', ROJO = '#ff8a8f';
 const ent = (d = 0) => ({ type: 'spring', stiffness: 240, damping: 22, delay: d });
@@ -544,6 +544,133 @@ function C4() {
   );
 }
 
+
+/* ---------- 6. Sacar tu RUC (persona natural) ---------- */
+
+function U1() {
+  const ruc = '10456789127'.split('');
+  return (
+    <Escenario className="grid content-center justify-items-center gap-[2.6cqw] text-center">
+      <Luces />
+      <E d={0.1}><Grande>¡Vamos por tu RUC!</Grande></E>
+      <div className="flex gap-[0.9cqw]">
+        {ruc.map((c, k) => (
+          <motion.span key={k} className="grid h-[9.4cqw] w-[6.4cqw] place-items-center rounded-[1.4cqw] bg-white font-display font-extrabold text-[4.2cqw] text-[#0f172a]"
+            initial={{ opacity: 0, y: -16, rotateX: -90 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={ent(0.4 + k * 0.12)}>{c}</motion.span>
+        ))}
+      </div>
+      <E d={1.9} s={0.7}><Pildora color={MENTA} tinta="#06302c">11 dígitos que te identifican ante SUNAT</Pildora></E>
+    </Escenario>
+  );
+}
+
+function U2() {
+  const cosas = [[IdCard, 'Tu DNI'], [Smartphone, 'Celular y correo'], [CalendarDays, 'Fecha de inicio'], [House, 'Tu domicilio'], [BriefcaseBusiness, 'Tu actividad (CIIU)'], [ChartNoAxesColumnIncreasing, 'Tu régimen']];
+  return (
+    <Escenario>
+      <Luces />
+      <E d={0.1}><Grande className="mb-[2.2cqw]">Ten a la mano</Grande></E>
+      <div className="grid grid-cols-2 gap-[1.6cqw] @xl:grid-cols-3">
+        {cosas.map(([Ic, t], k) => (
+          <E key={t} d={0.4 + k * 0.32} s={0.7} className="flex items-center gap-[1.6cqw] rounded-[2cqw] px-[2cqw] py-[1.6cqw]" style={{ background: 'rgb(255 255 255 / 0.13)' }}>
+            <span className="grid size-[6.4cqw] shrink-0 place-items-center rounded-[1.6cqw] bg-white text-[#1d4ed8]"><Ic className="size-[3.6cqw]" strokeWidth={1.9} /></span>
+            <span className="font-bold leading-tight text-white text-[clamp(0.62rem,2.6cqw,1.1rem)]">{t}</span>
+          </E>
+        ))}
+      </div>
+    </Escenario>
+  );
+}
+
+function U3() {
+  return (
+    <Escenario className="grid grid-cols-[1fr_1.15fr] items-center gap-[4cqw]">
+      <Luces />
+      <E d={0.1} s={0.8} className="relative mx-auto grid h-[40cqw] w-[23cqw] content-center justify-items-center gap-[1.6cqw] rounded-[3.4cqw] border-[0.8cqw] border-[#0b1f3a] bg-white p-[2cqw] text-[#0f172a] shadow-2xl">
+        <span className="text-center font-extrabold leading-tight text-[1.9cqw]">App Personas SUNAT</span>
+        <span className="relative grid size-[14cqw] place-items-center overflow-hidden rounded-[1.6cqw] bg-[#e7eefc] text-[#1d4ed8]">
+          <QrCode className="size-[11cqw]" strokeWidth={1.4} />
+          <motion.span className="absolute inset-x-0 h-[0.6cqw] bg-[#0d9488]" initial={{ top: '0%' }} animate={{ top: ['0%', '96%', '0%'] }} transition={{ duration: 1.6, repeat: Infinity, delay: 0.6, ease: 'easeInOut' }} />
+        </span>
+        <motion.span className="grid size-[8cqw] place-items-center rounded-full text-white" style={{ background: '#0d9488' }}
+          initial={{ scale: 0 }} animate={{ scale: [0, 1.15, 1] }} transition={{ duration: 0.6, delay: 2.4 }}><Fingerprint className="size-[5cqw]" strokeWidth={1.8} /></motion.span>
+      </E>
+      <div className="relative grid gap-[1.6cqw]">
+        <E d={0.3}><Texto>Opción 1</Texto></E>
+        <E d={0.45}><Grande>Por internet</Grande></E>
+        {['Entra a Sunat Virtual con tu DNI', 'Escanea el código QR', 'Valida tu huella'].map((t, k) => (
+          <E key={t} d={0.9 + k * 0.6} x={-16} y={0} className="flex items-center gap-[1.4cqw]">
+            <span className="grid size-[4.6cqw] shrink-0 place-items-center rounded-full bg-white font-extrabold text-[#1d4ed8] text-[2.4cqw]">{k + 1}</span>
+            <span className="font-bold text-white text-[clamp(0.66rem,2.7cqw,1.15rem)]">{t}</span>
+          </E>
+        ))}
+      </div>
+    </Escenario>
+  );
+}
+
+function U4() {
+  return (
+    <Escenario className="grid grid-cols-2 items-center gap-[4cqw]">
+      <Luces />
+      <E d={0.2} s={0.6} className="grid justify-items-center gap-[1.6cqw] rounded-[2.6cqw] px-[2cqw] py-[3cqw] text-center" style={{ background: 'rgb(255 255 255 / 0.13)' }}>
+        <motion.span className="grid size-[13cqw] place-items-center rounded-full text-[#3a2a0c]" style={{ background: AMBAR }}
+          animate={{ rotate: [0, -18, 14, 0] }} transition={{ duration: 0.9, delay: 0.8 }}><KeyRound className="size-[7cqw]" strokeWidth={1.8} /></motion.span>
+        <span className="font-display font-extrabold text-white text-[clamp(0.9rem,4cqw,1.7rem)]">Tu Clave SOL</span>
+      </E>
+      <E d={1.4} s={0.6} className="grid justify-items-center gap-[1.6cqw] rounded-[2.6cqw] px-[2cqw] py-[3cqw] text-center" style={{ background: 'rgb(255 255 255 / 0.13)' }}>
+        <motion.span className="grid size-[13cqw] place-items-center rounded-full text-[#06302c]" style={{ background: MENTA }}
+          animate={{ y: [0, -8, 0] }} transition={{ duration: 0.7, delay: 2 }}><MailCheck className="size-[7cqw]" strokeWidth={1.8} /></motion.span>
+        <span className="font-display font-extrabold text-white text-[clamp(0.9rem,4cqw,1.7rem)]">Constancia en tu correo</span>
+      </E>
+    </Escenario>
+  );
+}
+
+function U5() {
+  return (
+    <Escenario className="grid grid-cols-[1fr_1.15fr] items-center gap-[4cqw]">
+      <Luces />
+      <div className="relative grid justify-items-center">
+        <E d={0.1} s={0.6}><span className="grid size-[20cqw] place-items-center rounded-[3cqw] bg-white text-[#1d4ed8] shadow-2xl"><Landmark className="size-[12cqw]" strokeWidth={1.5} /></span></E>
+        <E d={1} x={-20} y={0} r={-8} className="absolute -bottom-[3cqw] -left-[1cqw] flex items-center gap-[1cqw] rounded-[1.4cqw] bg-white px-[1.8cqw] py-[1.2cqw] text-[#0f172a] shadow-xl">
+          <IdCard className="size-[3.6cqw] text-[#1d4ed8]" strokeWidth={1.9} /><span className="font-extrabold text-[2.2cqw]">DNI</span>
+        </E>
+        <E d={1.5} x={20} y={0} r={8} className="absolute -bottom-[3cqw] -right-[1cqw] flex items-center gap-[1cqw] rounded-[1.4cqw] bg-white px-[1.8cqw] py-[1.2cqw] text-[#0f172a] shadow-xl">
+          <FileText className="size-[3.6cqw] text-[#1d4ed8]" strokeWidth={1.9} /><span className="font-extrabold text-[2.2cqw]">Formulario 2119</span>
+        </E>
+      </div>
+      <div className="relative grid gap-[1.6cqw]">
+        <E d={0.3}><Texto>Opción 2</Texto></E>
+        <E d={0.45}><Grande>En persona</Grande></E>
+        <E d={2}><Texto>En un Centro de Servicios al Contribuyente de SUNAT.</Texto></E>
+      </div>
+    </Escenario>
+  );
+}
+
+function U6() {
+  const ruc = '10456789127'.split('');
+  return (
+    <Escenario className="grid content-center justify-items-center gap-[2.6cqw] text-center">
+      <Luces />
+      <E d={0.1}><Grande>¡Ya tienes tu RUC!</Grande></E>
+      <div className="flex gap-[0.9cqw]">
+        {ruc.map((c, k) => {
+          const ultimo = k === ruc.length - 1;
+          return (
+            <motion.span key={k} className="grid h-[9.4cqw] w-[6.4cqw] place-items-center rounded-[1.4cqw] font-display font-extrabold text-[4.2cqw]"
+              style={{ background: ultimo ? TURQUESA : 'rgba(255,255,255,0.85)', color: ultimo ? '#06302c' : '#0f172a' }}
+              initial={{ opacity: 0 }} animate={ultimo ? { opacity: 1, scale: [1, 1.3, 1.2] } : { opacity: [0, 1, 0.4] }}
+              transition={ultimo ? { duration: 1, delay: 0.9 } : { duration: 1.4, delay: 0.2 + k * 0.04 }}>{c}</motion.span>
+          );
+        })}
+      </div>
+      <E d={1.8} s={0.7}><Pildora color={AMBAR} tinta="#3a2a0c"><CalendarDays className="size-[3cqw]" strokeWidth={2} /> Mira tu último número en Fechas</Pildora></E>
+    </Escenario>
+  );
+}
+
 /* ---------- Catálogo ---------- */
 
 export const CLIPS = [
@@ -589,6 +716,17 @@ export const CLIPS = [
       { dur: 6.5, Escena: C2, texto: 'Yo calculo cuánto te toca pagar. Por ejemplo, en el RER: el IGV más el 1,5 % de renta.' },
       { dur: 5.5, Escena: C3, texto: 'Te dejo el borrador de tu declaración listo para revisar.' },
       { dur: 6, Escena: C4, texto: 'Tú declaras con tu Clave SOL y pagas. ¡Yo nunca te pido tu clave!' }
+    ]
+  },
+  {
+    id: 'ruc', titulo: 'Sacar tu RUC',
+    escenas: [
+      { dur: 5.5, Escena: U1, texto: '¡Vamos a sacar tu RUC! Es tu número de 11 dígitos ante SUNAT, y lo necesitas para tu negocio.' },
+      { dur: 6.5, Escena: U2, texto: 'Ten a la mano tu DNI, tu celular y correo, la fecha en que empiezas, tu domicilio, tu actividad y el régimen que elegiste.' },
+      { dur: 6.5, Escena: U3, texto: 'Por internet: abre la App Personas SUNAT, entra a Sunat Virtual con tu DNI, escanea el código QR y valida tu huella.' },
+      { dur: 5.5, Escena: U4, texto: 'Luego declaras tus datos, generas tu Clave SOL y te llega la constancia a tu correo. ¡Así de fácil!' },
+      { dur: 6, Escena: U5, texto: '¿Prefieres en persona? Lleva tu DNI y el Formulario 2119 a un Centro de Servicios al Contribuyente de SUNAT.' },
+      { dur: 5.5, Escena: U6, texto: '¡Listo! Con tu RUC, mira su último número en la pestaña Fechas para saber cuándo declarar.' }
     ]
   }
 ];

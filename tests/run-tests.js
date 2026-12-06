@@ -720,7 +720,8 @@ prueba('Aviso fijo presente en los datos y en la página', () => {
 prueba('Animaciones: pasan solas en cada pantalla, sin play ni tiempo, sin archivos externos', () => {
   const clips = leerTexto('components/Clips.jsx'), anim = leerTexto('components/Animacion.jsx');
   const ids = [...clips.matchAll(/id: '(\w+)', titulo/g)].map((m) => m[1]);
-  igual(ids.join(','), 'regimen,riesgo,fechas,preguntar,contador');
+  igual(ids.join(','), 'regimen,riesgo,fechas,preguntar,contador,ruc');
+  cierto(/<Animacion id="ruc"/.test(leerTexto('components/Hojas.jsx')), 'la guía del RUC trae su animación');
   const escenas = [...clips.matchAll(/\{ dur: ([\d.]+), Escena: \w+, texto: '([^']+)' \}/g)];
   cierto(escenas.length >= 15, 'escenas con texto: ' + escenas.length);
   escenas.forEach((m) => cierto(+m[1] >= 4 && +m[1] <= 8 && m[2].length > 20, 'escena muy corta o sin texto: ' + m[2]));

@@ -43,6 +43,17 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.7: animación de "Sacar tu RUC"
+
+- La guía "Sacar tu RUC (persona natural)" empieza con una animación automática y narrada en 6 escenas, igual que las demás pantallas:
+  - qué es el RUC;
+  - qué tener a la mano;
+  - el trámite por internet con la App Personas SUNAT;
+  - la Clave SOL y la constancia que llega al correo;
+  - el trámite en persona con el Formulario 2119;
+  - el último dígito para ver las fechas.
+- Funciona igual que las otras animaciones: no tiene botón de play ni muestra el tiempo, se pausa al tocarla y tiene un botón para apagar la voz. La lista de pasos para marcar se mantiene debajo.
+
 ## Versión 7.6: multas e intereses por atraso
 
 - Preguntar y Mi contador responden “¿Qué pasa si no pago a tiempo?” y “¿Hay multa si declaro tarde?”, con fuente oficial de SUNAT:

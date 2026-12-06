@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { motor, reglas, guia } from '@/lib/datos';
 import { Boton, Casilla, Chip, Fuente, suave, useApp } from './ui';
+import { Animacion } from './Animacion';
 
 export function DetalleRegimen({ clave, estado }) {
   const { cerrar } = useApp();
@@ -35,6 +36,7 @@ export function Guia() {
   const hechos = Object.values(marcados).filter(Boolean).length;
   return (
     <div className="grid gap-5">
+      <Animacion id="ruc" enHoja />
       <p>{guia.intro}</p>
       <div className="grid gap-2">
         <p className="font-bold" aria-live="polite">{hechos} de {total} pasos marcados</p>

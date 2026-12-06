@@ -12,7 +12,7 @@ import { Volume2, VolumeX } from 'lucide-react';
 
 const narradas = new Set();
 
-export function Animacion({ id, className }) {
+export function Animacion({ id, className, enHoja }) {
   const { voz, setVoz, tocado } = useApp();
   const clip = CLIPS.find((c) => c.id === id);
   const escenas = clip ? clip.escenas : [];
@@ -73,9 +73,9 @@ export function Animacion({ id, className }) {
   };
 
   return (
-    <div ref={ref} className={cx('mt-4 grid gap-2', className)}>
+    <div ref={ref} className={cx(enHoja ? 'grid gap-2' : 'mt-4 grid gap-2', className)}>
       <p className="sr-only">{'Animación: ' + clip.titulo + '. ' + escenas.map((e) => e.texto).join(' ')}</p>
-      <div className="relative @container aspect-[16/10] w-full overflow-hidden rounded-[22px] bg-[#0b1220]/25 ring-1 ring-white/15 select-none">
+      <div className={cx('relative @container aspect-[16/10] w-full overflow-hidden rounded-[22px] select-none', enHoja ? 'hero-fondo shadow-suave' : 'bg-[#0b1220]/25 ring-1 ring-white/15')}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={i + '-' + vuelta} className="absolute inset-0" aria-hidden="true"
             initial={{ opacity: 0, scale: 1.04, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
@@ -102,7 +102,7 @@ export function Animacion({ id, className }) {
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.p key={i + '-' + vuelta} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={suave}
-          className="min-h-[2.8em] px-1 text-center font-semibold leading-snug text-white/90" aria-hidden="true">
+          className={cx('min-h-[2.8em] px-1 text-center font-semibold leading-snug', enHoja ? 'text-ink' : 'text-white/90')} aria-hidden="true">
           {escenas[i].texto}
         </motion.p>
       </AnimatePresence>
