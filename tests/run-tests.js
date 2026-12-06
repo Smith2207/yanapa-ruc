@@ -717,5 +717,26 @@ prueba('Aviso fijo presente en los datos y en la página', () => {
   cierto(/la decisión es tuya o de tu contador/.test(leerTexto('components/App.jsx')), 'aviso en la página');
 });
 
+prueba('Videos: 5 videos cortos con subtítulos, sin archivos externos y con un botón en cada pantalla', () => {
+  const clips = leerTexto('components/Clips.jsx'), video = leerTexto('components/Video.jsx');
+  const ids = [...clips.matchAll(/id: '(\w+)', icono/g)].map((m) => m[1]);
+  igual(ids.join(','), 'regimen,riesgo,fechas,preguntar,contador');
+  const escenas = [...clips.matchAll(/\{ dur: ([\d.]+), Escena: \w+, texto: '([^']+)' \}/g)];
+  cierto(escenas.length >= 15, 'escenas con subtítulo: ' + escenas.length);
+  escenas.forEach((m) => cierto(+m[1] >= 4 && +m[1] <= 8 && m[2].length > 20, 'escena muy corta o sin texto: ' + m[2]));
+  cierto(!/<video|<iframe|https?:\/\/|fetch\(/.test(clips + video), 'no carga videos ni datos de internet');
+  cierto(/aria-live="polite"/.test(video) && /visibilitychange/.test(video), 'subtítulos anunciados y pausa al cambiar de app');
+  [['Regimen', 'regimen'], ['Riesgo', 'riesgo'], ['Fechas', 'fechas'], ['Preguntar', 'preguntar'], ['Contador', 'contador']].forEach(([f, id]) =>
+    cierto(new RegExp("video=\\{?[^>]*'?" + id).test(leerTexto('components/' + f + '.jsx')), 'falta el botón de video en ' + f));
+  cierto(/'videos'/.test(leerTexto('components/App.jsx')), 'hoja de videos');
+});
+
+prueba('Videos: los montos de ejemplo salen del mismo motor (RER S/ 1 230, Nuevo RUS S/ 50)', () => {
+  const L = motor.liquidar('RER', { ventas: 11800, comprasConFactura: 4720 });
+  igual(Math.round(L.igvVentas), 1800); igual(Math.round(L.igvCompras), 720); igual(Math.round(L.renta), 150); igual(Math.round(L.total), 1230);
+  cierto(/ventas: 11800, comprasConFactura: 4720/.test(leerTexto('components/Clips.jsx')), 'ejemplo del video');
+  igual(motor.liquidar('NRUS', { ventas: 6000, compras: 0 }).total, 50);
+});
+
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');
 process.exit(fallaron ? 1 : 0);

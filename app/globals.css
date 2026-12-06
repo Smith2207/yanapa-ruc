@@ -129,6 +129,34 @@ a { color: var(--brand); font-weight: 600; text-underline-offset: 3px; }
   pointer-events: none;
 }
 
+/* Luces que flotan despacio dentro del panel y los escalones que se mecen */
+.hero-fondo::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  background:
+    radial-gradient(28% 24% at 30% 30%, color-mix(in srgb, var(--hero-1) 65%, transparent), transparent 70%),
+    radial-gradient(24% 22% at 72% 64%, rgb(140 124 255 / 0.25), transparent 70%);
+  z-index: -1;
+  pointer-events: none;
+  animation: deriva 22s ease-in-out infinite alternate;
+}
+.hero-fondo::after { animation: mecer 9s ease-in-out infinite alternate; }
+@keyframes deriva { from { transform: translate3d(-6%, -4%, 0) rotate(0deg); } to { transform: translate3d(6%, 5%, 0) rotate(25deg); } }
+@keyframes mecer { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+/* Destello que cruza el botón principal al pasar el mouse */
+.boton-luz::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.32) 50%, transparent 65%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+  pointer-events: none;
+}
+@media (hover: hover) { .boton-luz:hover::after { transform: translateX(120%); } }
+
 /* Deslizadores grandes y fáciles de tocar */
 input[type="range"].deslizador { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
 input[type="range"].deslizador::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--brand) var(--lleno, 0%), var(--line) var(--lleno, 0%)); }

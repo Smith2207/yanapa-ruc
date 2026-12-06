@@ -1,7 +1,7 @@
 'use client';
 // Estructura de Yanapa RUC: navegación, transiciones entre pantallas, hojas, avisos y estado compartido.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import { AppCtx, Avisos, Hoja, cx, resorte } from './ui';
 import Regimen from './Regimen';
 import Riesgo from './Riesgo';
@@ -10,6 +10,7 @@ import Preguntar from './Preguntar';
 import Contador from './Contador';
 import Asesor from './Asesor';
 import { PlanesContenido } from './Planes';
+import { VideosContenido } from './Video';
 import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
 import { fechaCorta } from '@/lib/util';
@@ -24,6 +25,21 @@ const PESTANAS = [
 ];
 const VISTAS = PESTANAS.map((p) => p.id).concat(['asesor']);
 const PADRE = { asesor: 'contador' };
+const ORDEN = { regimen: 0, riesgo: 1, fechas: 2, preguntar: 3, contador: 4, asesor: 5 };
+
+// Las pantallas entran desde el lado de la pestaña elegida
+const deslizar = {
+  entra: (dir) => ({ opacity: 0, x: dir * 36, filter: 'blur(6px)' }),
+  quieto: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
+  sale: (dir) => ({ opacity: 0, x: dir * -28, filter: 'blur(4px)' })
+};
+
+// Barra fina que muestra cuánto has bajado en la página
+function Progreso() {
+  const { scrollYProgress } = useScroll();
+  const x = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
+  return <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-brand to-accent" style={{ scaleX: x }} />;
+}
 
 function Icono({ d }) {
   return (
@@ -61,6 +77,9 @@ function Esqueleto() {
 export default function App() {
   const [listo, setListo] = useState(false);
   const [vista, setVista] = useState('regimen');
+  const [dir, setDir] = useState(1);
+  const actual = useRef('regimen');
+  actual.current = vista;
   const [hoja, setHoja] = useState(null);
   const [avisos, setAvisos] = useState([]);
   const [sinSenal, setSinSenal] = useState(false);
@@ -97,6 +116,7 @@ export default function App() {
 
   const ir = useCallback((v) => {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    setDir((ORDEN[v] ?? 0) >= (ORDEN[actual.current] ?? 0) ? 1 : -1);
     setVista(v);
     setHoja(null);
     try { history.replaceState(null, '', '#' + v); } catch (e) { /* sin historial */ }
@@ -126,7 +146,7 @@ export default function App() {
   const pestana = PADRE[vista] || vista;
   const Pantalla = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, contador: Contador, asesor: Asesor }[vista];
 
-  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos' };
+  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos', videos: 'Aprende en menos de un minuto' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -148,18 +168,24 @@ export default function App() {
             </LayoutGroup>
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
               {sinSenal && <span className="rounded-full bg-warn-soft px-3 py-1 text-sm font-bold text-warn" role="status">Sin señal</span>}
+              <motion.button type="button" onClick={() => abrir('videos', { id: PADRE[vista] || vista })} whileTap={{ scale: 0.94 }} aria-label="Ver videos de ayuda"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-2 font-bold text-brand cursor-pointer hover:border-brand/50">
+                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".15" /><path d="M10 8.2v7.6l6-3.8z" fill="currentColor" /></svg>
+                <span className="hidden sm:inline">Videos</span>
+              </motion.button>
               <motion.button type="button" onClick={() => abrir('planes')} whileTap={{ scale: 0.96 }}
                 className="rounded-full bg-gradient-to-r from-brand to-[var(--hero-3)] px-4 py-2 font-bold text-white shadow-[0_8px_20px_-8px_rgb(81_54_232/0.7)] cursor-pointer">
                 Planes
               </motion.button>
             </div>
           </div>
+          <Progreso />
         </header>
 
         <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-8 pt-5 lg:pb-16 lg:pt-8 outline-none">
           {!listo ? <Esqueleto /> : (
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div key={vista} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}>
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.div key={vista} custom={dir} variants={deslizar} initial="entra" animate="quieto" exit="sale" transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
                 <Pantalla />
               </motion.div>
             </AnimatePresence>
@@ -198,10 +224,11 @@ export default function App() {
           </nav>
         </LayoutGroup>
 
-        <Hoja abierta={!!hoja} onCerrar={cerrar} titulo={hoja ? titulosHoja[hoja.tipo] : ''} ancha={hoja?.tipo === 'planes'}>
+        <Hoja abierta={!!hoja} onCerrar={cerrar} titulo={hoja ? titulosHoja[hoja.tipo] : ''} ancha={hoja?.tipo === 'planes' ? true : hoja?.tipo === 'videos' ? 'media' : false}>
           {hoja?.tipo === 'detalle' && <DetalleRegimen {...hoja.datos} />}
           {hoja?.tipo === 'guia' && <Guia />}
           {hoja?.tipo === 'planes' && <PlanesContenido />}
+          {hoja?.tipo === 'videos' && <VideosContenido inicial={hoja.datos?.id} />}
         </Hoja>
         <Avisos lista={avisos} />
         <p ref={vivo} className="sr-only" role="status" aria-live="polite" />

@@ -13,7 +13,7 @@ export const suave = { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] };
 export function cx(...c) { return c.filter(Boolean).join(' '); }
 
 const VARIANTES = {
-  primario: 'bg-brand text-brand-ink shadow-[0_8px_20px_-8px_rgb(81_54_232/0.6)] hover:bg-brand-2',
+  primario: 'boton-luz relative overflow-hidden bg-brand text-brand-ink shadow-[0_8px_20px_-8px_rgb(81_54_232/0.6)] hover:bg-brand-2',
   secundario: 'bg-surface text-brand border-2 border-brand/30 hover:border-brand',
   suave: 'bg-brand-soft text-brand hover:bg-brand-soft/70',
   fantasma: 'bg-transparent text-ink-2 underline underline-offset-4 hover:text-ink',
@@ -246,7 +246,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
           <motion.div className="absolute inset-0 bg-[#0b0820]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0 }} transition={resorte}
-            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
+            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-surface p-5 sm:p-7 shadow-2xl', ancha === 'media' ? 'sm:max-w-3xl' : ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="text-2xl font-extrabold leading-tight">{titulo}</h2>

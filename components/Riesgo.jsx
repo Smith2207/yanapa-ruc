@@ -111,7 +111,7 @@ export default function Riesgo() {
   }[res.nivel];
 
   return (
-    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira al instante cuánto falta. Mejor prepararte a tiempo que cambiar cuando ya te pasaste." />}>
+    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira al instante cuánto falta. Mejor prepararte a tiempo que cambiar cuando ya te pasaste." video="riesgo" />}>
       <Lista className="grid gap-5">
         <Tarjeta>
           <div className="grid gap-2">

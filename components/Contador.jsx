@@ -63,7 +63,7 @@ function Intro() {
     ['🔒', 'Tus datos, en tu celular', 'Solo se guardan si tú quieres, y nunca tus preguntas.']
   ];
   return (
-    <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Para quien quiere que lo acompañen cada mes. La orientación de las otras pestañas sigue siendo gratis para todos." />}>
+    <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Para quien quiere que lo acompañen cada mes. La orientación de las otras pestañas sigue siendo gratis para todos." video="contador" />}>
       <Lista className="grid gap-5">
         <Tarjeta titulo="Qué hace por ti">
           <div className="grid gap-3 sm:grid-cols-2">

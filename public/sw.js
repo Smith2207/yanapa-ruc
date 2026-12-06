@@ -4,7 +4,7 @@
  * - Archivos con huella (/_next/static/): primero la caché (nunca cambian). Lo demás: primero la red. */
 'use strict';
 
-const CACHE = 'yanapa-v9';
+const CACHE = 'yanapa-v10';
 const ARCHIVOS = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 // Lee la página y devuelve las rutas de sus archivos estáticos

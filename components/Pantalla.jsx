@@ -1,18 +1,32 @@
 'use client';
 import { motion } from 'motion/react';
 import { cx, suave } from './ui';
+import { VerVideo } from './Video';
 
 // Panel de marca de cada pantalla (fijo a la izquierda en pantallas grandes)
-export function Hero({ previo, titulo, texto, children, compacto, enfocar }) {
+export function Hero({ previo, titulo, texto, children, compacto, enfocar, video }) {
+  const palabras = typeof titulo === 'string' ? titulo.split(' ') : null;
   return (
     <motion.div initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={suave}
       className={cx('hero-fondo rounded-[28px] shadow-suave', compacto ? 'p-5 sm:p-7' : 'p-6 sm:p-8')}>
       {previo && <p className="mb-1 font-bold text-white/80">{previo}</p>}
       <h1 tabIndex={enfocar ? -1 : undefined} data-foco={enfocar ? '1' : undefined}
         className={cx('font-extrabold leading-[1.05] text-white outline-none', compacto ? 'text-[1.6rem] sm:text-4xl' : 'text-[2.1rem] sm:text-5xl')}>
-        {titulo}
+        {palabras ? (
+          <>
+            <span className="sr-only">{titulo}</span>
+            {/* El título entra palabra por palabra */}
+            <span aria-hidden="true">
+              {palabras.map((w, i) => (
+                <motion.span key={titulo + i} className="inline-block mr-[0.25em]" initial={{ opacity: 0, y: '0.45em', filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ ...suave, delay: 0.06 * i }}>{w}</motion.span>
+              ))}
+            </span>
+          </>
+        ) : titulo}
       </h1>
-      {texto && <p className="mt-3 max-w-prose text-white/85">{texto}</p>}
+      {texto && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...suave, delay: 0.2 }} className="mt-3 max-w-prose text-white/85">{texto}</motion.p>}
+      {video && <VerVideo id={video} />}
       {children}
     </motion.div>
   );

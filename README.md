@@ -43,6 +43,13 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 7.2: videos cortos y más movimiento
+
+- **5 videos de menos de 30 segundos** (régimen, riesgo, fechas, preguntar y Mi contador), con botón “Mira cómo funciona” en cada pantalla y en el botón de videos del encabezado. Son animaciones hechas con Motion dentro de la app, no archivos de video: no gastan datos y se ven sin señal.
+- Cada escena trae subtítulo (anunciado a lectores de pantalla), voz opcional del dispositivo, pausa, escena anterior y siguiente, teclado (espacio y flechas) y pausa sola si cambias de app. Al final ofrece probar la pantalla correspondiente.
+- Los montos de ejemplo salen del mismo motor (RER: S/ 1 230; Nuevo RUS: cuota S/ 50) y la fecha de ejemplo sale del cronograma real.
+- Más movimiento en toda la app: las pantallas entran desde el lado de la pestaña elegida, el título del panel aparece palabra por palabra, luces que flotan en el panel, destello en el botón principal y una barra de avance al bajar. Todo respeta “reducir movimiento”.
+
 ## Versión 7.1: revisión de calidad
 
 - **Sin señal, corregido:** en la versión 7 los archivos de la app se descargaban antes de que el modo sin señal tomara el control y no quedaban guardados. Ahora el service worker guarda la página y todos sus archivos al instalarse, y la app le avisa lo que ya cargó. Probado apagando el servidor: la app recarga y funciona (Mi régimen, Fechas, Preguntar).

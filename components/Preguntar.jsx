@@ -15,7 +15,7 @@ export default function Preguntar() {
     setMensajes((m) => [...m, { id: Date.now(), yo: q, resp: { intencion: r.encontrado ? 'conocimiento' : 'fuera', texto: r.texto, fuente: { texto: r.fuente, url: r.url } } }]);
   };
   return (
-    <Pantalla hero={<Hero compacto titulo="Pregunta lo que quieras saber" texto="Respondo solo con documentos de SUNAT y siempre te digo la fuente. Si no tengo la información, te lo digo." />}>
+    <Pantalla hero={<Hero compacto titulo="Pregunta lo que quieras saber" texto="Respondo solo con documentos de SUNAT y siempre te digo la fuente. Si no tengo la información, te lo digo." video="preguntar" />}>
       <Lista className="grid gap-5">
         <Tarjeta>
           <Chat mensajes={mensajes} onPreguntar={preguntar} sugerencias={SUGERENCIAS} placeholder="Escribe tu pregunta" accion={() => null} />
