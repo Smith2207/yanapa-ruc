@@ -9,3 +9,7 @@ tools
 .next
 out
 node_modules
+.neon
+neon.ts
+skills-lock.json
+db

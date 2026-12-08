@@ -1,6 +1,6 @@
-/** Yanapa RUC se publica como sitio estático (funciona sin servidor y sin señal). */
+/** Yanapa RUC: las páginas se prerenderizan como estáticas (funcionan sin señal).
+ *  Lo único que corre en el servidor es /api/opinion (votos anónimos en Neon). */
 const config = {
-  output: 'export',
   trailingSlash: false,
   images: { unoptimized: true },
   reactStrictMode: true,

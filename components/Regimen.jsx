@@ -9,6 +9,7 @@ import { Hero, Pantalla } from './Pantalla';
 import { ArrowLeft, Building2, Check, CircleDot, ReceiptText, ShoppingBag, UserRound, X } from 'lucide-react';
 import Escalera from './Escalera';
 import Acordeon from './Acordeon';
+import { Opinion } from './Opinion';
 
 const ETIQUETAS = { compras_mes: 'tus compras', trabajadores: 'cuántas personas trabajan', activos_fijos: 'el valor de tus equipos', pide_factura: 'si te piden factura', ventas_mes: 'tus ventas' };
 const ICONOS = { natural: UserRound, juridica: Building2, si: ReceiptText, no: ShoppingBag };
@@ -221,6 +222,7 @@ function Resultado({ r, movil, atras, reiniciar }) {
         </Tarjeta>
 
         <motion.div variants={{ oculto: { opacity: 0 }, visible: { opacity: 1 } }} className="grid gap-3">
+          <Opinion tipo="regimen" clave={r.regimen} pregunta="¿Te sirvió este resultado?" className="rounded-2xl border border-line bg-surface px-4 py-3" />
           {limite && <Boton variante="secundario" onClick={() => { setRiesgo({ regimen: limite, ventas: String(wizard.hechos.ventas_mes ?? ''), crec: '' }); ir('riesgo'); }}>Ver si me acerco al límite</Boton>}
           <div className="grid gap-3 sm:grid-cols-3">
             <Boton variante="suave" onClick={async () => aviso((await copiar(resumen())) ? 'Resumen copiado' : 'No se pudo copiar')}>Copiar resumen</Boton>

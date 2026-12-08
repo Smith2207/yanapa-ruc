@@ -6,3 +6,5 @@
 node_modules
 .next
 out
+.neon
+skills-lock.json

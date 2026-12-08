@@ -4,7 +4,7 @@
  * - Archivos con huella (/_next/static/): primero la caché (nunca cambian). Lo demás: primero la red. */
 'use strict';
 
-const CACHE = 'yanapa-v17';
+const CACHE = 'yanapa-v18';
 const ARCHIVOS = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 // Lee la página y devuelve las rutas de sus archivos estáticos
@@ -55,6 +55,7 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith('/api/')) return; // los votos van siempre a la red
 
   if (url.pathname.startsWith('/_next/static/')) {
     e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((resp) => {

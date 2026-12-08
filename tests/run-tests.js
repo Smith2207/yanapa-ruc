@@ -672,7 +672,11 @@ prueba('RNF-06: sin señal: service worker con caché de la página y de cada ar
   cierto(/caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(/.test(sw), 'guarda cada archivo que se pide (scripts, estilos, tipografías)');
   cierto(/caches\.match\('\/'\)/.test(sw), 'sin señal, la navegación abre la página guardada');
   cierto(/serviceWorker\.register\('\/sw\.js'\)/.test(todoUI), 'la app registra el service worker');
-  cierto(/output: 'export'/.test(leerTexto('next.config.mjs')), 'se publica como sitio estático');
+  // Las páginas siguen siendo estáticas: lo único que corre en el servidor es /api/opinion
+  const rutasServidor = [];
+  (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app'));
+  igual(rutasServidor, [path.join('app', 'api', 'opinion', 'route.js')]);
+  cierto(/startsWith\('\/api\/'\)\) return/.test(sw), 'el service worker no guarda ni intercepta los votos');
   cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
 });
 
@@ -793,6 +797,39 @@ prueba('Preguntar: multas por declarar tarde e intereses por pagar tarde, con fu
   igual(reglas.constantes.uit / 2, 2750);
   const G = Y.crearAgente(motor, Y.crearCronograma(require(path.join(RAIZ, 'data/cronograma.json'))), A);
   igual(G.responder('¿Qué pasa si no pago el IGV a tiempo?', { perfil: {}, hoy: '2026-12-07' }).intencion, 'conocimiento');
+});
+
+prueba('Opiniones anónimas: solo sí o no, y a qué respuesta o régimen', () => {
+  const Op = require('../lib/opiniones.js');
+  const ids = leer('data/fragmentos.json').fragmentos.map((f) => f.id);
+  igual(Op.validar({ tipo: 'respuesta', clave: ids[0], util: true }, ids), { tipo: 'respuesta', clave: ids[0], util: true });
+  igual(Op.validar({ tipo: 'regimen', clave: 'NRUS', util: false }, ids), { tipo: 'regimen', clave: 'NRUS', util: false });
+  [
+    null, [], 'si', { tipo: 'respuesta', clave: 'no-existe', util: true }, { tipo: 'regimen', clave: 'XYZ', util: true },
+    { tipo: 'regimen', clave: 'NRUS', util: 'si' }, { tipo: 'otro', clave: 'NRUS', util: true },
+    { tipo: 'regimen', clave: 'NRUS', util: true, pregunta: '¿cuánto pago?' }, { tipo: 'regimen', clave: 'NRUS', util: true, ruc: '10456789127' }
+  ].forEach((x, i) => cierto(Op.validar(x, ids) === null, 'voto inválido aceptado #' + i));
+  const r = Op.resumir([{ tipo: 'regimen', clave: 'NRUS', si: '3', no: '1' }, { tipo: 'respuesta', clave: ids[0], si: 1, no: 0 }]);
+  igual([r.total, r.si, r.no, r.porcentajeUtil, r.regimenes.length, r.respuestas.length], [5, 4, 1, 80, 1, 1]);
+  igual(Op.resumir([]).porcentajeUtil, null);
+});
+
+prueba('Opiniones: la tabla no tiene dónde guardar datos personales y la API no lee la IP', () => {
+  const sql = leerTexto('db/migraciones/001_opiniones.sql').toLowerCase();
+  const columnas = (sql.match(/create table[^(]*\(([\s\S]*?)\);/) || [])[1].split('\n').map((l) => l.trim().split(/\s+/)[0]).filter((c) => c && !c.startsWith('--'));
+  igual(columnas, ['id', 'dia', 'tipo', 'clave', 'util']);
+  const api = leerTexto('app/api/opinion/route.js');
+  cierto(!/x-forwarded-for|x-real-ip|user-agent|cookies\(|geo|request\.ip/i.test(api), 'la API no lee IP, navegador ni cookies');
+  cierto(/headers\.get\('origin'\)/.test(api) && /Op\.validar/.test(api) && /MAX_CUERPO/.test(api), 'valida origen, tamaño y contenido');
+  cierto(/\$1, \$2, \$3/.test(api), 'consulta con parámetros (sin SQL armado a mano)');
+  cierto(/import 'server-only'/.test(leerTexto('lib/db.js')) && /process\.env\.DATABASE_URL/.test(leerTexto('lib/db.js')), 'la conexión vive solo en el servidor y sale del entorno');
+  cierto(!/postgres(ql)?:\/\//.test(api + leerTexto('lib/db.js') + leerTexto('tools/migrar.mjs')), 'sin contraseñas escritas en el código');
+  cierto(/\.env\*/.test(leerTexto('.gitignore')), '.env.local no se sube a GitHub');
+  // El único envío de red de la interfaz es el voto, y solo al tocar Sí o No
+  const ui = fs.readdirSync(path.join(RAIZ, 'components')).filter((f) => f.endsWith('.jsx')).map((f) => [f, leerTexto('components/' + f)]);
+  igual(ui.filter(([, t]) => /fetch\(|sendBeacon|XMLHttpRequest/.test(t)).map(([f]) => f), ['Opinion.jsx']);
+  cierto(/onClick=\{\(\) => votar\(util\)\}/.test(leerTexto('components/Opinion.jsx')), 'el voto solo se envía al tocar');
+  cierto(/solo se guarda sí o no/.test(leerTexto('components/App.jsx')), 'el pie de página lo avisa');
 });
 
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');

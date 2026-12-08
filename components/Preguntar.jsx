@@ -15,7 +15,7 @@ export default function Preguntar() {
   const [mensajes, setMensajes] = useState([]); // solo en memoria: se pierde al cerrar la página
   const preguntar = (q) => {
     const r = asistente.responder(q);
-    setMensajes((m) => [...m, { id: Date.now(), yo: q, resp: { intencion: r.encontrado ? 'conocimiento' : 'fuera', texto: r.texto, fuente: { texto: r.fuente, url: r.url }, acciones: r.accion && ACCIONES[r.accion] ? [ACCIONES[r.accion]] : [] } }]);
+    setMensajes((m) => [...m, { id: Date.now(), yo: q, resp: { intencion: r.encontrado ? 'conocimiento' : 'fuera', texto: r.texto, fuente: { texto: r.fuente, url: r.url }, acciones: r.accion && ACCIONES[r.accion] ? [ACCIONES[r.accion]] : [], opinion: r.encontrado ? r.id : null } }]);
   };
   return (
     <Pantalla hero={<Hero compacto titulo="Pregunta lo que quieras saber" texto="Respondo con fuentes de SUNAT." animacion="preguntar" />}>

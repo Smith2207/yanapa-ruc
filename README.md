@@ -9,10 +9,14 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 110 pruebas: deben salir todas en verde
+npm test            # 118 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
-npm run build       # genera el sitio estático en out/
+npm run build       # páginas estáticas + la API /api/opinion
+npm run start       # sirve la versión compilada en http://localhost:3100
+npm run migrar      # crea o actualiza las tablas en Neon (usa .env.local)
 ```
+
+Para los votos se necesita `DATABASE_URL` (y `DATABASE_URL_UNPOOLED` para migrar) en `.env.local`. Se obtienen con `npx neon@latest env pull`. Sin esa variable, la app funciona igual, pero los votos muestran "No se pudo enviar".
 
 **En línea:** https://yanapa-ruc.vercel.app (proyecto `yanapa-ruc` en Vercel, conectado a este repositorio: cada push a `main` se despliega solo).
 
@@ -42,6 +46,20 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 8.0: opiniones anónimas «¿Te sirvió?» con Neon
+
+- Cada respuesta de Preguntar que tiene fuente de SUNAT, y el resultado de Mi régimen, muestran **«¿Te sirvió? Sí / No»**.
+- **Qué se guarda** en Postgres (Neon), en la tabla `opiniones`: el día, el tipo (respuesta o régimen), cuál fue (por ejemplo `declarar-tarde` o `NRUS`) y sí o no.
+- **Qué no se guarda:** la pregunta, montos, DNI, RUC, IP, navegador ni la hora exacta. La tabla no tiene columnas para esos datos y la API no lee esas cabeceras.
+- **Cuándo se envía:** solo al tocar Sí o No. Nada se envía solo, y el pie de página lo avisa.
+- **Resumen para el informe:** `GET /api/opinion` da el total, los sí y los no, y el porcentaje útil por respuesta y por régimen.
+- **Seguridad:** la API valida el origen, el tamaño (máximo 300 bytes) y el contenido; los únicos valores aceptados son una lista cerrada de ids y regímenes, y las consultas van con parámetros. La conexión vive solo en el servidor (`lib/db.js`, `server-only`) y la contraseña está solo en `.env.local` y en Vercel, nunca en el código.
+- **Arquitectura:** las páginas siguen siendo estáticas y funcionan sin señal. Ya no se usa `output: 'export'` porque `/api/opinion` corre en Vercel con `pg` y `attachDatabasePool`, como recomienda Neon para Vercel. El service worker no intercepta `/api/`.
+- **Base de datos:**
+  - migraciones en `db/migraciones/`;
+  - se aplican con `npm run migrar`, por la conexión directa;
+  - proyecto Neon enlazado en `.neon` y `neon.ts`.
 
 ## Versión 7.9: pantallas más livianas y adaptadas a cada tamaño
 

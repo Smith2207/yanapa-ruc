@@ -192,7 +192,7 @@ export default function App() {
 
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
           <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-          <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan.</p>
+          <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no.</p>
           {listo && instalar.evento && (
             <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
               onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>

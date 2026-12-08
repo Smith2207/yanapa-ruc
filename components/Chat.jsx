@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Boton, Escuchar, Fuente, cx, resorte } from './ui';
+import { Opinion } from './Opinion';
 
 export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, accion }) {
   const [texto, setTexto] = useState('');
@@ -34,6 +35,7 @@ export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, 
                   {(m.resp.acciones || []).map((a, i) => accion(a, m, i))}
                   <Escuchar texto={m.resp.texto} />
                 </div>
+                {m.resp.opinion && <Opinion tipo="respuesta" clave={m.resp.opinion} className="border-t border-line pt-2" />}
               </div>
             </motion.div>
           ))}
