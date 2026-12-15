@@ -578,6 +578,22 @@ prueba('Declaración lista RMT: no inventa el código de tributo de renta (solo 
   igual(b.tributos.map((x) => x.codigo), ['1011', null]);
 });
 
+prueba('Saldo de IGV a favor: lo que sobra en un mes se descuenta en el siguiente hasta agotarlo (Ley del IGV, art. 25)', () => {
+  const v = (monto) => ({ tipo: 'venta', comprobante: 'factura', monto }), c = (monto) => ({ tipo: 'compra', comprobante: 'factura', monto });
+  const cuentas = { '2026-11': [v(11800), c(17700)], '2026-12': [v(11800)], '2027-01': [v(11800)] };
+  const total = (k, saldos) => motor.borrador('RER', { ...motor.totalesCuentas(cuentas[k]), saldoAnterior: motor.saldoAnterior('RER', cuentas, saldos, k) });
+  igual([total('2026-11').total, total('2026-11').saldoFavor], [150, 900]);
+  igual(motor.saldoAnterior('RER', cuentas, {}, '2026-12'), 900);
+  igual([total('2026-12').total, total('2026-12').saldoFavor], [1050, 0]);
+  igual(total('2027-01').total, 1950, 'el saldo no se usa dos veces');
+  // si sobra más de lo que se debe, el resto sigue al mes siguiente
+  igual(motor.saldoAnterior('RER', { '2026-10': [c(23600)], '2026-11': [v(11800)] }, {}, '2026-12'), 1800);
+  // lo que escribe la persona manda; un mes sin registros no inventa saldo; en el Nuevo RUS no hay IGV
+  igual(total('2026-12', { '2026-12': 300 }).total, 1650);
+  igual(motor.saldoAnterior('RER', { '2026-10': [c(11800)] }, {}, '2026-12'), 0);
+  igual(motor.saldoAnterior('NRUS', cuentas, {}, '2026-12'), 0);
+});
+
 prueba('Cronograma: cada fecha trae su período en formato AAAA-MM (para saber qué mes declarar)', () => {
   const r = cronograma.proximos(0, '2026-12-05', 1);
   igual([r.proximos[0].clave, r.proximos[0].periodo, r.proximos[0].fecha], ['2026-11', 'Nov-2026', '2026-12-17']);
@@ -628,7 +644,8 @@ prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la pe
   usos.forEach((u) => cierto(/CLAVE_PERFIL/.test(u), 'localStorage sin la clave del perfil: ' + u));
   const guardar = js.slice(js.indexOf('function guardarPerfil'), js.indexOf('function borrarPerfilGuardado'));
   cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
-  cierto(/\{ version: 2, hechos: perfil\.hechos, digito: perfil\.digito, cuentas: cuentas, estados: estados, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo respuestas, dígito, cuentas del mes y estado');
+  cierto(/\{ version: 2, hechos: perfil\.hechos, digito: perfil\.digito, cuentas: cuentas, estados: estados, saldos: saldos, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo respuestas, dígito, cuentas del mes, saldo de IGV y estado');
+  cierto(/montos que registres \(ventas, compras y saldo de IGV\)/.test(leerTexto('components/Contador.jsx')), 'el aviso dice todo lo que se guarda');
   cierto(/slice\(0, 13\)/.test(guardar), 'guarda como máximo 13 meses');
   cierto(!/mensajes|chat/i.test(guardar), 'nunca guarda preguntas');
   cierto(/solo en memoria/.test(leerTexto('components/Preguntar.jsx')), 'el chat vive solo en memoria');

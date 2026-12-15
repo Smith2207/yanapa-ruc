@@ -3,6 +3,10 @@
   "actualizado": "2026-12-05",
   "aviso": "Es una orientación, la decisión es tuya o de tu contador.",
   "fuentes": {
+    "igv_saldo": {
+      "texto": "SUNAT: Ley del IGV, artículo 25 (saldo a favor)",
+      "url": "https://www.sunat.gob.pe/legislacion/igv/ley/capitul6.htm"
+    },
     "gob280": {
       "texto": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
       "url": "https://www.gob.pe/280"

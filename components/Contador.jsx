@@ -2,7 +2,7 @@
 /* 5. Mi contador: servicio opcional para quien quiere que lo acompañen cada mes.
  * Piloto automático: 1) registras ventas y compras  2) Yanapa arma la declaración  3) tú solo pagas.
  * Yanapa no entra a SUNAT por ti ni pide tu Clave SOL. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { agente, cronograma, motor, reglas } from '@/lib/datos';
 import { claveMes, copiar, cuando, diasEntre, fechaLarga, fechaSinAnio, hoyISO, mesAnterior, nombrePeriodo, numero, soles } from '@/lib/util';
@@ -98,7 +98,7 @@ function Configurar() {
         <Tarjeta>
           <Interruptor id="mc-recordar" checked={perfil.recordar} onChange={perfil.setRecordar}>
             <strong className="block">Recordar mis datos en este dispositivo</strong>
-            <span className="text-sm text-ink-2">Tus respuestas, el último dígito del RUC y las ventas y compras que registres. Nunca tus preguntas.</span>
+            <span className="text-sm text-ink-2">Tus respuestas, el último dígito del RUC y los montos que registres (ventas, compras y saldo de IGV). Nunca tus preguntas.</span>
           </Interruptor>
           <Boton onClick={() => { perfil.actualizar({ configurando: false }); window.scrollTo(0, 0); }}>Listo, ver mi plan del mes</Boton>
         </Tarjeta>
@@ -123,12 +123,13 @@ function Panel() {
   const nrus = reg === 'NRUS';
 
   const entradas = perfil.cuentas[periodo] || [];
+  const saldoAnterior = motor.saldoAnterior(reg, perfil.cuentas, perfil.saldos, periodo);
   const totales = useMemo(() => {
-    if (entradas.length) return motor.totalesCuentas(entradas);
+    if (entradas.length) return { ...motor.totalesCuentas(entradas), saldoAnterior };
     const v = numero(manual.ventas), c = numero(manual.compras);
     if (v === null) return null;
-    return nrus ? { ventas: v, compras: c || 0, comprasConFactura: 0 } : { ventas: v, compras: c || 0, comprasConFactura: c || 0 };
-  }, [entradas, manual, nrus]);
+    return nrus ? { ventas: v, compras: c || 0, comprasConFactura: 0 } : { ventas: v, compras: c || 0, comprasConFactura: c || 0, saldoAnterior };
+  }, [entradas, manual, nrus, saldoAnterior]);
 
   const estadoMes = perfil.estados[porDeclarar];
 
@@ -232,6 +233,9 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
   const opciones = [porDeclarar, claveMes(hoy), mesAnterior(porDeclarar)].filter((k, i, a) => a.indexOf(k) === i);
   const compOpciones = tipo === 'venta' ? (nrus ? [['boleta', 'Boleta'], ['ticket', 'Ticket']] : [['boleta', 'Boleta'], ['factura', 'Factura'], ['ticket', 'Ticket']]) : [['factura', 'Con factura'], ['boleta', 'Con boleta o ticket'], ['ninguno', 'Sin comprobante']];
   const declarado = perfil.estados[periodo];
+  const saldo = motor.saldoAnterior(reg, perfil.cuentas, perfil.saldos, periodo);
+  const [saldoTexto, setSaldoTexto] = useState('');
+  useEffect(() => { setSaldoTexto(saldo > 0 ? String(saldo) : ''); }, [periodo]); // eslint-disable-line react-hooks/exhaustive-deps
   const b = totales ? motor.borrador(reg, totales) : null;
   const venc = perfil.digito != null ? (() => { const p = cronograma.datos.periodos.find((x) => x.periodo === periodo); return p ? cronograma.fecha(perfil.digito, p.etiqueta) : null; })() : null;
   const dias = venc ? diasEntre(hoy, venc) : null;
@@ -315,6 +319,15 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
         )}
       </div>
 
+      {!nrus && (
+        <Acordeon key={periodo} titulo={saldo > 0 ? 'IGV a favor del mes pasado: ' + soles(saldo) : '¿Te quedó IGV a favor del mes pasado?'}>
+          <p className="text-sm text-ink-2">Si el mes pasado registraste aquí tus compras, ya está descontado. Si no, escribe el saldo de tu última constancia.</p>
+          <Campo id="mc-saldo" etiqueta="Saldo a favor de IGV" prefijo="S/" inputMode="decimal" placeholder="0" value={saldoTexto}
+            onChange={(e) => { setSaldoTexto(e.target.value); const v = e.target.value.trim() === '' ? null : numero(e.target.value); if (v !== null && v < 0) return; perfil.actualizar((p) => { const s = { ...p.saldos }; if (v === null) delete s[periodo]; else s[periodo] = v; return { saldos: s }; }); }} />
+          <Fuente fuente={reglas.fuentes.igv_saldo} />
+        </Acordeon>
+      )}
+
       <div className="grid gap-3" aria-live="polite">
         <h3 className="text-lg font-extrabold">2. Tu declaración, lista</h3>
         {!b ? <p className="text-ink-2">Cuando registres tus ventas, aquí aparece tu declaración con los montos exactos.</p>
@@ -386,7 +399,7 @@ function Historial({ reg, onElegir }) {
       <div className="grid divide-y divide-line rounded-2xl border border-line">
         {claves.map((k) => {
           const tot = (perfil.cuentas[k] || []).length ? motor.totalesCuentas(perfil.cuentas[k]) : null;
-          const b = tot ? motor.borrador(reg, tot) : null;
+          const b = tot ? motor.borrador(reg, { ...tot, saldoAnterior: motor.saldoAnterior(reg, perfil.cuentas, perfil.saldos, k) }) : null;
           const est = perfil.estados[k];
           const monto = b && !b.excedido ? b.total : est && est.total != null ? est.total : null;
           return (

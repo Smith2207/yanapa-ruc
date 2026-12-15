@@ -9,7 +9,7 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 124 pruebas: deben salir todas en verde
+npm test            # 125 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
 npm run build       # páginas estáticas + la API /api/opinion
 npm run start       # sirve la versión compilada en http://localhost:3100
@@ -47,6 +47,11 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 9.1: saldo de IGV a favor
+
+- **Corregido en Mi contador:** cuando las compras con factura superaban a las ventas, avisaba un saldo a favor «para el próximo mes» pero no lo descontaba. Ahora pasa al mes siguiente hasta agotarse (Ley del IGV, art. 25). Si el mes pasado no se registró en la app, la persona puede escribir el saldo de su última constancia.
+- Ese saldo se guarda igual que las ventas y compras: solo en el dispositivo y solo con «Recordar».
 
 ## Versión 9.0: la IA por dentro
 
