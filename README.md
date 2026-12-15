@@ -1,7 +1,7 @@
 # Yanapa RUC
 
 Asistente tributario para emprendedores y MYPES de Puno (EST331 · Inteligencia Artificial · Unidad II).
-Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada como sitio estático en Vercel. Corre en el celular, sin servidor ni base de datos, y **sin señal** después de la primera visita.
+Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada en Vercel. Todo el razonamiento corre en el celular y funciona **sin señal** después de la primera visita; el servidor solo guarda los votos anónimos «¿Te sirvió?».
 
 > Cambio respecto a la propuesta: la sección 7 había descartado Next.js por tiempo. En la versión 7 se adoptó para tener una interfaz moderna y animada; la lógica del sistema experto, la lógica difusa y el cronograma siguen siendo el mismo motor probado (`lib/engine.js`).
 
@@ -9,7 +9,7 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 118 pruebas: deben salir todas en verde
+npm test            # 124 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
 npm run build       # páginas estáticas + la API /api/opinion
 npm run start       # sirve la versión compilada en http://localhost:3100
@@ -42,10 +42,32 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `lib/datos.js`, `lib/perfil.js`, `lib/util.js` | Instancias del motor, perfil de Mi contador (solo se guarda si la persona marca “Recordar”) y utilidades. |
 | `app/` | Next.js: `layout.jsx` (tipografías y metadatos), `page.jsx`, `globals.css` (paleta y tema oscuro). |
 | `components/` | Pantallas en React con Motion: `App`, `Regimen`, `Riesgo`, `Fechas`, `Preguntar`, `Contador`, `Asesor`, `Planes`, `Escalera`, `Chat`, `Hojas` y piezas de `ui`. |
-| `data/*.json` | Reglas, cronograma, fragmentos y guía del RUC (con sus fuentes oficiales). |
+| `data/*.json` | Reglas, cronograma, fragmentos, guía del RUC (con sus fuentes oficiales) y casos de prueba. |
+| `app/ia/`, `components/Ia*.jsx`, `lib/pruebas.js` | Pantalla que muestra el razonamiento y corre las pruebas en vivo. |
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 9.0: la IA por dentro
+
+- **Pantalla nueva `/ia` («Cómo decide Yanapa RUC»)**, enlazada desde el pie de página y desde Riesgo. Tiene cuatro partes:
+  - **Reglas:** el árbol del encadenamiento hacia atrás, paso a paso, con los 4 negocios de la propuesta. Muestra qué regla se probó, con qué dato, si se cumplió y su norma.
+  - **Lógica difusa:** dos deslizadores mueven las funciones de pertenencia, la fuerza de las 9 reglas y el centro de gravedad. Al lado, lo que diría un corte exacto.
+  - **Preguntas:** qué conceptos encontró, cuánto pesa cada documento y cuál ganó.
+  - **Pruebas:** un botón corre en el dispositivo las mismas pruebas de la terminal. También funciona sin señal.
+- **Buscador de preguntas rehecho** (TF-IDF, sinónimos y régimen nombrado). Medido con preguntas nuevas, escritas como habla la gente y distintas a las 20 de la propuesta:
+
+  | Grupo | Antes (v8) | Ahora |
+  |---|---|---|
+  | Ajuste (30 preguntas, se usaron para corregir) | 18 bien, 7 equivocadas | 29 bien, 0 equivocadas |
+  | Control (30 preguntas, no se usaron para ajustar) | 21 bien, 5 equivocadas | 28 bien, 0 equivocadas |
+  | Fuera de tema (24) | 24 rechazadas | 24 rechazadas |
+
+  En las demás dice que no sabe. Las preguntas las redactó el asistente de programación: falta medir con preguntas de emprendedores reales.
+- **Barrido del sistema experto:** 7 560 negocios inventados, muchos justo en los límites, dan lo mismo que una segunda versión escrita directo del cuadro de SUNAT (`lib/pruebas.js`). Pregunta en promedio 3,7 de 6 datos.
+- **Preguntar** sugiere «¿O buscabas esto?» cuando otra respuesta quedó cerca.
+- **Corregido:** los enlaces con forma de botón salían azul sobre azul (por ejemplo, en la página 404).
+- `data/casos.json` reúne los casos; `PRODUCT.md`, `DESIGN.md` y `AGENTS.md` guían a las skills impeccable, Taste Skill y Playwright.
 
 ## Versión 8.0: opiniones anónimas «¿Te sirvió?» con Neon
 

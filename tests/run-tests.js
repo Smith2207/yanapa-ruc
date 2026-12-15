@@ -12,6 +12,8 @@ const leer = (p) => JSON.parse(fs.readFileSync(path.join(RAIZ, p), 'utf8'));
 const reglas = leer('data/reglas.json');
 const crono = leer('data/cronograma.json');
 const frag = leer('data/fragmentos.json');
+const casos = leer('data/casos.json');
+const Pruebas = require('../lib/pruebas.js');
 
 const motor = Y.crearMotor(reglas);
 const leerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
@@ -147,10 +149,7 @@ prueba('El riesgo no baja cuando el crecimiento sube (monotonía)', () => {
 console.log('\nRF-05 · Fechas de vencimiento (cronograma oficial SUNAT 2026)');
 
 // Copiado a mano del cuadro oficial (sunat.gob.pe/orientacion/cronogramas/2026/cObligacionMensual2026.html)
-const OFICIAL = {
-  'Ene-2026': ['2026-02-16', '2026-02-17', '2026-02-18', '2026-02-18', '2026-02-19', '2026-02-19', '2026-02-20', '2026-02-20', '2026-02-23', '2026-02-23'],
-  'Dic-2026': ['2027-01-18', '2027-01-19', '2027-01-20', '2027-01-20', '2027-01-21', '2027-01-21', '2027-01-22', '2027-01-22', '2027-01-25', '2027-01-25']
-};
+const OFICIAL = casos.cronograma;
 Object.keys(OFICIAL).forEach((periodo) => {
   prueba('Los 10 dígitos coinciden con el cronograma oficial (' + periodo + ') → 10 de 10', () => {
     for (let d = 0; d <= 9; d++) igual(cronograma.fecha(d, periodo), OFICIAL[periodo][d], 'dígito ' + d);
@@ -188,35 +187,8 @@ prueba('Después del último vencimiento no inventa fechas (sinDatos)', () => {
 
 console.log('\nRF-06 · Preguntas libres (20 con fuente + 5 fuera de tema)');
 
-const PREGUNTAS = [
-  ['¿Cuál es el límite de ventas del Nuevo RUS?', 'nrus-limites'],
-  ['¿Qué comprobantes puedo emitir en el Nuevo RUS?', 'nrus-comprobantes'],
-  ['¿Puedo dar factura si estoy en el NRUS?', 'nrus-comprobantes'],
-  ['¿Cuánto es la cuota del Nuevo RUS categoría 1?', 'nrus-categorias'],
-  ['¿Una empresa SAC puede estar en el Nuevo RUS?', 'nrus-persona'],
-  ['¿Hasta cuánto puedo vender en el RER?', 'rer-limites'],
-  ['¿Cuántos trabajadores puedo tener en el RER?', 'trabajadores'],
-  ['¿Qué comprobantes emite el Régimen Especial de Renta?', 'rer-comprobantes'],
-  ['¿Qué es el Régimen MYPE Tributario?', 'rmt'],
-  ['¿Hasta cuántas UIT de ingresos puedo tener en el RMT?', 'rmt'],
-  ['¿Cuánto vale la UIT en 2026?', 'uit-2026'],
-  ['¿Qué régimen es mejor para una persona natural con negocio?', 'regimenes'],
-  ['¿Cuántos regímenes tributarios hay?', 'regimenes'],
-  ['¿Qué es el Régimen General?', 'rg'],
-  ['¿Tengo que presentar declaración jurada anual si estoy en el RER?', 'dj-anual'],
-  ['¿Cuándo vence mi declaración según el último dígito del RUC?', 'cronograma'],
-  ['¿Cuál es el cronograma de vencimientos de SUNAT?', 'cronograma'],
-  ['¿Cuál es el límite de activos fijos en el RER?', 'activos-fijos'],
-  ['¿Cuántos trabajadores puedo tener en el Nuevo RUS?', 'trabajadores'],
-  ['¿El Nuevo RUS da derecho a crédito fiscal?', 'nrus-comprobantes']
-];
-const FUERA_DE_TEMA = [
-  '¿Cuál es la capital de Francia?',
-  'Dame una receta de ceviche',
-  '¿Quién ganó el último partido de la selección?',
-  '¿Cómo se prepara una pizza?',
-  '¿Qué clima hará mañana en Puno?'
-];
+const PREGUNTAS = casos.preguntas;
+const FUERA_DE_TEMA = casos.fueraDeTema;
 
 PREGUNTAS.forEach((par, i) => {
   prueba('P' + (i + 1) + ' ' + par[0] + ' → ' + par[1], () => {
@@ -668,7 +640,8 @@ prueba('RNF-06: sin señal: service worker con caché de la página y de cada ar
   cierto(bloque, 'no se encontró la lista ARCHIVOS');
   const lista = [...bloque[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
   ['/', '/manifest.json', '/icon.svg'].forEach((a) => cierto(lista.indexOf(a) >= 0, 'falta en la caché inicial: ' + a));
-  lista.filter((s) => s !== '/').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, 'public', a)), 'la caché lista un archivo que no existe: ' + a));
+  cierto(lista.indexOf('/ia') >= 0 && fs.existsSync(path.join(RAIZ, 'app/ia/page.jsx')), 'la pantalla /ia también abre sin señal');
+  lista.filter((s) => s !== '/' && s !== '/ia').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, 'public', a)), 'la caché lista un archivo que no existe: ' + a));
   cierto(/caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(/.test(sw), 'guarda cada archivo que se pide (scripts, estilos, tipografías)');
   cierto(/caches\.match\('\/'\)/.test(sw), 'sin señal, la navegación abre la página guardada');
   cierto(/serviceWorker\.register\('\/sw\.js'\)/.test(todoUI), 'la app registra el service worker');
@@ -830,6 +803,60 @@ prueba('Opiniones: la tabla no tiene dónde guardar datos personales y la API no
   igual(ui.filter(([, t]) => /fetch\(|sendBeacon|XMLHttpRequest/.test(t)).map(([f]) => f), ['Opinion.jsx']);
   cierto(/onClick=\{\(\) => votar\(util\)\}/.test(leerTexto('components/Opinion.jsx')), 'el voto solo se envía al tocar');
   cierto(/solo se guarda sí o no/.test(leerTexto('components/App.jsx')), 'el pie de página lo avisa');
+});
+
+console.log('\nLa IA por dentro · razonamiento visible y medición con casos nuevos');
+
+const enVivo = Pruebas.crearPruebas(Y, motor, cronograma, asistente, casos);
+
+prueba('Las pruebas de la pantalla /ia salen todas en verde (las mismas que corre el botón)', () => {
+  const todos = enVivo.grupos.flatMap((g) => g.correr());
+  igual(todos.length, 4 + 1 + 2 + 20 + 5);
+  todos.forEach((x) => cierto(x.ok, x.titulo + ' → ' + x.detalle));
+});
+
+prueba('Sistema experto: 7 560 negocios inventados dan lo mismo que el cuadro de SUNAT escrito aparte', () => {
+  const b = enVivo.barrido();
+  igual([b.total, b.iguales], [7560, 7560], JSON.stringify(b.primera));
+  cierto(b.promedio < 4, 'pregunta menos de 4 de las 6 cosas en promedio: ' + b.promedio);
+});
+
+prueba('El árbol de razonamiento explica el resultado: reglas probadas en orden, con una ganadora por meta', () => {
+  casos.regimen.forEach((c) => {
+    const { r } = Pruebas.entrevistar(motor, c.hechos);
+    (function revisar(m) {
+      igual(m.reglas.filter((x) => x.ok).length, 1, c.id + ' ' + m.hecho);
+      cierto(m.reglas[m.reglas.length - 1].ok, 'se detiene en la primera regla que se cumple');
+      m.reglas.forEach((x) => { x.condiciones.forEach((k) => { if (k.sub) revisar(k.sub); }); cierto(x.ok === x.condiciones.every((k) => k.ok === true), x.id + ' coincide con sus condiciones'); });
+    })(r.arbol);
+    igual(r.arbol.valor, c.espera);
+    const pasos = Y.pasosDelArbol(r.arbol);
+    igual([pasos[0].tipo, pasos[0].hecho, pasos[pasos.length - 1].tipo, pasos[pasos.length - 1].valor], ['meta', 'regimen', 'logro', c.espera]);
+  });
+});
+
+prueba('Lógica difusa: las 9 reglas y la salida explican el puntaje (centro de gravedad)', () => {
+  const r = Y.riesgoDifuso(7000, 8000, 5);
+  igual([r.reglas.length, r.salida.length], [9, 101]);
+  ['bajo', 'medio', 'alto'].forEach((n) => igual(Math.max(...r.reglas.filter((x) => x.riesgo === n).map((x) => x.fuerza)), r.grados[n]));
+  const c = r.salida.reduce((a, m, x) => a + m * x, 0) / r.salida.reduce((a, m) => a + m, 0);
+  igual(Math.round(c), r.puntaje);
+});
+
+prueba('Preguntas nuevas: ninguna respuesta equivocada y rechaza todo lo que está fuera de tema', () => {
+  casos.nuevas.forEach((g) => {
+    const m = enVivo.medir(g);
+    igual([m.mal, m.rechaza], [0, m.fuera], g.id);
+    cierto(m.bien >= 28, g.id + ': ' + m.bien + ' de ' + m.total);
+  });
+});
+
+prueba('Preguntar: sugiere preguntas parecidas cuando hay otra respuesta cercana', () => {
+  const r = asistente.responder('¿Qué comprobantes doy?');
+  cierto(r.encontrado && r.parecidas.some((p) => p.id === 'rer-comprobantes' && p.titulo), JSON.stringify(r.parecidas));
+  frag.fragmentos.forEach((f) => cierto(f.titulo && /^¿.+\?$/.test(f.titulo), 'sin título: ' + f.id));
+  frag.fragmentos.forEach((f) => igual(asistente.responder(f.titulo).id, f.id, 'la sugerencia abre su documento'));
+  igual(asistente.responder('nuevo rus o rer').id, 'nrus-o-rer');
 });
 
 console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');

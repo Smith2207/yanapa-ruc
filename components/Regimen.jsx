@@ -273,7 +273,7 @@ function Comparador({ c }) {
         </div>
         <p className="font-semibold" aria-live="polite">{k.masBarato === 'igual' ? 'Con esa ganancia pagas lo mismo en los dos.' : 'Con esa ganancia te conviene el ' + k.masBarato + ': ahorras ' + soles(k.ahorro) + ' al año.'}</p>
       </div>
-      {c.valido && <p className="rounded-2xl border-l-4 border-accent bg-accent-soft/50 px-4 py-3 font-semibold">Regla simple: el RMT te sale más barato si tu ganancia del año es menor a {soles(c.umbralGananciaAnio)}, el {miles(c.umbralPct)} % de tus ventas.</p>}
+      {c.valido && <p className="rounded-2xl bg-accent-soft px-4 py-3 font-semibold">Regla simple: el RMT te sale más barato si tu ganancia del año es menor a {soles(c.umbralGananciaAnio)}, el {miles(c.umbralPct)} % de tus ventas.</p>}
       <p className="text-sm text-ink-2">Compara solo el impuesto a la renta con las tasas oficiales. El RMT además exige declaración anual y libros según tus ingresos. Confirma con un contador.</p>
     </Tarjeta>
   );

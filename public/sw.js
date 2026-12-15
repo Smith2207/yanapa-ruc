@@ -4,17 +4,21 @@
  * - Archivos con huella (/_next/static/): primero la caché (nunca cambian). Lo demás: primero la red. */
 'use strict';
 
-const CACHE = 'yanapa-v18';
-const ARCHIVOS = ['/', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'yanapa-v19';
+const PAGINAS = ['/', '/ia'];
+const ARCHIVOS = ['/', '/ia', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
-// Lee la página y devuelve las rutas de sus archivos estáticos
+// Lee las páginas y devuelve las rutas de sus archivos estáticos
 async function archivosDeLaPagina() {
-  try {
-    const html = await (await fetch('/', { cache: 'no-cache' })).text();
-    return [...new Set((html.match(/\/_next\/static\/[^"'\s)\\]+/g) || []))];
-  } catch (e) {
-    return [];
-  }
+  const listas = await Promise.all(PAGINAS.map(async (p) => {
+    try {
+      const html = await (await fetch(p, { cache: 'no-cache' })).text();
+      return html.match(/\/_next\/static\/[^"'\s)\\]+/g) || [];
+    } catch (e) {
+      return [];
+    }
+  }));
+  return [...new Set(listas.flat())];
 }
 
 async function guardar(urls) {

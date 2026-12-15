@@ -7,11 +7,13 @@
    "claves": [
     "nuevo rus nrus",
     "limite limites ingresos ventas vender compras",
-    "96000 8000 mensual anual"
+    "96000 8000 mensual anual",
+    "definicion"
    ],
    "texto": "En el Nuevo RUS puedes tener ingresos y compras de hasta S/ 96 000 al año o S/ 8 000 al mes.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Hasta cuánto puedo vender en el Nuevo RUS?"
   },
   {
    "id": "nrus-comprobantes",
@@ -22,7 +24,8 @@
    ],
    "texto": "En el Nuevo RUS solo puedes emitir boleta de venta y tickets, que no dan derecho a crédito fiscal, gasto o costo. No puedes emitir factura.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Qué comprobantes doy en el Nuevo RUS?"
   },
   {
    "id": "nrus-categorias",
@@ -33,7 +36,8 @@
    ],
    "texto": "El Nuevo RUS tiene dos categorías: la categoría 1 llega hasta S/ 5 000 de ventas y compras al mes y paga una cuota de S/ 20; la categoría 2 llega hasta S/ 8 000 al mes y paga una cuota de S/ 50.",
    "fuente": "SUNAT: categorías del Nuevo RUS",
-   "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus"
+   "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus",
+   "titulo": "¿Cuánto es la cuota del Nuevo RUS?"
   },
   {
    "id": "nrus-especial",
@@ -44,7 +48,8 @@
    ],
    "texto": "La Categoría Especial del Nuevo RUS es para quien vende solo frutas, hortalizas, legumbres, tubérculos y otros bienes del Apéndice I de la Ley del IGV en mercados de abastos, o cultiva y vende sus productos en estado natural. Llega hasta S/ 60 000 al año y no paga cuota mensual; se pide con el Formulario N.º 2010 en la red bancaria.",
    "fuente": "SUNAT: categorías del Nuevo RUS",
-   "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus"
+   "url": "https://orientacion.sunat.gob.pe/3100-04-determinacion-y-pago-categorias-del-nrus",
+   "titulo": "¿Qué es la Categoría Especial del Nuevo RUS?"
   },
   {
    "id": "nrus-persona",
@@ -55,18 +60,21 @@
    ],
    "texto": "El Nuevo RUS es solo para personas naturales. Una persona jurídica (empresa, por ejemplo una SAC) no puede estar en el Nuevo RUS; puede estar en el RER, el RMT o el Régimen General.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Una empresa puede estar en el Nuevo RUS?"
   },
   {
    "id": "rer-limites",
    "claves": [
     "rer",
     "regimen especial renta",
-    "525000 ingresos ventas vender compras limite limites anual anuales"
+    "525000 ingresos ventas vender compras limite limites anual anuales",
+    "definicion"
    ],
    "texto": "En el Régimen Especial de Impuesto a la Renta (RER) puedes tener ingresos y compras de hasta S/ 525 000 al año.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Hasta cuánto puedo vender en el RER?"
   },
   {
    "id": "rer-comprobantes",
@@ -77,7 +85,8 @@
    ],
    "texto": "En el RER puedes emitir factura, boleta y todos los demás comprobantes permitidos.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Qué comprobantes doy en el RER?"
   },
   {
    "id": "rer-impuestos",
@@ -88,7 +97,8 @@
    ],
    "texto": "En el RER pagas cada mes el IGV (18 %) y el impuesto a la renta, que es una cuota de 1,5 % de tus ingresos netos mensuales. No presentas declaración anual.",
    "fuente": "SUNAT: declarar y pagar impuestos en el RER (gob.pe)",
-   "url": "https://www.gob.pe/1165"
+   "url": "https://www.gob.pe/1165",
+   "titulo": "¿Cuánto pago en el RER?"
   },
   {
    "id": "rer-actividades",
@@ -99,18 +109,21 @@
    ],
    "texto": "Hay actividades que no pueden estar en el RER. SUNAT publica la lista de actividades no comprendidas en ese régimen.",
    "fuente": "SUNAT: actividades no comprendidas en el RER",
-   "url": "https://www.gob.pe/7830-regimen-especial-de-renta-rer-actividades-no-comprendidas-en-el-rer"
+   "url": "https://www.gob.pe/7830-regimen-especial-de-renta-rer-actividades-no-comprendidas-en-el-rer",
+   "titulo": "¿Qué actividades no entran al RER?"
   },
   {
    "id": "rmt",
    "claves": [
     "rmt",
     "mype tributario mypes",
-    "1700 uit ingresos netos limite limites"
+    "1700 uit ingresos netos limite limites",
+    "definicion"
    ],
    "texto": "El Régimen MYPE Tributario (RMT) admite ingresos netos que no superen las 1700 UIT en el ejercicio gravable (proyectado o del ejercicio anterior). Permite emitir factura, boleta y los demás comprobantes permitidos.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Qué es el Régimen MYPE Tributario?"
   },
   {
    "id": "rmt-impuestos",
@@ -121,7 +134,8 @@
    ],
    "texto": "En el RMT pagas cada mes el IGV (18 %) y un adelanto de renta: 1 % de tus ingresos netos mensuales hasta 300 UIT al año (S/ 1 650 000); pasado eso, el mayor entre un coeficiente o 1,5 %. Al año presentas la declaración anual: 10 % de tu ganancia hasta 15 UIT (S/ 82 500) y 29,5 % por el resto.",
    "fuente": "SUNAT: Régimen MYPE Tributario (gob.pe)",
-   "url": "https://www.gob.pe/6990"
+   "url": "https://www.gob.pe/6990",
+   "titulo": "¿Cuánto pago en el RMT?"
   },
   {
    "id": "rer-o-rmt",
@@ -132,18 +146,21 @@
    ],
    "texto": "Diferencia principal: en el RER pagas 1,5 % de tus ingresos cada mes como impuesto final, llevas solo 2 registros (compras y ventas) y no presentas declaración anual. En el RMT pagas según tu ganancia, presentas declaración anual y llevas libros según tus ingresos.",
    "fuente": "SUNAT: RER y RMT (gob.pe)",
-   "url": "https://www.gob.pe/6989"
+   "url": "https://www.gob.pe/6989",
+   "titulo": "¿RER o RMT?"
   },
   {
    "id": "rg",
    "claves": [
     "general rg",
     "regimen",
-    "sin limite ingresos"
+    "sin limite ingresos",
+    "definicion"
    ],
    "texto": "El Régimen General no tiene límite de ingresos ni de compras, y permite emitir factura, boleta y los demás comprobantes permitidos.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Qué es el Régimen General?"
   },
   {
    "id": "rg-impuestos",
@@ -154,18 +171,21 @@
    ],
    "texto": "En el Régimen General pagas cada mes el IGV (18 %) y un adelanto de renta (el mayor entre un coeficiente o 1,5 % de tus ingresos netos). Al año pagas 29,5 % de tu utilidad. Solo puedes cambiar de régimen en enero del año siguiente.",
    "fuente": "SUNAT: Régimen General de Renta (gob.pe)",
-   "url": "https://www.gob.pe/6991"
+   "url": "https://www.gob.pe/6991",
+   "titulo": "¿Cuánto pago en el Régimen General?"
   },
   {
    "id": "regimenes",
    "claves": [
     "regimenes tributarios tributario",
     "cuatro cuantos hay existen cuales",
-    "persona natural juridica negocio emprendedor"
+    "persona natural juridica negocio emprendedor",
+    "definicion"
    ],
    "texto": "Hay cuatro regímenes tributarios: Nuevo RUS (NRUS), Régimen Especial de Impuesto a la Renta (RER), Régimen MYPE Tributario (RMT) y Régimen General (RG). Una persona natural puede estar en cualquiera; una persona jurídica no puede estar en el Nuevo RUS.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Cuántos regímenes hay?"
   },
   {
    "id": "uit-2026",
@@ -176,7 +196,8 @@
    ],
    "texto": "La UIT de 2026 vale S/ 5 500 (Decreto Supremo N.º 301-2025-EF). Con ese valor, 1700 UIT equivalen a S/ 9 350 000.",
    "fuente": "Decreto Supremo N.º 301-2025-EF (El Peruano)",
-   "url": "https://busquedas.elperuano.pe/dispositivo/NL/2469116-1"
+   "url": "https://busquedas.elperuano.pe/dispositivo/NL/2469116-1",
+   "titulo": "¿Cuánto vale la UIT?"
   },
   {
    "id": "dj-anual",
@@ -187,18 +208,20 @@
    ],
    "texto": "La declaración jurada anual de renta no se presenta en el Nuevo RUS ni en el RER; sí se presenta en el RMT y en el Régimen General.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Quién presenta declaración anual?"
   },
   {
    "id": "cronograma",
    "claves": [
     "cronograma cronogramas calendario",
     "vence vencen venci vencimiento vencimientos fecha fechas plazo",
-    "ultimo digito ruc declarar declarara multa pagar sunat"
+    "ultimo digito ruc declarar declarara"
    ],
    "texto": "Las obligaciones mensuales vencen en una fecha que depende del último dígito de tu RUC. Mira la pestaña Fechas para ver las próximas fechas de vencimiento del cronograma 2026.",
    "fuente": "SUNAT, Cronograma de obligaciones mensuales 2026",
-   "url": "https://www.sunat.gob.pe/orientacion/cronogramas/2026/cObligacionMensual2026.html"
+   "url": "https://www.sunat.gob.pe/orientacion/cronogramas/2026/cObligacionMensual2026.html",
+   "titulo": "¿Cuándo vence mi declaración?"
   },
   {
    "id": "activos-fijos",
@@ -209,7 +232,8 @@
    ],
    "texto": "El valor de los activos fijos, sin contar predios ni vehículos, puede llegar hasta S/ 70 000 en el Nuevo RUS y hasta S/ 126 000 en el RER. En el RMT y el Régimen General no hay límite.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Cuánto pueden valer mis equipos?"
   },
   {
    "id": "trabajadores",
@@ -220,7 +244,8 @@
    ],
    "texto": "El RER admite hasta 10 trabajadores por turno. En el Nuevo RUS, el RMT y el Régimen General no hay límite de trabajadores.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
-   "url": "https://www.gob.pe/280"
+   "url": "https://www.gob.pe/280",
+   "titulo": "¿Cuántos trabajadores puedo tener?"
   },
   {
    "id": "ruc-requisitos",
@@ -231,7 +256,8 @@
    ],
    "texto": "Para sacar tu RUC como persona natural por internet necesitas tu DNI, tu número de celular y correo, la fecha de inicio de tu negocio, tu domicilio fiscal (el de tu DNI), tu actividad económica principal (lista CIIU) y el régimen que elegiste. En persona se pide el DNI y el Formulario 2119 completo.",
    "fuente": "SUNAT: Inscripción en el RUC, persona natural (gob.pe)",
-   "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural"
+   "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural",
+   "titulo": "¿Qué necesito para sacar el RUC?"
   },
   {
    "id": "ruc-pasos",
@@ -242,7 +268,8 @@
    ],
    "texto": "Por internet: abre la App Personas SUNAT en tu celular, entra a Sunat Virtual con tu DNI, escanea el código QR y valida tus huellas dactilares, declara los datos que piden y genera tu Clave SOL. SUNAT te envía la constancia a tu correo. En persona: ve al Centro de Servicios al Contribuyente más cercano con tus requisitos y pide tu Clave SOL.",
    "fuente": "SUNAT: Inscripción en el RUC, persona natural (gob.pe)",
-   "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural"
+   "url": "https://www.gob.pe/284-inscripcion-a-ruc-persona-natural",
+   "titulo": "¿Cómo saco el RUC por internet?"
   },
   {
    "id": "cual-conviene",
@@ -254,7 +281,8 @@
    "texto": "Depende de tu negocio. Como guía: el Nuevo RUS conviene si eres persona natural, vendes hasta S/ 8 000 al mes y tus clientes no te piden factura (pagas una cuota fija de S/ 20 o S/ 50). El RER conviene si necesitas dar facturas y vendes hasta S/ 525 000 al año. El RMT, si vendes más o tu actividad no puede estar en el RER. El Régimen General es para negocios grandes.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
    "url": "https://www.gob.pe/280",
-   "accion": "regimen"
+   "accion": "regimen",
+   "titulo": "¿Qué régimen me conviene?"
   },
   {
    "id": "nrus-o-rer",
@@ -265,7 +293,8 @@
    "texto": "En el Nuevo RUS pagas una cuota fija de S/ 20 o S/ 50 al mes que reemplaza al IGV y a la renta, pero solo das boletas y tickets y puedes vender hasta S/ 8 000 al mes. En el RER puedes dar facturas y vender hasta S/ 525 000 al año, pero cada mes pagas el IGV (18 %) más el 1,5 % de tus ingresos y llevas registro de compras y ventas. Si tus clientes te piden factura o vendes más de S/ 8 000 al mes, te conviene el RER; si no, el Nuevo RUS suele ser lo más simple.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
    "url": "https://www.gob.pe/280",
-   "accion": "regimen"
+   "accion": "regimen",
+   "titulo": "¿Nuevo RUS o RER?"
   },
   {
    "id": "ruc-o-regimen",
@@ -277,29 +306,32 @@
    "texto": "El RUC no es un régimen: es tu número de contribuyente (Registro Único de Contribuyentes) y todo negocio formal lo necesita. El Nuevo RUS (NRUS) es uno de los cuatro regímenes en los que te inscribes con ese RUC. Así que no eliges entre RUC y NRUS: sacas tu RUC y eliges tu régimen. Si quisiste decir RER: el Nuevo RUS te conviene si vendes hasta S/ 8 000 al mes y tus clientes no te piden factura; si necesitas dar facturas o vendes más, te conviene el RER o el RMT.",
    "fuente": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
    "url": "https://www.gob.pe/280",
-   "accion": "regimen"
+   "accion": "regimen",
+   "titulo": "¿El RUC es un régimen?"
   },
   {
    "id": "declarar-tarde",
    "claves": [
-    "declarar declaracion declaraciones presentar presente presento tarde atraso atrasado fuera plazo vencido vencida olvide omiti tiempo",
+    "declarar declaracion declaraciones presentar presente presento tarde atraso atrasado vencido vencida olvide omiti tiempo",
     "multa multas sancion sanciones infraccion castigo pasa",
     "gradualidad rebaja descuento"
    ],
    "texto": "No presentar tu declaración mensual a tiempo es una infracción con multa de 1 UIT o media UIT, según tu régimen (en 2026: S/ 5 500 o S/ 2 750). Pero hay rebaja: si estás en el RER, el RMT o el Régimen General, vendiste hasta 150 UIT el año anterior y presentas la declaración antes de que SUNAT te notifique, la rebaja es del 100 %: no pagas multa. Si ya te notificaron, la rebaja es menor. Por eso, si se te pasó la fecha, declara cuanto antes.",
    "fuente": "SUNAT: Resolución de Superintendencia 007-2025/SUNAT (gradualidad de la multa)",
-   "url": "https://www.sunat.gob.pe/legislacion/superin/2025/000007-2025.pdf"
+   "url": "https://www.sunat.gob.pe/legislacion/superin/2025/000007-2025.pdf",
+   "titulo": "¿Qué pasa si declaro tarde?"
   },
   {
    "id": "pagar-tarde",
    "claves": [
-    "pago pagar pague pagas pagado tarde atraso atrasado fuera plazo vencido vencida tiempo",
+    "pago pagar pague pagas pagado tarde atraso atrasado vencido vencida tiempo",
     "interes intereses moratorio tim mora pasa",
     "igv renta cuota deuda"
    ],
    "texto": "Si pagas después de la fecha de vencimiento, tu deuda genera intereses moratorios por cada día de atraso: la Tasa de Interés Moratorio (TIM) es de 0,9 % al mes para deudas en soles. Mientras antes pagues, menos intereses. Desde 2024, a las multas no se les cobra la TIM sino el interés legal.",
    "fuente": "SUNAT: Tasa de Interés Moratorio (TIM)",
-   "url": "https://www.sunat.gob.pe/indicestasas/tim.html"
+   "url": "https://www.sunat.gob.pe/indicestasas/tim.html",
+   "titulo": "¿Qué pasa si pago tarde?"
   }
  ]
 }

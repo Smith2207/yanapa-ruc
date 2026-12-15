@@ -1,0 +1,173 @@
+{
+ "nota": "Casos con respuesta conocida. Los usan tests/run-tests.js y la pantalla /ia, para que sean exactamente los mismos.",
+ "regimen": [
+  {
+   "id": "bodega",
+   "titulo": "Bodega",
+   "detalle": "Persona natural, vende S/ 4 500 y compra S/ 4 000 al mes, solo a consumidores finales",
+   "hechos": {"tipo_persona": "natural", "ventas_mes": 4500, "compras_mes": 4000, "pide_factura": "no"},
+   "espera": "NRUS",
+   "categoria": 1,
+   "cuota": 20,
+   "salida": "Nuevo RUS, categoría 1 (S/ 20)"
+  },
+  {
+   "id": "artesano",
+   "titulo": "Artesano",
+   "detalle": "Persona natural, vende S/ 7 000 al mes y las agencias de turismo le piden factura",
+   "hechos": {"tipo_persona": "natural", "ventas_mes": 7000, "pide_factura": "si"},
+   "espera": "RER_RMT",
+   "salida": "RER o RMT"
+  },
+  {
+   "id": "ferreteria",
+   "titulo": "Ferretería",
+   "detalle": "Persona natural, vende S/ 30 000 al mes, 4 trabajadores",
+   "hechos": {"tipo_persona": "natural", "ventas_mes": 30000, "trabajadores": 4},
+   "espera": "RER_RMT",
+   "salida": "RER o RMT"
+  },
+  {"id": "empresa", "titulo": "Empresa SAC", "detalle": "Persona jurídica, vende S/ 80 000 al mes", "hechos": {"tipo_persona": "juridica", "ventas_mes": 80000}, "espera": "RMT", "salida": "RMT"}
+ ],
+ "riesgo": [
+  {
+   "id": "creciendo",
+   "titulo": "Nuevo RUS que crece",
+   "detalle": "Vende S/ 7 600 al mes y crece 10 % cada mes",
+   "regimen": "NRUS",
+   "ventas": 7600,
+   "crecimiento": 10,
+   "espera": "alto",
+   "salida": "Riesgo alto"
+  }
+ ],
+ "cronograma": {
+  "Ene-2026": ["2026-02-16", "2026-02-17", "2026-02-18", "2026-02-18", "2026-02-19", "2026-02-19", "2026-02-20", "2026-02-20", "2026-02-23", "2026-02-23"],
+  "Dic-2026": ["2027-01-18", "2027-01-19", "2027-01-20", "2027-01-20", "2027-01-21", "2027-01-21", "2027-01-22", "2027-01-22", "2027-01-25", "2027-01-25"]
+ },
+ "preguntas": [
+  ["¿Cuál es el límite de ventas del Nuevo RUS?", "nrus-limites"],
+  ["¿Qué comprobantes puedo emitir en el Nuevo RUS?", "nrus-comprobantes"],
+  ["¿Puedo dar factura si estoy en el NRUS?", "nrus-comprobantes"],
+  ["¿Cuánto es la cuota del Nuevo RUS categoría 1?", "nrus-categorias"],
+  ["¿Una empresa SAC puede estar en el Nuevo RUS?", "nrus-persona"],
+  ["¿Hasta cuánto puedo vender en el RER?", "rer-limites"],
+  ["¿Cuántos trabajadores puedo tener en el RER?", "trabajadores"],
+  ["¿Qué comprobantes emite el Régimen Especial de Renta?", "rer-comprobantes"],
+  ["¿Qué es el Régimen MYPE Tributario?", "rmt"],
+  ["¿Hasta cuántas UIT de ingresos puedo tener en el RMT?", "rmt"],
+  ["¿Cuánto vale la UIT en 2026?", "uit-2026"],
+  ["¿Qué régimen es mejor para una persona natural con negocio?", "regimenes"],
+  ["¿Cuántos regímenes tributarios hay?", "regimenes"],
+  ["¿Qué es el Régimen General?", "rg"],
+  ["¿Tengo que presentar declaración jurada anual si estoy en el RER?", "dj-anual"],
+  ["¿Cuándo vence mi declaración según el último dígito del RUC?", "cronograma"],
+  ["¿Cuál es el cronograma de vencimientos de SUNAT?", "cronograma"],
+  ["¿Cuál es el límite de activos fijos en el RER?", "activos-fijos"],
+  ["¿Cuántos trabajadores puedo tener en el Nuevo RUS?", "trabajadores"],
+  ["¿El Nuevo RUS da derecho a crédito fiscal?", "nrus-comprobantes"]
+ ],
+ "fueraDeTema": ["¿Cuál es la capital de Francia?", "Dame una receta de ceviche", "¿Quién ganó el último partido de la selección?", "¿Cómo se prepara una pizza?", "¿Qué clima hará mañana en Puno?"],
+ "nuevas": [
+  {
+   "id": "ajuste",
+   "titulo": "Preguntas nuevas usadas para ajustar el buscador",
+   "preguntas": [
+    ["hasta cuanto puedo vender si soy nuevo rus", ["nrus-limites", "nrus-categorias"]],
+    ["un cliente quiere factura y yo estoy en el rus que hago", ["nrus-comprobantes", "nrus-o-rer"]],
+    ["cuanto se paga al mes en el rus", ["nrus-categorias"]],
+    ["mi empresa es una EIRL, entra al nuevo rus?", ["nrus-persona"]],
+    ["vendo verduras en el mercado, pago cuota?", ["nrus-especial"]],
+    ["cual es el tope de ventas anual del régimen especial", ["rer-limites"]],
+    ["en el rer puedo dar boletas y facturas?", ["rer-comprobantes"]],
+    ["qué porcentaje de renta pago en el régimen especial", ["rer-impuestos"]],
+    ["soy abogado, puedo acogerme al RER?", ["rer-actividades"]],
+    ["que es el mype tributario", ["rmt"]],
+    ["cuanto es el pago a cuenta en el mype tributario", ["rmt-impuestos"]],
+    ["que me sale mas barato, especial o mype?", ["rer-o-rmt"]],
+    ["para quien es el regimen general", ["rg", "rg-impuestos"]],
+    ["cuanto paga de renta el regimen general", ["rg-impuestos"]],
+    ["que tipos de regimen existen en el peru", ["regimenes"]],
+    ["cuanto es una UIT este año", ["uit-2026"]],
+    ["debo hacer la declaracion anual si soy nuevo rus", ["dj-anual"]],
+    ["mi ruc termina en 3, cuando me toca declarar", ["cronograma"]],
+    ["mis maquinas valen 90 mil soles, puedo estar en el rus?", ["activos-fijos"]],
+    ["tengo 12 empleados en que régimen entro", ["trabajadores"]],
+    ["que documentos llevo para sacar ruc", ["ruc-requisitos", "ruc-pasos"]],
+    ["se puede sacar el ruc desde el celular", ["ruc-pasos"]],
+    ["no se cual regimen escoger para mi tienda", ["cual-conviene"]],
+    ["el ruc y el rus es lo mismo?", ["ruc-o-regimen"]],
+    ["se me pasó la fecha de declarar, que hago", ["declarar-tarde"]],
+    ["cuanto interes me cobran si pago despues", ["pagar-tarde"]],
+    ["puedo contratar trabajadores en el nuevo rus", ["trabajadores"]],
+    ["cuando me multa la sunat por no declarar", ["declarar-tarde"]],
+    ["mi bodega vende poco, que categoria soy", ["nrus-categorias"]],
+    ["puedo usar las facturas de compra para bajar el igv en el rus", ["nrus-comprobantes"]]
+   ],
+   "fuera": [
+    "cuanto cuesta un pasaje a lima",
+    "como saco mi dni",
+    "que bono da el gobierno este mes",
+    "quien es el presidente",
+    "ayudame con mi tarea de matematicas",
+    "donde compro mercaderia barata",
+    "como hago una pagina web",
+    "cuanto esta el dolar hoy",
+    "como cuido a mis alpacas del frio",
+    "recomiendame una pelicula",
+    "como abro una cuenta en el banco",
+    "a que hora abre el mercado de juliaca"
+   ]
+  },
+  {
+   "id": "control",
+   "titulo": "Preguntas nuevas de control, no usadas para ajustar",
+   "preguntas": [
+    ["cual es el maximo que puedo facturar en el rus", ["nrus-limites"]],
+    ["en el nuevo rus solo doy boletas?", ["nrus-comprobantes"]],
+    ["la cuota del rus es 20 o 50 soles", ["nrus-categorias"]],
+    ["somos una SRL y queremos el nuevo rus", ["nrus-persona"]],
+    ["vendo papa y quinua en la feria, hay categoria especial?", ["nrus-especial"]],
+    ["cuanto puedo ganar al año en el especial", ["rer-limites"]],
+    ["el régimen especial me deja emitir factura electronica?", ["rer-comprobantes"]],
+    ["cuanto pago mensualmente si estoy en rer", ["rer-impuestos"]],
+    ["que negocios estan prohibidos en el rer", ["rer-actividades"]],
+    ["explicame el regimen mype", ["rmt"]],
+    ["en el rmt que impuestos se pagan", ["rmt-impuestos"]],
+    ["me conviene mas el rmt o el rer", ["rer-o-rmt"]],
+    ["el regimen general tiene tope de ventas?", ["rg"]],
+    ["impuesto a la renta del regimen general cuanto es", ["rg-impuestos"]],
+    ["cuales son los regimenes de la sunat", ["regimenes"]],
+    ["a cuanto esta la unidad impositiva tributaria", ["uit-2026"]],
+    ["en el rmt tengo que hacer declaracion jurada anual", ["dj-anual"]],
+    ["donde veo las fechas para declarar segun mi ruc", ["cronograma"]],
+    ["cuanto pueden valer mis equipos en el regimen especial", ["activos-fijos"]],
+    ["maximo de empleados en el regimen especial", ["trabajadores"]],
+    ["que necesito para inscribirme al ruc", ["ruc-requisitos"]],
+    ["como me inscribo en el ruc por internet paso a paso", ["ruc-pasos"]],
+    ["recien empiezo mi negocio, que regimen me recomiendas", ["cual-conviene"]],
+    ["nuevo rus o especial, cual elijo", ["nrus-o-rer"]],
+    ["para que sirve el ruc", ["ruc-o-regimen"]],
+    ["declare fuera de plazo, me van a multar?", ["declarar-tarde"]],
+    ["que pasa si pago la cuota con retraso", ["pagar-tarde"]],
+    ["puedo estar en el nuevo rus si compro 10 mil al mes", ["nrus-limites"]],
+    ["como rebajo la multa por no presentar mi declaracion", ["declarar-tarde"]],
+    ["que interes cobra sunat por deuda vencida", ["pagar-tarde"]]
+   ],
+   "fuera": [
+    "cuanto cobra un contador en juliaca",
+    "como saco un prestamo para mi negocio",
+    "que hago si me robaron la mercaderia",
+    "cuanto es el sueldo minimo",
+    "como llego a la plaza de armas",
+    "que vitaminas tomo para la gripe",
+    "como vendo por tiktok",
+    "cuanto paga de luz una tienda",
+    "a que hora sale el bus a cusco",
+    "como hago un pastel de quinua",
+    "quien gano la tinka",
+    "donde queda la posta medica"
+   ]
+  }
+ ]
+}

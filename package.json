@@ -1,6 +1,6 @@
 {
   "name": "yanapa-ruc",
-  "version": "7.0.0",
+  "version": "9.0.0",
   "private": true,
   "description": "Asistente tributario para emprendedores y MYPES de Puno",
   "scripts": {

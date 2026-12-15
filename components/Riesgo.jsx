@@ -160,6 +160,7 @@ export default function Riesgo() {
               <Barras titulo={'Cuánto del límite usas (' + Math.round(res.usoPct) + ' %)'} grados={res.gradosUso} maximo={maxGrado(res.gradosUso)} />
               <Barras titulo={'Cuánto crecen tus ventas (' + g + ' % al mes)'} grados={res.gradosCrec} maximo={maxGrado(res.gradosCrec)} />
               <Barras titulo="Riesgo resultante" grados={res.grados} maximo={res.nivel} />
+              <p><a href="/ia#difusa">Ver las reglas difusas en vivo</a></p>
             </Acordeon>
             <Boton variante="secundario" onClick={() => ir('regimen')}>Revisar mi régimen</Boton>
           </>

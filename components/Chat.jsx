@@ -35,6 +35,12 @@ export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, 
                   {(m.resp.acciones || []).map((a, i) => accion(a, m, i))}
                   <Escuchar texto={m.resp.texto} />
                 </div>
+                {m.resp.parecidas?.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-sm text-ink-2">¿O buscabas esto?</span>
+                    {m.resp.parecidas.map((p) => <button key={p.id} type="button" onClick={() => enviar(p.titulo)} className="min-h-10 rounded-full border border-line px-3 py-1.5 text-left text-sm font-semibold text-brand hover:border-brand cursor-pointer">{p.titulo}</button>)}
+                  </div>
+                )}
                 {m.resp.opinion && <Opinion tipo="respuesta" clave={m.resp.opinion} className="border-t border-line pt-2" />}
               </div>
             </motion.div>

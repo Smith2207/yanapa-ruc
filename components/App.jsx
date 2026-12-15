@@ -11,6 +11,7 @@ import Preguntar from './Preguntar';
 import Contador from './Contador';
 import Asesor from './Asesor';
 import { PlanesContenido } from './Planes';
+import { Logo } from './Logo';
 import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
 import { fechaCorta } from '@/lib/util';
@@ -39,22 +40,6 @@ function Progreso() {
   const { scrollYProgress } = useScroll();
   const x = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
   return <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-brand to-accent" style={{ scaleX: x }} />;
-}
-
-function Logo() {
-  return (
-    <a href="./" className="flex items-center gap-2.5 no-underline text-ink" aria-label="Yanapa RUC, ir al inicio">
-      <svg viewBox="0 0 64 64" className="size-9 rounded-xl" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0b1f3a" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient></defs>
-        <rect width="64" height="64" rx="16" fill="url(#lg)" />
-        <path d="M12 50V41h10v-9h10v-9h10v-7h10v34z" fill="#fff" fillOpacity=".22" />
-        <path d="M42 50V23h10v27z" fill="#2bd4c5" />
-        <path d="M32 50V32h10v18z" fill="#fff" fillOpacity=".8" />
-        <path d="M22 50v-9h10v9z" fill="#fff" fillOpacity=".5" />
-      </svg>
-      <span className="font-display text-xl font-extrabold tracking-tight">Yanapa <span className="text-brand">RUC</span></span>
-    </a>
-  );
 }
 
 function Esqueleto() {
@@ -193,6 +178,7 @@ export default function App() {
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
           <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
           <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no.</p>
+          <p className="text-sm"><a href="/ia">Mira cómo decide Yanapa, paso a paso</a></p>
           {listo && instalar.evento && (
             <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
               onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>
