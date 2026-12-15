@@ -9,8 +9,8 @@ export const PLANES = [
   { nombre: 'Orientación', precio: 'Gratis, siempre', para: 'Para cualquier emprendedor',
     incluye: ['Qué régimen te corresponde y por qué', 'Qué comprobantes emitir', 'Riesgo de pasar el límite', 'Fechas con aviso en tu calendario', 'Preguntas con fuente oficial', 'Guía para sacar tu RUC'] },
   { nombre: 'Mi contador', precio: 'Gratis durante el piloto', para: 'Para quien quiere que lo acompañen cada mes',
-    incluye: ['Piloto automático: registras ventas y compras y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tareas del mes con fecha límite', 'Historial de tus meses pagados', 'Respuestas con tus números'],
-    luego: ['Avisos por WhatsApp o correo', 'Leer tus comprobantes electrónicos', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
+    incluye: ['Piloto automático: registras ventas y compras y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tus ventas y compras, comparadas con las de SUNAT', 'Tareas del mes con fecha límite', 'Historial de tus meses pagados', 'Respuestas con tus números'],
+    luego: ['Avisos por WhatsApp o correo', 'Copia de seguridad de tus meses', 'Leer tus comprobantes electrónicos', 'Preparar tu declaración anual', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
   { nombre: 'Modo asesor', precio: 'Gratis durante el piloto', para: 'Para contadores, municipalidades y cámaras de comercio',
     incluye: ['Hasta 40 negocios a la vez', 'Régimen, riesgo y fecha de cada uno', 'Descarga en Excel e impresión'],
     luego: ['Guardar la cartera con una cuenta', 'Avisos a tus clientes', 'Tu logo en los reportes'] }

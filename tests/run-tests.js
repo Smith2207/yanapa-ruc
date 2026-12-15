@@ -500,6 +500,49 @@ prueba('Tareas del mes: incluyen la fecha límite y la forma de pago correcta de
   });
 });
 
+prueba('SIRE: los registros vencen un día hábil antes que la declaración, del 10.º al 16.º (R.S. 281-2022, Anexo II)', () => {
+  // Feriados nacionales de 2026 que caen antes de algún vencimiento del mes, contados aparte del cronograma
+  const FERIADOS = ['2026-01-01', '2026-04-02', '2026-04-03', '2026-05-01', '2026-06-29', '2026-07-23', '2026-07-28', '2026-07-29', '2026-08-06', '2026-10-08', '2026-12-08', '2026-12-09', '2026-12-25', '2027-01-01'];
+  const habil = (mes, n) => {
+    const d = new Date(mes + '-01T00:00:00Z');
+    for (let k = 0; ; d.setUTCDate(d.getUTCDate() + 1)) {
+      const iso = d.toISOString().slice(0, 10);
+      if (d.getUTCDay() % 6 && !FERIADOS.includes(iso) && ++k === n) return iso;
+    }
+  };
+  const orden = [0, 1, 2, 4, 6, 8];
+  cronograma.datos.periodos.forEach((p) => {
+    const a = Number(p.periodo.slice(0, 4)), m = Number(p.periodo.slice(5));
+    const mes = m === 12 ? (a + 1) + '-01' : a + '-' + String(m + 1).padStart(2, '0');
+    orden.forEach((d, i) => {
+      igual(cronograma.fechaRegistros(d, p.periodo), habil(mes, 10 + i), p.periodo + ' dígito ' + d);
+      igual(cronograma.fecha(d, p.etiqueta), habil(mes, 11 + i), 'declaración ' + p.periodo + ' dígito ' + d);
+    });
+  });
+  igual(cronograma.fechaRegistros(5, '2026-11'), '2026-12-21');
+});
+
+prueba('SIRE: va antes del 621 en las tareas, y no aparece en el Nuevo RUS', () => {
+  ['RER', 'RMT', 'RG', 'RER_RMT'].forEach((k) => {
+    const t = motor.tareas(k, 'martes 22 de diciembre', 'lunes 21 de diciembre').items;
+    const s = t.findIndex((x) => /SIRE/.test(x)), d = t.findIndex((x) => /^Declara y paga/.test(x));
+    cierto(s >= 0 && s < d && /hasta el lunes 21 de diciembre/.test(t[s]), 'orden y fecha en ' + k);
+  });
+  cierto(!/SIRE/.test(JSON.stringify([motor.tareas('NRUS', 'x', 'y'), motor.borrador('NRUS', { ventas: 4500, compras: 4000 })])), 'NRUS sin SIRE');
+});
+
+prueba('SIRE: comparar con SUNAT dice qué falta y cuánto IGV hay en juego', () => {
+  const tot = { ventas: 11800, comprasConFactura: 5900 };
+  cierto(motor.compararSunat(tot, { ventas: 11800, compras: 5900.5 }).coincide, 'redondeo de hasta S/ 1');
+  cierto(!motor.compararSunat(tot, { ventas: 11800, compras: null }).coincide, 'con un solo dato no da el visto bueno');
+  igual(motor.compararSunat(tot, { ventas: null, compras: null }).filas.length, 0);
+  const a = motor.compararSunat(tot, { ventas: 12980, compras: 4720 }).filas;
+  igual(a.map((x) => [x.estado, x.diferencia, x.igv]), [['falta', 1180, 180], ['sobra', -1180, 180]]);
+  const b = motor.compararSunat(tot, { ventas: 10620, compras: 7080 }).filas;
+  igual(b.map((x) => x.estado), ['sobra', 'falta']);
+  cierto(/proveedor/.test(a[1].texto) && /emitir/.test(b[0].texto), 'dice qué hacer');
+});
+
 const agente = Y.crearAgente(motor, cronograma, asistente);
 const rNrus = motor.evaluar({ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' });
 const ctxNrus = { perfil: { hechos: { tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' }, resultado: rNrus, digito: 5 }, hoy: '2026-12-05' };

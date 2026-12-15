@@ -9,7 +9,7 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 125 pruebas: deben salir todas en verde
+npm test            # 128 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
 npm run build       # páginas estáticas + la API /api/opinion
 npm run start       # sirve la versión compilada en http://localhost:3100
@@ -47,6 +47,13 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 9.2: el SIRE, antes de declarar
+
+- **Faltaba un paso:** en el RER, el RMT y el Régimen General, SUNAT pide presentar el registro de ventas y el de compras (SIRE) antes del Formulario 621. La app no lo decía. Ahora está en Mi contador, en las tareas, en Fechas, en el aviso del calendario y en Preguntar. En el Nuevo RUS no aparece.
+- **La fecha del SIRE:** vence un día hábil antes que la declaración (R.S. 281-2022, Anexo II). Una prueba la compara con un conteo aparte de días hábiles de 2026.
+- **Comparar con SUNAT:** la persona copia dos totales del SIRE y la app dice qué comprobante buscar y cuánto IGV hay en juego. Esos dos montos no se guardan.
+- `PLANES.md` ahora compara con sistemas similares y sus precios publicados.
 
 ## Versión 9.1: saldo de IGV a favor
 

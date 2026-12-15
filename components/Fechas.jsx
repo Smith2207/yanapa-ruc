@@ -1,7 +1,7 @@
 'use client';
 // 3. Fechas: cronograma oficial de SUNAT según el último dígito del RUC (RF-05).
 import { AnimatePresence, motion } from 'motion/react';
-import { Y, cronograma, crono } from '@/lib/datos';
+import { Y, cronograma, crono, reglas } from '@/lib/datos';
 import { MESES_CORTOS, ahoraUTC, cuando, descargar, fechaCorta, fechaLarga, hoyISO, partes } from '@/lib/util';
 import { Alerta, Boton, Escuchar, Fuente, Lista, Tarjeta, cx, resorte, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
@@ -10,12 +10,13 @@ import Acordeon from './Acordeon';
 export default function Fechas() {
   const { perfil, aviso } = useApp();
   const digito = perfil.digito;
+  const conSire = !perfil.resultado || perfil.resultado.regimen !== 'NRUS';
   const elegir = (d) => perfil.actualizar({ digito: d });
   const r = digito != null ? cronograma.proximos(digito, hoyISO(), 3) : null;
 
   const evento = (f) => ({
     uid: 'ruc' + digito + '-' + f.periodo, fecha: f.fecha, titulo: 'Vence tu declaración y pago mensual (SUNAT)',
-    descripcion: 'Período tributario ' + f.periodo + '. RUC terminado en ' + digito + '. Fuente: ' + crono.fuente + '. Es una orientación; confirma en SUNAT.'
+    descripcion: 'Período tributario ' + f.periodo + '. RUC terminado en ' + digito + (conSire ? '. Antes confirma tus registros en el SIRE, hasta el ' + fechaLarga(cronograma.fechaRegistros(digito, f.clave)) : '') + '. Fuente: ' + crono.fuente + '. Es una orientación; confirma en SUNAT.'
   });
   const ics = (nombre, lista) => { descargar(nombre, Y.crearICS(lista.map(evento), ahoraUTC()), 'text/calendar;charset=utf-8'); aviso('Archivo de calendario descargado'); };
 
@@ -64,6 +65,9 @@ export default function Fechas() {
                           <Boton onClick={() => ics('yanapa-vencimiento-' + p.fecha + '.ics', [p])}>Agregar a mi calendario (aviso 1 día antes)</Boton>
                           <Escuchar chico={false} texto={cuando(p.dias) + ': ' + fechaLarga(p.fecha) + '. Período tributario ' + p.periodo + '.'} />
                         </div>
+                        {conSire && (
+                          <p className="rounded-2xl bg-surface-2 p-4">Antes, confirma tus ventas y compras en el <strong>SIRE</strong> hasta el <strong>{fechaLarga(cronograma.fechaRegistros(digito, p.clave))}</strong>.{!perfil.resultado && ' No aplica al Nuevo RUS.'}</p>
+                        )}
                         {r.proximos.slice(1).map((f) => (
                           <div key={f.fecha} className="flex items-baseline justify-between gap-3 border-t border-line pt-3">
                             <span className="font-bold">{fechaLarga(f.fecha)}</span>
@@ -91,6 +95,7 @@ export default function Fechas() {
                 <Boton variante="secundario" onClick={() => { const f = r.todas.filter((x) => !x.pasada); if (f.length) ics('yanapa-vencimientos-ruc-' + digito + '.ics', f); }}>Descargar las fechas que faltan (.ics)</Boton>
               </Acordeon>
               <Fuente fuente={{ texto: crono.fuente, url: crono.url }} />
+              {conSire && <Fuente fuente={reglas.fuentes.sire_plazo} />}
               <p className="text-sm text-ink-2">Los buenos contribuyentes y las entidades del sector público tienen otras fechas.</p>
             </motion.div>
           )}

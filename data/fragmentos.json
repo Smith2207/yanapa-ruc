@@ -332,6 +332,18 @@
    "fuente": "SUNAT: Tasa de Interés Moratorio (TIM)",
    "url": "https://www.sunat.gob.pe/indicestasas/tim.html",
    "titulo": "¿Qué pasa si pago tarde?"
+  },
+  {
+   "id": "sire",
+   "claves": [
+    "sire rvie rce",
+    "registro registros electronico electronicos libro libros",
+    "ventas compras propuesta aceptar confirmar antes 621"
+   ],
+   "texto": "El SIRE es el sistema gratuito de SUNAT para tu registro de ventas y tu registro de compras. SUNAT te muestra una propuesta con tus comprobantes electrónicos y tú la aceptas, la completas o la reemplazas. Lo usan quienes están obligados a llevar esos registros en el RER, el RMT y el Régimen General. Hazlo antes de declarar: SUNAT pide haber presentado los dos registros para usar el Formulario 621.",
+   "fuente": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)",
+   "url": "https://sire.sunat.gob.pe/",
+   "titulo": "¿Qué es el SIRE?"
   }
  ]
 }

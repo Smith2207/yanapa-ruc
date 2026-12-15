@@ -3,6 +3,9 @@
   "actualizado": "2026-12-05",
   "aviso": "Es una orientación, la decisión es tuya o de tu contador.",
   "fuentes": {
+    "sire": { "texto": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)", "url": "https://sire.sunat.gob.pe/" },
+    "sire_621": { "texto": "SUNAT: ayuda del Formulario Virtual 621, requisitos", "url": "https://e-plataformaunica.sunat.gob.pe/app/recaudacion/tributaria/internet/html/archivos-ayuda/ayuda_621_igv_renta_mensual.pdf" },
+    "sire_plazo": { "texto": "SUNAT: R.S. 281-2022, Anexo II (plazo de los registros)", "url": "https://busquedas.elperuano.pe/dispositivo/NL/2136866-1" },
     "igv_saldo": {
       "texto": "SUNAT: Ley del IGV, artículo 25 (saldo a favor)",
       "url": "https://www.sunat.gob.pe/legislacion/igv/ley/capitul6.htm"
@@ -676,18 +679,21 @@
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
       "Anota tus compras y ventas en tus 2 registros.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
       "Declara y paga el IGV ({igv} %) y la renta ({rer_tasa} % de tus ventas sin IGV) con Declara Fácil 621 {hasta}."
     ],
     "RMT": [
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
       "Lleva tus libros contables según tus ingresos.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
       "Declara y paga el IGV ({igv} %) y el adelanto de renta ({rmt_cuenta_tasa} % de tus ventas sin IGV) con Declara Fácil 621 {hasta}.",
       "Guarda los comprobantes de tus gastos: en la declaración anual pagas según tu ganancia."
     ],
     "RG": [
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
       "Declara y paga el IGV ({igv} %) y el adelanto de renta mensual {hasta}.",
       "Trabaja con un contador: en el Régimen General presentas declaración anual y pagas {rg_renta} % de tu ganancia."
     ],
@@ -695,6 +701,7 @@
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
       "Elige entre RER y RMT con la comparación de “Mi régimen” (si ya estás inscrito, sigue en el tuyo).",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
       "Declara y paga el IGV ({igv} %) y la renta con Declara Fácil 621 {hasta}."
     ]
   },

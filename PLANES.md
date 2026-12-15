@@ -1,6 +1,34 @@
 # Yanapa RUC: niveles y modelo de suscripción (hipótesis para validar)
 
-> Estado: **propuesta, sin cobros ni cuentas en la app.** Hoy todo es gratis. Los niveles de abajo son una hipótesis para presentar en el curso y validar con personas reales antes de construir nada de pago. No hay datos de mercado detrás de los precios; están marcados como "por definir".
+> Estado: **propuesta, sin cobros ni cuentas en la app.** Hoy todo es gratis. Los precios de otros sistemas son los que publican sus páginas (revisadas el 14/12/2026). Los precios de Yanapa son una hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
+
+## Sistemas similares
+
+| Sistema | Qué hace bien | Precio publicado | Qué le falta para una bodega de Puno |
+|---|---|---|---|
+| [Emprender SUNAT](https://www.gob.pe/7355-acceder-a-aplicaciones-sunat) (Perú) | Emite boletas y facturas, muestra notificaciones | Gratis | En su descripción oficial no figura que recomiende un régimen ni que avise del límite |
+| [SIRE](https://sire.sunat.gob.pe/) de SUNAT (Perú) | Propone tus registros de ventas y compras y tu declaración del IGV | Gratis | Solo ve comprobantes electrónicos. No explica en simple qué revisar |
+| [Treinta](https://www.treinta.co/pe/) (Perú) | Ventas, gastos, inventario y deudas en el celular | Desde S/ 34.99 al mes | Su página de planes no ofrece régimen ni declaración |
+| [Nubefact](https://www.nubefact.com/precios) (Perú) | Facturación electrónica, hasta 500 comprobantes al mes | Desde S/ 70 al mes | Es para emitir, no para orientar |
+| [Alegra](https://www.alegra.com/peru/contabilidad/precios/) (Perú) | Contabilidad y facturación; el SIRE desde el plan Pyme | S/ 105 a S/ 353 al mes | Cuesta más que la cuota del Nuevo RUS (S/ 20 o S/ 50) |
+| [Heru](https://www.heru.app/) (México) | Calcula y presenta la declaración mensual, con contadores | Desde 249 pesos mexicanos al mes | Solo México |
+| [Mais MEI](https://apps.apple.com/br/app/mais-mei-abrir-mei-dasn-das/id1437671032) (Brasil) | Abre el negocio, genera el pago mensual y la declaración anual | App gratis; plan Plus 29 reales al mes | Solo Brasil |
+| [Keeper](https://www.keepertax.com/pricing) (EE. UU.) | Clasifica gastos y presenta impuestos | 20 dólares al mes o desde 199 al año | Solo EE. UU. |
+
+Como referencia de un contador, una [guía comercial](https://contabuzpro.com/blog/cuanto-cobra-contador-independiente-peru) estima en provincias de S/ 35 a S/ 90 al mes para el Nuevo RUS y de S/ 70 a S/ 180 para el RER. No es una tarifa oficial: falta preguntar los precios de Puno.
+
+### Qué se aprende
+
+1. **Mais MEI es el modelo más parecido:** la app es gratis y se paga por el acompañamiento. Ese orden también sirve aquí.
+2. **Los programas peruanos empiezan cuando ya sabes qué régimen tienes.** Yanapa empieza antes: dice cuál te toca, por qué y cuándo cambiar.
+3. **No conviene competir en facturación.** Emprender SUNAT ya la da gratis.
+4. **SUNAT ya propone la declaración.** El valor de Yanapa no es repetir la cuenta, es ayudar a entenderla y a revisar si está completa.
+
+### El plus de Yanapa
+
+- Explica la decisión con la regla y la norma. No pide la Clave SOL ni el RUC completo, y funciona sin señal.
+- Avisa meses antes de pasar el límite (lógica difusa).
+- **Nuevo en la 9.2:** recuerda el SIRE y compara lo que anotaste con lo que tiene SUNAT.
 
 ## Principio
 
@@ -14,10 +42,31 @@
 
 | Nivel | Para quién | Qué incluye | Precio |
 |---|---|---|---|
-| **Orientación** | Bodegas, mercados, artesanos, vendedores por redes, quien va a sacar su RUC | Régimen y comprobantes, riesgo de pasar el límite, fechas con aviso en el calendario, preguntas con fuente, guía para sacar el RUC, escuchar en voz alta, funciona sin señal | **Gratis, siempre** |
-| **Mi contador** (servicio opcional) | El emprendedor que quiere que lo acompañen cada mes | Hoy (piloto gratuito, pestaña "Mi contador"): recuerda su negocio si lo pide (solo en su dispositivo), le dice cuánto pagar este mes (cuota del Nuevo RUS, o IGV y renta), le arma las tareas del mes con su fecha límite y responde con sus números. Para cobrarlo haría falta: avisos por WhatsApp o correo, historial de meses con cuenta, revisión de comprobantes por foto y derivación a un contador humano en casos difíciles | **Por definir** (ver validación) |
-| **Asesor** | Contadores y estudios pequeños que llevan varios negocios | Hoy (piloto gratuito): pestaña Asesor con hasta 40 negocios, resumen, riesgo por cliente, próximo vencimiento de cada uno, descarga en Excel (.csv) e impresión. Para cobrar haría falta: guardar la cartera con cuenta (cifrada), avisos de vencimiento por WhatsApp o correo a los clientes, logo del estudio en los PDF | **Por definir** (ver validación) |
-| **Institucional** | Municipalidades, cámaras de comercio, universidades, incubadoras | Versión con su marca, capacitación a emprendedores, reportes **anónimos y agregados** (cuántos negocios cerca del límite, qué dudas son más frecuentes) y soporte | **Convenio o patrocinio anual, por definir** |
+| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE y la comparación con SUNAT | **S/ 0.** La orientación, siempre |
+| **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos por WhatsApp, copia automática de sus meses en una cuenta, leer los comprobantes electrónicos y preparar la declaración anual | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
+| **Con contador** | Quien tiene trabajadores, detracciones o una notificación | Todo lo de Plus y un contador colegiado de la zona que revisa y responde | Lo fija el contador. Yanapa cobraría una parte |
+| **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas y Excel. Después: cartera guardada, avisos a clientes y su logo | Por definir con 5 contadores |
+| **Institucional** | Municipalidades, cámaras, universidades | Versión con su marca, capacitación y reportes anónimos | Convenio anual, por definir |
+
+Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
+
+## En qué orden construirlo
+
+| Orden | Qué | Por qué en ese lugar | Qué necesita |
+|---|---|---|---|
+| 1 | Paso del SIRE y comparación con SUNAT | Sin eso, la guía para declarar estaba incompleta | Hecho en la 9.2 |
+| 2 | Entrevistas a 5 emprendedores y 5 contadores | Dicen si alguien pagaría y cuánto | Tiempo, nada de código |
+| 3 | Guardar y recuperar una copia de tus meses, en un archivo | Si se pierde el celular, hoy se pierde todo | Solo la app, gratis |
+| 4 | Declaración anual del RMT | La piden el RMT y el Régimen General | Reglas de SUNAT y revisión de un contador |
+| 5 | Leer la factura electrónica (archivo XML) | Evita escribir compra por compra | Solo la app; los datos no salen del celular |
+| 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Servidor, consentimiento y política de privacidad |
+| 7 | Contador de la zona dentro de la app | Cubre lo que Yanapa no calcula | Convenio con contadores colegiados |
+
+### Tres preguntas para las entrevistas
+
+1. ¿Cuánto pagas hoy para que te ayuden con SUNAT?
+2. ¿Qué es lo que más se te olvida o te preocupa cada mes?
+3. Si un aviso por WhatsApp te evitara una multa, ¿cuánto pagarías al mes?
 
 ## Qué no se va a hacer
 
@@ -36,7 +85,7 @@ Si el servicio llega a cobrarse, el paso natural es un servidor con un modelo de
 
 1. Preguntar a 5 contadores de Puno y Juliaca: cuánto cobran hoy por llevar un negocio pequeño al mes y cuántos negocios llevan.
 2. Medir cuánto tiempo les ahorra la pestaña Asesor en una cartera real de 10 negocios (con su permiso y con alias).
-3. Proponer un precio mensual **menor al valor de ese tiempo ahorrado** y pedirles su reacción: ¿lo pagarían?, ¿cuánto?
+3. Proponer al asesor un precio mensual **menor al valor de ese tiempo ahorrado** y pedirles su reacción: ¿lo pagarían?, ¿cuánto?
 4. Si menos de 3 de 5 dicen que pagarían, el nivel Asesor se queda gratis y se busca financiamiento institucional.
 
 ## Qué hace falta para cobrar de verdad (no está construido)

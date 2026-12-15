@@ -167,7 +167,7 @@ function Panel() {
       <Lista className="grid gap-5">
         <Declaracion periodo={periodo} setPeriodo={setPeriodo} porDeclarar={porDeclarar} reg={reg} regOriginal={r.regimen} regPago={regPago} setRegPago={setRegPago}
           entradas={entradas} totales={totales} manual={manual} setManual={setManual} />
-        <Tareas reg={r.regimen} fecha={fecha} />
+        <Tareas reg={r.regimen} fecha={fecha} registros={fecha && !nrus ? cronograma.fechaRegistros(perfil.digito, fecha.clave) : null} />
         <Tarjeta titulo="Pregúntale a tu contador">
           <Chat mensajes={mensajes} onPreguntar={preguntar} placeholder="Ej.: ¿cuánto pago este mes?" accion={accionAgente}
             sugerencias={['¿Cuánto pago este mes?', '¿Cuándo vence mi declaración?', '¿Me estoy pasando del límite?', '¿Qué comprobantes doy?']} />
@@ -350,7 +350,8 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
               {b.saldoFavor > 0 && <Alerta tono="info">Te queda un saldo a favor de IGV de {soles(b.saldoFavor)} para el próximo mes.</Alerta>}
               <ul className="grid list-disc gap-1 pl-5 text-sm text-ink-2">{b.liquidacion.notas.map((n) => <li key={n}>{n}</li>)}</ul>
 
-              <h3 className="text-lg font-extrabold">3. Declara y paga (5 minutos)</h3>
+              <h3 className="text-lg font-extrabold">3. Declara y paga</h3>
+              {!nrus && <CompararSunat key={periodo} tot={totales} limite={perfil.digito != null ? cronograma.fechaRegistros(perfil.digito, periodo) : null} />}
               <ol className="grid gap-2">
                 {b.pasos.map((x, i) => (
                   <li key={x} className="flex gap-3"><span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand-soft text-sm font-extrabold text-brand">{i + 1}</span><span>{x}</span></li>
@@ -370,8 +371,35 @@ function Declaracion({ periodo, setPeriodo, porDeclarar, reg, regOriginal, regPa
   );
 }
 
-function Tareas({ reg, fecha }) {
-  const t = motor.tareas(reg, fecha ? fechaSinAnio(fecha.fecha) : null);
+/* El SIRE va antes del 621. Aquí la persona escribe los dos totales que le muestra SUNAT y ve si cuadran.
+ * Son montos de paso: no se guardan. */
+function CompararSunat({ tot, limite }) {
+  const [v, setV] = useState('');
+  const [c, setC] = useState('');
+  const leer = (x) => { const n = x.trim() === '' ? null : numero(x); return n !== null && n >= 0 ? n : null; };
+  const r = motor.compararSunat(tot, { ventas: leer(v), compras: leer(c) });
+  return (
+    <div className="grid gap-3 rounded-2xl bg-surface-2 p-4">
+      <p><strong>Primero, el SIRE.</strong> SUNAT lo pide antes del 621. Confirma ahí tus ventas y compras{limite ? <> hasta el <strong>{fechaLarga(limite)}</strong></> : ', un día hábil antes de declarar'}.</p>
+      <Acordeon titulo="¿SUNAT tiene lo mismo que tú?">
+        <p className="text-sm text-ink-2">Copia los totales que te muestra el SIRE, con IGV.</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Campo id="mc-sire-v" etiqueta="Ventas según SUNAT" prefijo="S/" inputMode="decimal" placeholder="0" value={v} onChange={(e) => setV(e.target.value)} />
+          <Campo id="mc-sire-c" etiqueta="Compras según SUNAT" prefijo="S/" inputMode="decimal" placeholder="0" value={c} onChange={(e) => setC(e.target.value)} />
+        </div>
+        <div className="grid gap-2" aria-live="polite">
+          {r.coincide ? <Alerta tono="ok">Todo coincide. Ya puedes confirmar y declarar.</Alerta>
+            : r.filas.map((f) => <Alerta key={f.que} tono={f.estado === 'igual' ? 'ok' : 'aviso'}><strong>{f.que === 'ventas' ? 'Ventas' : 'Compras'}:</strong> {f.texto}</Alerta>)}
+        </div>
+      </Acordeon>
+      <p className="text-sm text-ink-2">Si empezaste hace poco, revisa en SUNAT desde qué mes te toca.</p>
+      <Fuente fuente={reglas.fuentes.sire} />
+    </div>
+  );
+}
+
+function Tareas({ reg, fecha, registros }) {
+  const t = motor.tareas(reg, fecha ? fechaSinAnio(fecha.fecha) : null, registros ? fechaSinAnio(registros) : null);
   const [hechas, setHechas] = useState({}); // solo en memoria
   const n = Object.values(hechas).filter(Boolean).length;
   const pct = t.items.length ? n / t.items.length : 0;

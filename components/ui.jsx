@@ -119,9 +119,9 @@ export function Campo({ id, etiqueta, ayuda, prefijo, sufijo, error, className, 
   return (
     <div className={cx('grid gap-1.5', className)}>
       {etiqueta && <label htmlFor={id} className="font-bold">{etiqueta}</label>}
-      <div className="flex items-center rounded-2xl border-2 border-line bg-surface focus-within:border-brand transition-colors overflow-hidden">
+      <div className="flex items-center rounded-2xl border-2 border-line bg-surface focus-within:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent transition-colors overflow-hidden">
         {prefijo && <span className="pl-4 font-bold text-ink-2">{prefijo}</span>}
-        <input id={id} autoComplete="off" size={1} className="w-0 flex-1 min-w-0 min-h-14 bg-transparent px-4 text-xl font-bold outline-none placeholder:text-ink-2/50" {...p} />
+        <input id={id} autoComplete="off" size={1} className="w-0 flex-1 min-w-0 min-h-14 bg-transparent px-4 text-xl font-bold outline-none! placeholder:text-ink-2/50" {...p} />
         {sufijo && <span className="pr-4 font-bold text-ink-2">{sufijo}</span>}
       </div>
       {ayuda && <p className="text-sm text-ink-2">{ayuda}</p>}
