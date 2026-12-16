@@ -9,11 +9,10 @@ export const PLANES = [
   { nombre: 'Orientación', precio: 'Gratis, siempre', para: 'Para cualquier emprendedor',
     incluye: ['Qué régimen te corresponde y por qué', 'Qué comprobantes emitir', 'Riesgo de pasar el límite', 'Fechas con aviso en tu calendario', 'Preguntas con fuente oficial', 'Guía para sacar tu RUC'] },
   { nombre: 'Mi contador', precio: 'Gratis durante el piloto', para: 'Para quien quiere que lo acompañen cada mes',
-    incluye: ['Anotas ventas y compras, y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tus montos, comparados con los de SUNAT', 'Tareas, fechas y meses pagados', 'Respuestas con tus números', 'Copia de seguridad en tu dispositivo'],
-    luego: ['Avisos por WhatsApp o correo', 'Leer tus comprobantes electrónicos', 'Preparar tu declaración anual', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
+    incluye: ['Anotas ventas y compras, y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tus montos, comparados con los de SUNAT', 'Tareas, fechas y meses pagados', 'Respuestas con tus números', 'Lee tus facturas y boletas electrónicas', 'Avisos por correo antes de cada fecha', 'Borrador de tu renta anual (RMT y Régimen General)', 'Copia de seguridad en tu dispositivo'],
+    luego: ['Avisos automáticos por WhatsApp', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
   { nombre: 'Modo asesor', precio: 'Gratis durante el piloto', para: 'Para contadores, municipalidades y cámaras de comercio',
-    incluye: ['Hasta 40 negocios a la vez', 'Régimen, riesgo y fecha de cada uno', 'Descarga en Excel e impresión'],
-    luego: ['Guardar la cartera con una cuenta', 'Avisos a tus clientes', 'Tu logo en los reportes'] }
+    incluye: ['Hasta 40 negocios a la vez', 'Régimen, riesgo y fecha de cada uno', 'Tu cartera guardada con tu correo', 'Mensaje listo para avisar a cada cliente', 'Descarga en Excel e impresión con tu logo'] }
 ];
 const RECOMIENDA = { emprendedor: 'Mi contador', empresa: 'Mi contador', contador: 'Modo asesor', solo: 'Orientación' };
 

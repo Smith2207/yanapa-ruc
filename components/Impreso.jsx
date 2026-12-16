@@ -5,9 +5,11 @@ import { fechaCorta, hoyISO } from '@/lib/util';
 
 const Renglon = ({ par: [nombre, valor], className }) => <tr className={className}><th scope="row">{nombre}</th><td>{valor}</td></tr>;
 
-export function Impreso({ hoja: h }) {
+// aparte: sale sola aunque la pantalla ya tenga otra hoja lista
+export function Impreso({ hoja: h, aparte }) {
   return createPortal(
-    <article className="impreso">
+    <article className={aparte ? 'impreso aparte' : 'impreso'}>
+      {h.logo && <img src={h.logo} alt="" className="logo" />}
       <p>Yanapa RUC · {fechaCorta(hoyISO())}</p>
       <h1>{h.titulo}</h1>
       {h.intro && <p>{h.intro}</p>}

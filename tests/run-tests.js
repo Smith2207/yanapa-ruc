@@ -904,10 +904,10 @@ prueba('RNF-06: sin señal: service worker con caché de la página y de cada ar
   cierto(/caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(/.test(sw), 'guarda cada archivo que se pide (scripts, estilos, tipografías)');
   cierto(/caches\.match\('\/'\)/.test(sw), 'sin señal, la navegación abre la página guardada');
   cierto(/serviceWorker\.register\('\/sw\.js'\)/.test(todoUI), 'la app registra el service worker');
-  // Las páginas siguen siendo estáticas: lo único que corre en el servidor es /api/opinion
+  // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos y la cuenta del asesor
   const rutasServidor = [];
   (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app'));
-  igual(rutasServidor, [path.join('app', 'api', 'opinion', 'route.js')]);
+  igual(rutasServidor.sort(), ['avisos', 'cartera', 'cron/avisos', 'cuenta', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
   cierto(/startsWith\('\/api\/'\)\) return/.test(sw), 'el service worker no guarda ni intercepta los votos');
   cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
 });
@@ -1505,5 +1505,142 @@ prueba('Preguntar: sugiere preguntas parecidas cuando hay otra respuesta cercana
   igual(asistente.responder('nuevo rus o rer').id, 'nrus-o-rer');
 });
 
-console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');
-process.exit(fallaron ? 1 : 0);
+console.log('\nComprobantes, renta anual, avisos y cuenta');
+
+const Lector = require('../lib/comprobantes.js');
+const AV = require('../lib/avisos.js')(Y, cronograma);
+const { deflateRawSync } = require('zlib');
+
+// Un comprobante con las etiquetas de SUNAT; las líneas también llevan ID, fecha y montos, y no deben confundirse
+const xmlDe = ({ raiz = 'Invoice', num = 'F001-12', fecha = '2026-11-05', tipo = '01', moneda = 'PEN', total = '118.00', igv = '18.00' } = {}) =>
+  '<?xml version="1.0" encoding="ISO-8859-1"?><!-- prueba --><' + raiz + ' xmlns="urn:x" xmlns:cac="a" xmlns:cbc="b"><ext:UBLExtensions><ext:UBLExtension><ds:Signature Id="S"/></ext:UBLExtension></ext:UBLExtensions>'
+  + '<cbc:UBLVersionID>2.1</cbc:UBLVersionID><cbc:ID>' + num + '</cbc:ID><cbc:IssueDate>' + fecha + '</cbc:IssueDate>' + (raiz === 'Invoice' ? '<cbc:InvoiceTypeCode listID="0101">' + tipo + '</cbc:InvoiceTypeCode>' : '')
+  + '<cbc:DocumentCurrencyCode>' + moneda + '</cbc:DocumentCurrencyCode><cac:Signature><cbc:ID>OTRO</cbc:ID></cac:Signature>'
+  + '<cac:TaxTotal><cbc:TaxAmount currencyID="PEN">' + igv + '</cbc:TaxAmount><cac:TaxSubtotal><cbc:TaxAmount currencyID="PEN">' + igv + '</cbc:TaxAmount><cac:TaxCategory><cac:TaxScheme><cbc:ID>1000</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:TaxSubtotal></cac:TaxTotal>'
+  + '<cac:LegalMonetaryTotal><cbc:PayableAmount currencyID="PEN">' + total + '</cbc:PayableAmount></cac:LegalMonetaryTotal>'
+  + '<cac:InvoiceLine><cbc:ID>1</cbc:ID><cbc:Description><![CDATA[Arroz > 5 kg]]></cbc:Description><cac:TaxTotal><cbc:TaxAmount>18.00</cbc:TaxAmount></cac:TaxTotal></cac:InvoiceLine></' + raiz + '>';
+const opciones = (x) => ({ tipo: 'venta', nrus: false, tasa: () => 18, igv: 18, hoy: '2026-12-16', cuentas: {}, totales: {}, ...x });
+const leidos = (...l) => l.map((o, i) => ({ nombre: i + '.xml', doc: Lector.leerXML(xmlDe(o)) }));
+
+prueba('Comprobantes: lee serie y número, fecha, total e IGV, y nada más', () => {
+  igual(Lector.leerXML(xmlDe()), { tipo: 'factura', numero: 'F001-12', fecha: '2026-11-05', moneda: 'PEN', total: 118, igv: 18, resta: false });
+  igual(Lector.leerXML(xmlDe({ tipo: '03', num: 'B001-7' })).tipo, 'boleta');
+  const nc = Lector.leerXML(xmlDe({ raiz: 'CreditNote', num: 'BC01-3' }));
+  igual([nc.tipo, nc.resta], ['boleta', true]);
+  igual(Lector.leerXML('<ar:ApplicationResponse xmlns:ar="x"></ar:ApplicationResponse>'), { aparte: true }, 'la constancia de SUNAT');
+});
+
+prueba('Comprobantes: rechaza lo que no es un comprobante, sin caerse', () => {
+  ['', 'hola', '<a><b></a>', '<Invoice></Invoice>', '<!DOCTYPE x [<!ENTITY a "b">]>' + xmlDe(), xmlDe({ tipo: '08' }), xmlDe({ total: '-5' }), xmlDe({ fecha: '2026-13-40' }), '<'.repeat(5000), null]
+    .forEach((x) => igual(Lector.leerXML(x), null, String(x).slice(0, 30)));
+});
+
+prueba('Comprobantes: cada uno va a su mes y lo que no calza se dice, no se suma', () => {
+  const r = Lector.preparar(leidos({}, {}, { num: 'F001-13', fecha: '2026-10-30' }, { num: 'F001-14', moneda: 'USD' }, { num: 'F001-15', igv: '0.00' }, { num: 'F001-16', fecha: '2026-12-17' }, { num: 'F001-17', fecha: '2025-10-01' })
+    .concat({ nombre: 'foto.xml', doc: null }, { nombre: 'R-1.xml', doc: { aparte: true } }), opciones({ totales: { '2026-10': { ventas: 5 } } }));
+  igual(r.meses, ['2026-10', '2026-11']);
+  igual([r.nuevas.length, r.repetidos, r.omitidos.length], [2, 1, 5]);
+  igual(r.reemplaza, ['2026-10'], 'avisa que reemplaza el total escrito');
+  ['soles', 'IGV', 'todavía no llega', 'más de un año', 'no es una factura'].forEach((x) => cierto(r.omitidos.some((o) => o.motivo.includes(x)), x));
+  igual(Lector.preparar(leidos({ igv: '0.00' }), opciones({ nrus: true })).nuevas.length, 1, 'en el Nuevo RUS no hay IGV aparte');
+  const otra = Lector.preparar(leidos({}), opciones({ cuentas: { '2026-11': [r.nuevas[0].entrada] } }));
+  igual([otra.nuevas.length, otra.repetidos], [0, 1], 'leer dos veces no duplica');
+});
+
+prueba('Comprobantes: una nota de crédito resta, también después de guardar y abrir la copia', () => {
+  const Copia = require('../lib/copia.js');
+  const r = Lector.preparar(leidos({}, { raiz: 'CreditNote', num: 'FC01-1', total: '59.00', igv: '9.00' }), opciones());
+  const cuentas = { '2026-11': r.nuevas.map((x) => x.entrada) };
+  igual(motor.totalesCuentas(cuentas['2026-11']).ventas, 59);
+  const d = Copia.limpiar({ hechos: { tipo_persona: 'natural', ventas_mes: 100 }, cuentas });
+  igual(motor.totalesCuentas(d.cuentas['2026-11']).ventas, 59);
+  igual(motor.totalesCuentas([{ tipo: 'venta', monto: 10, resta: true }]).ventas, 0, 'nunca baja de cero');
+});
+
+prueba('Renta anual: RMT 10 % hasta 15 UIT y 29,5 % el resto; RG 29,5 % de todo', () => {
+  // 300 000 - 180 000 = 120 000 → 82 500 × 10 % + 37 500 × 29,5 % = 19 312,50
+  const a = motor.anual('RMT', 2026, { ingresos: 300000, gastos: 180000, adelantos: 3000 });
+  igual([a.ganancia, a.impuesto, a.porPagar, a.aFavor], [120000, 19313, 16313, 0]);
+  igual(motor.anual('RG', 2026, { ingresos: 300000, gastos: 180000, adelantos: 40000 }).aFavor, 4600);
+  const p = motor.anual('RMT', 2026, { ingresos: 100, gastos: 500, adelantos: 20 });
+  igual([p.ganancia, p.impuesto, p.aFavor], [-400, 0, 20], 'con pérdida no hay impuesto');
+  cierto(motor.anual('RMT', 2026, { ingresos: 9350001, gastos: 0, adelantos: 0 }).general, 'más de 1 700 UIT: Régimen General');
+  igual([motor.anual('RER', 2026, { ingresos: 1, gastos: 0, adelantos: 0 }), motor.anual('RMT', 2027, { ingresos: 1, gastos: 0, adelantos: 0 }), motor.anual('RMT', 2026, { ingresos: 1, gastos: null, adelantos: 0 })], [null, null, null]);
+});
+
+prueba('Renta anual: parte de lo anotado; los adelantos son solo de meses marcados como pagados', () => {
+  const n = { reg: 'RMT', cuentas: {}, saldos: {}, totales: { '2025-12': { ventas: 11800, compras: 0 }, '2026-01': { ventas: 11800, compras: 5900 }, '2026-02': { ventas: 23600, compras: 0 } } };
+  const b = motor.baseAnual(n, 2026, { '2026-01': { declarado: true } });
+  igual([b.meses, Math.round(b.ingresos), b.compras, b.adelantos], [2, 30000, 5000, 100]);
+});
+
+prueba('Avisos: 3 días antes y 1 día antes; nunca fuera de ese rango', () => {
+  // Dígito 0: noviembre vence el 17 de diciembre de 2026
+  const en = (h) => { const t = AV.toca(0, h); return t && t.tipo; };
+  igual(['2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'].map(en), [null, 'pronto', 'pronto', 'ultimo', 'ultimo', null]);
+  igual(AV.hoyEnPeru(Date.parse('2026-12-17T02:00:00Z')), '2026-12-16', 'la fecha es la de Perú');
+});
+
+prueba('Avisos: el correo dice qué mes, hasta cuándo y cómo dejarlos; el texto ajeno no entra como código', () => {
+  const t = { ...AV.toca(0, '2026-12-14'), digito: 0, hoy: '2026-12-14' };
+  const m = AV.vence(t, false, 'https://x.pe', 'https://x.pe/avisos#baja=1');
+  ['noviembre', '17 de diciembre', 'SIRE', 'Clave SOL', '#baja=1'].forEach((x) => cierto(m.texto.includes(x) && m.html.includes(x), x));
+  cierto(!/SIRE/.test(AV.vence(t, true, '', '').texto), 'el Nuevo RUS no lleva SIRE');
+  cierto(AV.cartera([{ alias: '<img src=x>', ...t }], '').html.includes('&lt;img'), 'el nombre del negocio va escapado');
+});
+
+prueba('Avisos y cuenta: solo entra lo que está en la lista', () => {
+  igual(AV.pedido({ correo: ' Rosa@Correo.PE ', digito: 3, nrus: true, ruc: '1' }), { correo: 'rosa@correo.pe', digito: 3, nrus: true });
+  ['a@b', 'a@b.pe,c@d.pe', 'a@b.pe\nBcc: c@d.pe', 'a b@c.pe', '"x"@c.pe', null].forEach((c) => igual(AV.pedido({ correo: c, digito: 1, nrus: false }), null, String(c)));
+  igual(AV.negocios([{ alias: 'Rosa 20123456789', digito: '12', ventas: '<b>', tipo: 'x', dni: '1' }]), [{ alias: 'Rosa', digito: '', tipo: 'natural', ventas: '', compras: '', factura: '' }]);
+  igual(AV.negocios(Array(60).fill({})).length, 40);
+  igual([AV.logo('data:image/svg+xml;base64,AAAA'), AV.logo('https://x.pe/a.png')], [null, null]);
+  cierto(AV.logo('data:image/png;base64,AAAA'), 'PNG');
+});
+
+prueba('Avisos y cuenta: nada se activa al abrir un enlace, y de códigos y sesiones solo se guarda la huella', () => {
+  const pagina = leerTexto('components/ConfirmarAviso.jsx');
+  cierto(/onClick=\{hacer\}/.test(pagina) && (pagina.match(/pedir\(/g) || []).length === 1, 'solo con el botón');
+  const sql = leerTexto('db/migraciones/002_avisos_y_cuentas.sql').replace(/--.*/g, '');
+  cierto(!/\b(ip|dni|ruc|clave_sol|contrasena|password)\b/i.test(sql), 'sin columnas de más');
+  const s = leerTexto('lib/servidor.js');
+  cierto(/httpOnly: true/.test(s) && /sameSite: 'strict'/.test(s) && /import 'server-only'/.test(s), 'sesión protegida');
+  cierto(!/x-forwarded-for|user-agent/i.test(s + leerTexto('app/api/avisos/route.js') + leerTexto('app/api/cuenta/route.js')), 'no lee la IP ni el navegador');
+  igual(leer('vercel.json').crons, [{ path: '/api/cron/avisos', schedule: '0 13 * * *' }]);
+});
+
+prueba('Planes: lo que aún no existe se dice', () => {
+  const p = leerTexto('components/Planes.jsx');
+  igual(p.match(/luego: \[(.*)\]/)[1].split("', '").length, 3);
+  ['Avisos automáticos por WhatsApp', 'Presentar la declaración por ti', 'Un contador humano'].forEach((x) => cierto(p.includes(x), x));
+});
+
+// Un .zip con dos archivos: uno comprimido y otro sin comprimir
+function zipDe(archivos) {
+  const partes = [], indice = [];
+  let pos = 0;
+  archivos.forEach(([nombre, texto, metodo]) => {
+    const n = Buffer.from(nombre), d = metodo ? deflateRawSync(Buffer.from(texto)) : Buffer.from(texto), l = Buffer.alloc(30), c = Buffer.alloc(46);
+    l.writeUInt32LE(0x04034b50); l.writeUInt16LE(metodo, 8); l.writeUInt32LE(d.length, 18); l.writeUInt16LE(n.length, 26);
+    c.writeUInt32LE(0x02014b50); c.writeUInt16LE(metodo, 10); c.writeUInt32LE(d.length, 20); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(pos, 42);
+    partes.push(l, n, d); indice.push(c, n); pos += 30 + n.length + d.length;
+  });
+  const i = Buffer.concat(indice), f = Buffer.alloc(22);
+  f.writeUInt32LE(0x06054b50); f.writeUInt16LE(archivos.length, 10); f.writeUInt32LE(i.length, 12); f.writeUInt32LE(pos, 16);
+  return Buffer.concat(partes.concat(i, f));
+}
+const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => new Uint8Array(b).buffer });
+
+(async () => {
+  let r = null, malo = null;
+  try {
+    r = await Lector.leerArchivos([archivo('a.zip', zipDe([['x/f.xml', xmlDe(), 8], ['b.xml', xmlDe({ num: 'F001-13' }), 0], ['f.pdf', 'x', 0], ['bomba.xml', ' '.repeat(3000000), 8]])), archivo('s.xml', Buffer.from(xmlDe({ num: 'F001-14' })))]);
+    malo = await Lector.leerArchivos([archivo('roto.zip', Buffer.from('PK\x03\x04roto')), archivo('foto.jpg', Buffer.from([1, 2, 3]))]);
+  } catch (e) { r = r || e; }
+  prueba('Comprobantes: abre un .zip, salta lo que no es XML y corta un archivo inflado a propósito', () => {
+    igual(r.map((x) => x.doc && x.doc.numero), ['F001-12', 'F001-13', null, 'F001-14']);
+    igual(malo.map((x) => [x.nombre, x.doc]), [['roto.zip', null], ['foto.jpg', null]]);
+  });
+  console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');
+  process.exit(fallaron ? 1 : 0);
+})();

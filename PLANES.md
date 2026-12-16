@@ -1,6 +1,6 @@
 # Yanapa RUC: niveles y modelo de suscripción (hipótesis para validar)
 
-> Estado: **propuesta, sin cobros ni cuentas en la app.** Hoy todo es gratis. Los precios de otros sistemas son los que publican sus páginas (revisadas el 14/12/2026). Los precios de Yanapa son una hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
+> Estado: **propuesta, sin cobros en la app.** Solo el asesor puede abrir una cuenta, gratis. Hoy todo es gratis. Los precios de otros sistemas son los que publican sus páginas (revisadas el 14/12/2026). Los precios de Yanapa son una hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
 
 ## Sistemas similares
 
@@ -43,10 +43,10 @@ Como referencia de un contador, una [guía comercial](https://contabuzpro.com/bl
 
 | Nivel | Para quién | Qué incluye | Precio |
 |---|---|---|---|
-| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE, la comparación con SUNAT y la copia en un archivo | **S/ 0.** La orientación, siempre |
-| **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos por WhatsApp, copia automática de sus meses en una cuenta, leer los comprobantes electrónicos y preparar la declaración anual | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
+| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE, la comparación con SUNAT, leer comprobantes electrónicos, el borrador de la renta anual, avisos por correo y la copia en un archivo | **S/ 0.** La orientación, siempre |
+| **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos automáticos por WhatsApp y copia automática de sus meses en una cuenta | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
 | **Con contador** | Quien tiene trabajadores, detracciones o una notificación | Todo lo de Plus y un contador colegiado de la zona que revisa y responde | Lo fija el contador. Yanapa cobraría una parte |
-| **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas y Excel. Después: cartera guardada, avisos a clientes y su logo | Por definir con 5 contadores |
+| **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas, Excel, cartera guardada, mensaje listo para cada cliente y su logo | Por definir con 5 contadores |
 | **Institucional** | Municipalidades, cámaras, universidades | Versión con su marca, capacitación y reportes anónimos | Convenio anual, por definir |
 
 Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
@@ -58,9 +58,9 @@ Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
 | 1 | Paso del SIRE y comparación con SUNAT | Sin eso, la guía para declarar estaba incompleta | Hecho en la 9.2 |
 | 2 | Entrevistas a 5 emprendedores y 5 contadores | Dicen si alguien pagaría y cuánto | Tiempo, nada de código |
 | 3 | Guardar y recuperar una copia de tus meses, en un archivo | Si se pierde el celular, se pierde todo | Hecho en la 9.3 |
-| 4 | Declaración anual del RMT | La piden el RMT y el Régimen General | Reglas de SUNAT y revisión de un contador |
-| 5 | Leer la factura electrónica (archivo XML) | Evita escribir compra por compra | Solo la app; los datos no salen del celular |
-| 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Servidor, consentimiento y política de privacidad |
+| 4 | Declaración anual del RMT | La piden el RMT y el Régimen General | Borrador hecho en la 10.0. Falta que lo revise un contador |
+| 5 | Leer la factura electrónica (archivo XML) | Evita escribir compra por compra | Hecho en la 10.0; los archivos no salen del dispositivo |
+| 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Correo y cuenta de asesor, hechos en la 10.0. Falta WhatsApp y una política de privacidad |
 | 7 | Contador de la zona dentro de la app | Cubre lo que Yanapa no calcula | Convenio con contadores colegiados |
 
 ### Tres preguntas para las entrevistas
@@ -91,7 +91,7 @@ Si el servicio llega a cobrarse, el paso natural es un servidor con un modelo de
 
 ## Qué hace falta para cobrar de verdad (no está construido)
 
-- Un servidor y cuentas de usuario: hoy no hay ninguno y los datos no salen del dispositivo.
+- Cuentas para los emprendedores: hoy solo las tiene el asesor.
 - Un procesador de pagos peruano (por ejemplo Culqi o Niubiz) y apps de pago por billetera.
 - **Emitir comprobantes de pago por lo que se cobre.** Quien cobra necesita su propio RUC y su régimen tributario. Es decir, Yanapa tendría que usar su propia guía.
 - Política de privacidad y consentimiento para cualquier dato guardado fuera del dispositivo.
@@ -105,6 +105,6 @@ Mostrar este modelo como una diapositiva con la hipótesis y el plan de validaci
 | Idea | Por qué no ahora |
 |---|---|
 | Quechua y aymara | Es lo que más valor daría en Puno, pero necesita hablantes que validen cada frase. La propuesta ya descartó la plataforma de quechua por eso. |
-| Bot de WhatsApp con avisos de vencimiento | Requiere servidor, número de WhatsApp Business y consentimiento. Es el primer paso del nivel Asesor de pago. |
+| Bot de WhatsApp con avisos de vencimiento | Requiere un número de WhatsApp Business y pagar por mensaje. Desde la 10.0 hay avisos por correo. |
 | Foto del comprobante para revisarlo | Necesitaría reconocimiento de imágenes y datos de prueba que no hay. |
 | Notificaciones push en la app | Necesitan servidor; el archivo de calendario (.ics) cubre el aviso sin servidor. |

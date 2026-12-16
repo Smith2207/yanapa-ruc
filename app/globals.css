@@ -191,7 +191,9 @@ input[type="range"].deslizador::-moz-range-thumb { width: 22px; height: 22px; bo
 @media print {
   body { background: #fff; color: #000; }
   body:has(> .impreso) > :not(.impreso) { display: none !important; }
+  body:has(> .aparte) > .impreso:not(.aparte) { display: none !important; }
   .impreso { display: block; font-size: 10.5pt; line-height: 1.45; }
+  .impreso .logo { max-width: 48mm; max-height: 20mm; margin-bottom: 8pt; }
   .impreso h1 { margin: 2pt 0 4pt; font-size: 21pt; line-height: 1.15; }
   .impreso h2 { margin: 15pt 0 4pt; font-size: 12.5pt; break-after: avoid; }
   .impreso table { width: 100%; border-collapse: collapse; }

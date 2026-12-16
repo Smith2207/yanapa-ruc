@@ -133,6 +133,11 @@ export function Campo({ id, etiqueta, ayuda, prefijo, sufijo, error, enFila, cla
   );
 }
 
+// Un correo: letra normal y el teclado con @ del celular
+export function CampoCorreo({ onChange, ...p }) {
+  return <Campo etiqueta="Tu correo" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={120} placeholder="nombre@correo.com" onChange={(e) => onChange(e.target.value)} {...p} />;
+}
+
 export function Selector({ id, etiqueta, opciones, value, onChange, className }) {
   return (
     <div className={cx('grid min-w-0 gap-1.5', className)}>
@@ -164,8 +169,8 @@ export function Digitos({ valor, onElegir }) {
   );
 }
 
-// Casilla grande con tachado animado
-export function Casilla({ checked, onChange, children, disabled }) {
+// Casilla grande con tachado animado; plana: una preferencia, que no se tacha
+export function Casilla({ checked, onChange, children, disabled, plana }) {
   return (
     <label className={cx('flex items-start gap-3 rounded-2xl px-4 py-3 cursor-pointer transition-colors', checked ? 'bg-ok-soft' : 'bg-surface-2 hover:bg-brand-soft/60')}>
       <span className="relative mt-0.5 grid place-items-center">
@@ -174,7 +179,7 @@ export function Casilla({ checked, onChange, children, disabled }) {
           <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         </motion.svg>
       </span>
-      <span className={cx('transition-colors', checked && 'text-ink-2 line-through decoration-ok-solid/50')}>{children}</span>
+      <span className={cx('transition-colors', checked && !plana && 'text-ink-2 line-through decoration-ok-solid/50')}>{children}</span>
     </label>
   );
 }

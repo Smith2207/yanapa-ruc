@@ -1,7 +1,7 @@
 # Yanapa RUC
 
 Asistente tributario para emprendedores y MYPES de Puno (EST331 · Inteligencia Artificial · Unidad II).
-Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada en Vercel. Todo el razonamiento corre en el celular y funciona **sin señal** después de la primera visita; el servidor solo guarda los votos anónimos «¿Te sirvió?».
+Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada en Vercel. Todo el razonamiento corre en el celular y funciona **sin señal** después de la primera visita; el servidor solo guarda los votos anónimos «¿Te sirvió?» y, si la persona lo pide, los avisos por correo y la cartera del asesor.
 
 > Cambio respecto a la propuesta: la sección 7 había descartado Next.js por tiempo. En la versión 7 se adoptó para tener una interfaz moderna y animada; la lógica del sistema experto, la lógica difusa y el cronograma siguen siendo el mismo motor probado (`lib/engine.js`).
 
@@ -50,6 +50,28 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 10.0: avisos, comprobantes, renta anual y cuenta de asesor
+
+- **Avisos por correo.** 3 días antes y 1 día antes de cada fecha. Nada se guarda hasta que la persona confirma desde su correo, y se dejan con un toque. Se guardan el correo, el último dígito del RUC y si está en el Nuevo RUS.
+- **Leer facturas y boletas electrónicas** (XML, varios a la vez o en ZIP). Todo en el dispositivo. Cada una va a su mes, las notas de crédito restan y no se duplican. Lo que no calza (dólares, exonerados, otra tasa de IGV) no se suma: se dice cuál y por qué.
+- **Borrador de la renta anual 2026** para el RMT y el Régimen General. No incluye pérdidas de años anteriores ni la fecha límite: SUNAT aún no la había publicado al 16/12/2026.
+- **Cuenta de asesor** con un código que llega al correo, sin contraseña. Guarda la cartera y el logo, y puede avisar por correo qué clientes vencen. El mensaje para cada cliente sale listo para WhatsApp o correo: lo envía el asesor.
+- **No existe todavía:** avisos automáticos por WhatsApp, presentar la declaración por la persona y un contador humano.
+
+### Para que salgan los correos
+
+Estas variables van en Vercel (Settings → Environment Variables, solo Production). Nunca en el código:
+
+| Variable | Qué es |
+|---|---|
+| `GMAIL_USER` | El correo que envía |
+| `GMAIL_APP_PASSWORD` | Su contraseña de aplicación de Google |
+| `CRON_SECRET` | Una clave larga al azar. Protege la tarea diaria y firma enlaces, códigos y sesiones. Si cambia, los enlaces ya enviados dejan de servir |
+
+Sin ellas la app funciona igual y dice que los correos aún no están activos. La tarea diaria (`/api/cron/avisos`, en `vercel.json`) corre cerca de las 8 a. m. de Perú. Gmail permite unos 500 correos al día: para más personas hace falta un servicio de correo. Para probar en la computadora sin enviar nada, `CORREO_SMTP` apunta a un servidor de correo local.
+
+Tablas: `avisos`, `cuentas`, `codigos`, `sesiones`, `enviados` y `limites` (`db/migraciones/002_avisos_y_cuentas.sql`). De los códigos y las sesiones solo se guarda una huella.
 
 ## Versión 9.4: directo al punto
 
@@ -239,7 +261,7 @@ La orientación gratuita (Mi régimen, Riesgo, Fechas, Preguntar) **no cambia**.
 
 ## Versión 4: asesor, guía del RUC y voz
 
-- **Pestaña Asesor (piloto gratuito):** hasta 40 negocios a la vez con alias, último dígito del RUC, ventas, compras y si piden factura. Cada negocio muestra su régimen, el riesgo de pasar el límite y su próximo vencimiento; hay resumen general, descarga en Excel (.csv, con protección contra fórmulas) e impresión. Los datos viven solo en la página abierta.
+- **Pestaña Asesor (piloto gratuito):** hasta 40 negocios a la vez con alias, último dígito del RUC, ventas, compras y si piden factura. Cada negocio muestra su régimen, el riesgo de pasar el límite y su próximo vencimiento; hay resumen general, descarga en Excel (.csv, con protección contra fórmulas) e impresión. Sin cuenta, los datos viven solo en la página abierta.
 - **Guía "Sacar mi RUC":** lista para ir marcando con los pasos oficiales de SUNAT (requisitos, por internet con la App Personas y en persona), con barra de avance. Las preguntas libres también responden sobre requisitos y pasos del RUC.
 - **Escuchar:** el resultado, cada respuesta y la próxima fecha se pueden oír en voz alta (voz del dispositivo, sin enviar nada a ningún servidor).
 - **[PLANES.md](PLANES.md):** niveles Emprendedor (gratis siempre), Asesor e Institucional como hipótesis a validar, qué falta para cobrar de verdad y por qué no se hizo.

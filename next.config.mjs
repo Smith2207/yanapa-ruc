@@ -1,5 +1,5 @@
 /** Yanapa RUC: las páginas se prerenderizan como estáticas (funcionan sin señal).
- *  Lo único que corre en el servidor es /api/opinion (votos anónimos en Neon). */
+ *  En el servidor solo corre /api: votos anónimos, avisos por correo y cuenta del asesor (Neon). */
 const config = {
   trailingSlash: false,
   images: { unoptimized: true },

@@ -14,6 +14,9 @@ import { Hero, Pantalla } from './Pantalla';
 import Acordeon from './Acordeon';
 import { Impreso } from './Impreso';
 import Chat from './Chat';
+import Anual from './Anual';
+import Avisos from './Avisos';
+import Comprobantes from './Comprobantes';
 import { CalendarCheck, Check, ListChecks, MessagesSquare, ShieldCheck, Sparkles, Store, X } from 'lucide-react';
 
 const FUENTES_REG = { NRUS: ['nrus_pagina'], RER: ['rer_pago', 'tributos'], RMT: ['rmt_pago', 'tributo_rmt'], RG: ['rg', 'tributos'] };
@@ -87,7 +90,7 @@ function Intro() {
     [Sparkles, 'Cuánto pagas', 'Tu declaración sale lista'],
     [CalendarCheck, 'Hasta cuándo', 'Con tu fecha de SUNAT'],
     [MessagesSquare, 'Con tus números', 'Pregunta “¿cuánto pago?”'],
-    [ShieldCheck, 'Tus datos, contigo', 'Se quedan en tu celular']
+    [ShieldCheck, 'Tus montos, contigo', 'Se quedan en tu celular']
   ];
   return (
     <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Te acompaño cada mes." animacion="contador" />}>
@@ -192,6 +195,8 @@ function Panel() {
             sugerencias={['¿Cuánto pago este mes?', '¿Cuándo vence mi declaración?', '¿Me estoy pasando del límite?']} />
         </Acordeon>
         <Historial negocio={negocio} anio={hoy.slice(0, 4)} onElegir={(k) => { setPeriodo(k); irADeclaracion(); }} />
+        <Anual negocio={negocio} />
+        <Avisos nrus={reg === 'NRUS'} />
         <Datos reg={reg} />
       </div>
     }>
@@ -260,7 +265,7 @@ function Pasos({ negocio, mes, periodo, setPeriodo, atraso, hoy }) {
         })}
       </ol>
       <motion.div key={paso} initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} transition={suave} className="grid min-w-0 grid-cols-1 gap-4">
-        {paso === 1 && <Anota {...comun} />}
+        {paso === 1 && <Anota {...comun} setPeriodo={setPeriodo} />}
         {paso === 2 && listo && <Revisa {...comun} />}
         {paso === 3 && <Paga {...comun} setPeriodo={setPeriodo} />}
       </motion.div>
@@ -305,7 +310,7 @@ function Cobro(props) {
 
 /* ---------- Paso 1: anotar ---------- */
 
-function Anota({ negocio, mes, b, periodo, ver }) {
+function Anota({ negocio, mes, b, periodo, ver, setPeriodo }) {
   const { perfil, ir } = useApp();
   const nrus = negocio.reg === 'NRUS';
   const entradas = perfil.cuentas[periodo] || [];
@@ -330,6 +335,7 @@ function Anota({ negocio, mes, b, periodo, ver }) {
           <Boton variante="secundario" chico ancho={false} onClick={() => perfil.setRecordar(true)}>Guardar en este dispositivo</Boton>
         </div>
       )}
+      <Comprobantes nrus={nrus} onAgregar={(meses) => { if (!meses.includes(periodo)) setPeriodo(meses[meses.length - 1]); }} />
       {!nrus && <SaldoAnterior negocio={negocio} periodo={periodo} />}
     </>
   );
@@ -407,8 +413,8 @@ function UnaPorUna({ periodo, nrus, entradas, alTotal }) {
                 <motion.li key={e.id} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 24, height: 0 }} transition={suave}
                   className="grid grid-cols-[auto_1fr_auto_auto] items-center gap-3 rounded-xl bg-surface-2 px-3 py-2">
                   <Chip tono={e.tipo === 'venta' ? 'ok' : 'aviso'}>{e.tipo === 'venta' ? 'Venta' : 'Compra'}</Chip>
-                  <span className="min-w-0 truncate text-sm text-ink-2">{COMP[e.comprobante]}{e.nota ? ' · ' + e.nota : ''}</span>
-                  <b>{soles(e.monto)}</b>
+                  <span className="min-w-0 truncate text-sm text-ink-2">{e.resta ? 'Nota de crédito' : COMP[e.comprobante]}{e.nota ? ' · ' + e.nota : ''}</span>
+                  <b>{e.resta ? '-' : ''}{soles(e.monto)}</b>
                   <button type="button" onClick={() => quitar(e.id)} aria-label={'Quitar ' + e.tipo + ' de ' + soles(e.monto)} className="grid size-9 place-items-center rounded-full bg-surface hover:bg-danger-soft hover:text-danger cursor-pointer"><X className="size-4" aria-hidden="true" /></button>
                 </motion.li>
               ))}

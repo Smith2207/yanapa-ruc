@@ -6,6 +6,7 @@ import { MESES_CORTOS, ahoraUTC, cuando, descargar, fechaCorta, fechaLarga, fech
 import { Alerta, Boton, Digitos, Enlace, Escuchar, Fuentes, Lista, Tarjeta, cx, resorte, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
 import Acordeon from './Acordeon';
+import Avisos from './Avisos';
 import { Impreso } from './Impreso';
 import { Printer, TriangleAlert } from 'lucide-react';
 
@@ -66,6 +67,7 @@ export default function Fechas() {
                   ) : <Boton onClick={() => ir('contador')}>Preparar mi declaración</Boton>}
                 </Tarjeta>
               )}
+              <Avisos nrus={!conSire} />
               <Acordeon titulo="Todas mis fechas" detalle={r.sinDatos ? null : 'Quedan ' + r.todas.filter((f) => !f.pasada).length + ' del cronograma 2026'}>
                 {r.todas.map((f) => (
                   <div key={f.fecha} className={cx('flex items-baseline justify-between gap-3 border-t border-line pt-2 first:border-0', f.pasada && 'text-ink-2 line-through decoration-line', p && f.fecha === p.fecha && 'font-extrabold text-brand')}>

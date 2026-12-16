@@ -45,6 +45,7 @@
       "texto": "SUNAT: Régimen General de Renta (gob.pe)",
       "url": "https://www.gob.pe/6991"
     },
+    "renta_anual": { "texto": "SUNAT: quiénes declaran la renta anual de empresas", "url": "https://renta.sunat.gob.pe/empresas/quienes-deben-declarar-el-impuesto" },
     "uit2026": {
       "texto": "Decreto Supremo N.º 301-2025-EF (UIT 2026)",
       "url": "https://busquedas.elperuano.pe/dispositivo/NL/2469116-1"
@@ -74,6 +75,7 @@
       "url": "https://orientacion.sunat.gob.pe/6829-05-impuestos-a-pagar"
     }
   },
+  "uit_anio": 2026,
   "constantes": {
     "uit": 5500,
     "igv": 18,
