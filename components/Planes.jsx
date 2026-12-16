@@ -9,8 +9,8 @@ export const PLANES = [
   { nombre: 'Orientación', precio: 'Gratis, siempre', para: 'Para cualquier emprendedor',
     incluye: ['Qué régimen te corresponde y por qué', 'Qué comprobantes emitir', 'Riesgo de pasar el límite', 'Fechas con aviso en tu calendario', 'Preguntas con fuente oficial', 'Guía para sacar tu RUC'] },
   { nombre: 'Mi contador', precio: 'Gratis durante el piloto', para: 'Para quien quiere que lo acompañen cada mes',
-    incluye: ['Piloto automático: registras ventas y compras y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tus ventas y compras, comparadas con las de SUNAT', 'Tareas del mes con fecha límite', 'Historial de tus meses pagados', 'Respuestas con tus números'],
-    luego: ['Avisos por WhatsApp o correo', 'Copia de seguridad de tus meses', 'Leer tus comprobantes electrónicos', 'Preparar tu declaración anual', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
+    incluye: ['Anotas ventas y compras, y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tus montos, comparados con los de SUNAT', 'Tareas, fechas y meses pagados', 'Respuestas con tus números', 'Copia de seguridad en tu dispositivo'],
+    luego: ['Avisos por WhatsApp o correo', 'Leer tus comprobantes electrónicos', 'Preparar tu declaración anual', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
   { nombre: 'Modo asesor', precio: 'Gratis durante el piloto', para: 'Para contadores, municipalidades y cámaras de comercio',
     incluye: ['Hasta 40 negocios a la vez', 'Régimen, riesgo y fecha de cada uno', 'Descarga en Excel e impresión'],
     luego: ['Guardar la cartera con una cuenta', 'Avisos a tus clientes', 'Tu logo en los reportes'] }
@@ -18,19 +18,18 @@ export const PLANES = [
 const RECOMIENDA = { emprendedor: 'Mi contador', empresa: 'Mi contador', contador: 'Modo asesor', solo: 'Orientación' };
 
 function Cta({ plan }) {
-  const { ir, cerrar, perfil, wizard, activarContador } = useApp();
-  if (plan === 'Orientación') return <Boton variante="secundario" onClick={() => { cerrar(); ir('regimen'); }}>Empezar gratis</Boton>;
+  const { ir, perfil, wizard, activarContador } = useApp(); // ir() ya cierra la hoja
+  if (plan === 'Orientación') return <Boton variante="secundario" onClick={() => ir('regimen')}>Empezar gratis</Boton>;
   if (plan === 'Mi contador') {
     return (
       <Boton onClick={() => {
-        cerrar();
         if (perfil.activo) ir('contador');
         else if (Object.keys(wizard.hechos).length && wizard.hechos.ventas_mes !== undefined) activarContador(wizard.hechos);
         else ir('contador');
       }}>{perfil.activo ? 'Ir a Mi contador' : 'Activar gratis'}</Boton>
     );
   }
-  return <Boton variante="secundario" onClick={() => { cerrar(); ir('asesor'); }}>Abrir el modo asesor</Boton>;
+  return <Boton variante="secundario" onClick={() => ir('asesor')}>Abrir el modo asesor</Boton>;
 }
 
 export function PlanesContenido({ sinSelector }) {
@@ -54,9 +53,9 @@ export function PlanesContenido({ sinSelector }) {
             const destacado = p.nombre === 'Mi contador';
             return (
               <motion.div key={p.nombre} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: esReco ? -4 : 0, scale: esReco ? 1.01 : 1 }} transition={{ ...resorte, delay: quien ? 0 : i * 0.06 }}
-                className={cx('@container relative rounded-3xl border-2 p-5',
+                className={cx('@container relative rounded-3xl border-2 p-5', esReco && '-order-1 @4xl:order-none',
                   esReco ? 'border-brand bg-surface shadow-[0_20px_40px_-20px_rgb(29_78_216/0.5)]' : destacado ? 'border-brand/30 bg-gradient-to-b from-brand-soft/60 to-surface' : 'border-line bg-surface')}>
-                <div className="grid content-start gap-3 @lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @lg:gap-x-6">
+                <div className="grid h-full grid-rows-[auto_1fr] gap-3 @lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @lg:grid-rows-1 @lg:gap-x-6">
                   <div className="grid content-start gap-2">
                     {esReco && <Chip tono="marca" className="justify-self-start">Recomendado para ti</Chip>}
                     {!esReco && destacado && <Chip tono="acento" className="justify-self-start">El más completo</Chip>}
@@ -65,17 +64,17 @@ export function PlanesContenido({ sinSelector }) {
                     <p className="text-sm text-ink-2">{p.para}</p>
                     <div className="mt-2 hidden @lg:block"><Cta plan={p.nombre} /></div>
                   </div>
-                  <div className="grid content-start gap-3">
+                  <div className="flex flex-col gap-3">
                     <ul className="grid gap-2 text-[0.95rem] leading-snug">
                       {p.incluye.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-[1.1rem] shrink-0 text-ok" strokeWidth={2.5} aria-hidden="true" /><span>{x}</span></li>)}
                     </ul>
                     {p.luego && (
-                      <div className="grid gap-1 border-t border-dashed border-line pt-3 text-sm text-ink-2">
-                        <p className="font-bold">Próximamente (aún no existe):</p>
-                        <ul className="grid list-disc gap-1 pl-5">{p.luego.map((x) => <li key={x}>{x}</li>)}</ul>
-                      </div>
+                      <details className="group border-t border-dashed border-line pt-2 text-sm text-ink-2">
+                        <summary className="flex min-h-10 cursor-pointer items-center justify-between gap-2 font-bold [&::-webkit-details-marker]:hidden">Próximamente (aún no existe)<span className="text-lg transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary>
+                        <ul className="grid list-disc gap-1 pb-1 pl-5">{p.luego.map((x) => <li key={x}>{x}</li>)}</ul>
+                      </details>
                     )}
-                    <div className="mt-1 @lg:hidden"><Cta plan={p.nombre} /></div>
+                    <div className="mt-auto pt-1 @lg:hidden"><Cta plan={p.nombre} /></div>
                   </div>
                 </div>
               </motion.div>

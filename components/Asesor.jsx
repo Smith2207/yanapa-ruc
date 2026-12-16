@@ -1,11 +1,12 @@
 'use client';
 // Modo asesor (dentro de Mi contador): varios negocios a la vez. Los datos viven solo en la página abierta.
-import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Y, cronograma, motor } from '@/lib/datos';
+import { PAPEL, Y, cronograma, motor } from '@/lib/datos';
 import { cuando, descargar, fechaLarga, hoyISO, numero } from '@/lib/util';
-import { Boton, Chip, Lista, Selector, Tarjeta, resorte, suave, useApp } from './ui';
+import { useMemoria } from '@/lib/memoria';
+import { Boton, Campo, Chip, Lista, Segmentado, Selector, Tarjeta, resorte, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
+import { Impreso } from './Impreso';
 import { ArrowLeft } from 'lucide-react';
 
 const ETIQUETAS = { compras_mes: 'compras', trabajadores: 'trabajadores', activos_fijos: 'equipos', pide_factura: 'si piden factura', ventas_mes: 'ventas' };
@@ -50,7 +51,7 @@ function fila(n, i) {
 
 export default function Asesor() {
   const { ir, aviso } = useApp();
-  const [negocios, setNegocios] = useState(() => [nuevo()]);
+  const [negocios, setNegocios] = useMemoria('negocios', () => [nuevo()]); // solo en memoria
   const cambiar = (id, c) => setNegocios((l) => l.map((n) => (n.id === id ? { ...n, ...c } : n)));
   const evals = negocios.map(evaluar);
   const listos = evals.filter((e) => e.r);
@@ -58,20 +59,18 @@ export default function Asesor() {
   const altos = listos.filter((e) => e.riesgo && e.riesgo.nivel === 'alto').length;
 
   return (
-    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto="Revisa varios negocios a la vez. Gratis en el piloto." />}>
+    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto="Varios negocios a la vez. No se guarda nada: se borra al cerrar la página." />}>
       <Lista className="grid gap-5">
         <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver a Mi contador</Boton>
-        <Tarjeta titulo="Resumen">
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" role="status">
-            {[['Evaluados', listos.length + '/' + negocios.length], ['Nuevo RUS', cuenta('NRUS')], ['RER o RMT', cuenta('RER_RMT')], ['RMT', cuenta('RMT')], ['General', cuenta('RG')], ['Riesgo alto', altos]].map(([t, v]) => (
-              <div key={t} className="grid gap-0.5 rounded-2xl bg-surface-2 p-3">
-                <motion.b key={String(v)} initial={{ scale: 0.8, opacity: 0.5 }} animate={{ scale: 1, opacity: 1 }} className={'font-display text-2xl font-extrabold ' + (t === 'Riesgo alto' && altos ? 'text-danger' : '')}>{v}</motion.b>
-                <span className="text-xs text-ink-2">{t}</span>
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-ink-2">Los datos se quedan en este dispositivo y se borran al cerrar la página. Usa un alias para cada negocio.</p>
-        </Tarjeta>
+        {listos.length > 1 && (
+          <Tarjeta titulo={listos.length + ' de ' + negocios.length + ' evaluados'}>
+            {/* Solo los grupos que tienen alguno: una fila de ceros no dice nada */}
+            <div className="flex flex-wrap gap-2" role="status">
+              {[['Nuevo RUS', cuenta('NRUS')], ['RER o RMT', cuenta('RER_RMT')], ['RMT', cuenta('RMT')], ['Régimen General', cuenta('RG')]].filter((x) => x[1]).map(([t, v]) => <Chip key={t} tono="marca">{v} en {t}</Chip>)}
+              {altos > 0 && <Chip tono="peligro">{altos} con riesgo alto</Chip>}
+            </div>
+          </Tarjeta>
+        )}
 
         <div className="grid gap-4">
           <AnimatePresence initial={false}>
@@ -81,27 +80,27 @@ export default function Asesor() {
               return (
                 <motion.section key={n.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={resorte}
                   className="grid gap-4 rounded-3xl border border-line bg-surface p-5 shadow-suave">
-                  <div className="grid gap-3 sm:grid-cols-4">
-                    <div className="grid gap-1.5 sm:col-span-2">
-                      <label htmlFor={pre + '-alias'} className="text-sm font-bold text-ink-2">Nombre o alias (no escribas DNI ni RUC)</label>
-                      <input id={pre + '-alias'} maxLength={40} value={n.alias} placeholder="Ej.: Bodega Rosa" onChange={(x) => cambiar(n.id, { alias: x.target.value })} className="min-h-12 rounded-2xl border-2 border-line bg-surface-2 px-4 outline-none focus:border-brand" />
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="col-span-2 grid gap-1.5">
+                      <label htmlFor={pre + '-alias'} className="font-bold">Nombre o alias</label>
+                      <input id={pre + '-alias'} maxLength={40} size={1} value={n.alias} placeholder="Ej.: Bodega Rosa" aria-describedby={pre + '-nota'} onChange={(x) => cambiar(n.id, { alias: x.target.value })} className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
+                      <p id={pre + '-nota'} className="text-sm text-ink-2">No escribas DNI ni RUC.</p>
                     </div>
-                    <Selector id={pre + '-digito'} etiqueta="Último dígito del RUC" value={n.digito} onChange={(v) => cambiar(n.id, { digito: v })} opciones={[['', 'Sin RUC aún']].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => [String(d), String(d)]))} />
-                    <Selector id={pre + '-tipo'} etiqueta="Tipo" value={n.tipo} onChange={(v) => cambiar(n.id, { tipo: v })} opciones={[['natural', 'Natural'], ['juridica', 'Empresa']]} />
-                    {[['ventas', 'Ventas al mes (S/)'], ['compras', 'Compras al mes (S/)']].map(([k, t]) => (
-                      <div key={k} className="grid gap-1.5">
-                        <label htmlFor={pre + '-' + k} className="text-sm font-bold text-ink-2">{t}</label>
-                        <input id={pre + '-' + k} inputMode="decimal" value={n[k]} onChange={(x) => cambiar(n.id, { [k]: x.target.value })} className="min-h-12 rounded-2xl border-2 border-line bg-surface-2 px-4 text-lg font-bold outline-none focus:border-brand" />
-                      </div>
-                    ))}
-                    <Selector id={pre + '-factura'} etiqueta="Le piden factura" value={n.factura} onChange={(v) => cambiar(n.id, { factura: v })} opciones={[['', 'Elegir'], ['no', 'No'], ['si', 'Sí']]} />
+                    <Selector id={pre + '-digito'} etiqueta="RUC termina en" value={n.digito} onChange={(v) => cambiar(n.id, { digito: v })} opciones={[['', 'Sin RUC']].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => [String(d), String(d)]))} />
+                    <Selector id={pre + '-tipo'} etiqueta="Tipo" value={n.tipo} onChange={(v) => cambiar(n.id, { tipo: v })} opciones={[['natural', 'Persona'], ['juridica', 'Empresa']]} />
+                    <Campo id={pre + '-ventas'} etiqueta="Ventas al mes" prefijo="S/" inputMode="decimal" placeholder="0" value={n.ventas} onChange={(x) => cambiar(n.id, { ventas: x.target.value })} />
+                    <Campo id={pre + '-compras'} etiqueta="Compras al mes" prefijo="S/" inputMode="decimal" placeholder="0" value={n.compras} onChange={(x) => cambiar(n.id, { compras: x.target.value })} />
+                    <div className="col-span-2 grid gap-1.5">
+                      <span className="font-bold">¿Le piden factura?</span>
+                      <Segmentado etiqueta="¿Le piden factura?" valor={n.factura} onCambio={(v) => cambiar(n.id, { factura: v })} opciones={[['no', 'No'], ['si', 'Sí']]} />
+                    </div>
                   </div>
                   <motion.div layout className="grid gap-1 border-t border-dashed border-line pt-3" aria-live="polite">
                     {e.faltan ? <p className="text-sm text-ink-2">Completa {e.faltan} para ver el régimen.</p> : (
                       <>
                         <p className="font-display text-xl font-extrabold">{e.r.nombre}</p>
                         {e.r.explicacion.filter((x) => x.hecho !== 'regimen')[0] && <p className="text-sm text-ink-2">{e.r.explicacion.filter((x) => x.hecho !== 'regimen')[0].texto}</p>}
-                        {e.riesgo && <p className="flex flex-wrap items-center gap-2"><Chip tono={{ bajo: 'ok', medio: 'aviso', alto: 'peligro' }[e.riesgo.nivel]}>{RIESGO[e.riesgo.nivel]}</Chip><span className="text-sm">{Math.round(e.riesgo.usoPct)} % del límite con ventas estables</span></p>}
+                        {e.riesgo && <p className="flex flex-wrap items-center gap-2"><Chip tono={{ bajo: 'ok', medio: 'aviso', alto: 'peligro' }[e.riesgo.nivel]}>{RIESGO[e.riesgo.nivel]}</Chip><span className="text-sm">{Math.round(e.riesgo.usoPct)}&nbsp;% del límite con ventas estables</span></p>}
                         {e.proxima && <p>Próximo vencimiento: {fechaLarga(e.proxima.fecha)} ({cuando(e.proxima.dias).toLowerCase()})</p>}
                       </>
                     )}
@@ -114,14 +113,15 @@ export default function Asesor() {
           <Boton onClick={() => { if (negocios.length >= MAX) { aviso('Máximo ' + MAX + ' negocios'); return; } setNegocios((l) => [...l, nuevo()]); }}>Agregar otro negocio</Boton>
         </div>
 
-        <Tarjeta titulo="Llévate la lista">
+        {listos.length > 0 && <Tarjeta titulo="Llévate la lista">
           <div className="grid gap-3 sm:grid-cols-2">
             <Boton variante="secundario" onClick={() => { descargar('yanapa-negocios-' + hoyISO() + '.csv', '﻿' + Y.crearCSV(COLUMNAS, negocios.map(fila)), 'text/csv;charset=utf-8'); aviso('Archivo de negocios descargado'); }}>Descargar en Excel (.csv)</Boton>
             <Boton variante="secundario" onClick={() => window.print()}>Imprimir o guardar PDF</Boton>
+            <Impreso hoja={PAPEL.cartera(negocios.map(fila).filter((f) => f.regimen))} />
           </div>
           <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Borrar todos los negocios de esta lista?')) setNegocios([nuevo()]); }}>Borrar todos los negocios</Boton>
           <p className="text-sm text-ink-2">Cada resultado es una orientación con los datos que escribiste. El asesor responde por la recomendación a su cliente.</p>
-        </Tarjeta>
+        </Tarjeta>}
       </Lista>
     </Pantalla>
   );

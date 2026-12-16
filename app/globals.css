@@ -4,7 +4,7 @@
  * Marca: azul (confianza, sobrio) con grises neutros. Acento: turquesa del lago Titicaca.
  * Estados claros: verde (al día), ámbar (atención), rojo (riesgo). Modo oscuro propio. */
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (@media screen and (prefers-color-scheme: dark));
 
 :root {
   --bg: #f5f7fa;
@@ -34,7 +34,7 @@
   --sombra: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px -12px rgb(15 23 42 / 0.18);
 }
 
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --bg: #0b1220;
     --surface: #111a2b;
@@ -104,6 +104,7 @@ body {
 @media (min-width: 1440px) { body { font-size: 1.125rem; } }
 ::selection { background: var(--brand); color: var(--brand-ink); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+[tabindex="-1"]:focus-visible { outline: none; } /* títulos y zonas que reciben el foco solas: no son botones */
 h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; text-wrap: balance; }
 /* En la capa base: así un enlace con forma de botón puede elegir su propio color de texto */
 @layer base { a { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; } }
@@ -167,6 +168,10 @@ input[type="range"].deslizador::-moz-range-track { height: 10px; border-radius: 
 input[type="range"].deslizador::-moz-range-progress { height: 10px; border-radius: 99px; background: var(--brand); }
 input[type="range"].deslizador::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--surface); border: 4px solid var(--brand); }
 
+/* Fila que se desliza con el dedo, sin barra a la vista */
+.sin-barra { scrollbar-width: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
+
 /* Esqueleto mientras carga */
 .brillo { background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface) 50%, var(--surface-2) 100%); background-size: 200% 100%; animation: brillo 1.2s linear infinite; }
 @keyframes brillo { to { background-position: -200% 0; } }
@@ -180,10 +185,34 @@ input[type="range"].deslizador::-moz-range-thumb { width: 22px; height: 22px; bo
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
+/* La hoja para papel o PDF: en pantalla no existe; si está, es lo único que se imprime */
+.impreso { display: none; }
+@page { margin: 16mm 15mm; }
 @media print {
-  .no-imprimir, header, nav, footer, button { display: none !important; }
   body { background: #fff; color: #000; }
-  .hero-fondo { background: #fff !important; color: #000 !important; border: 2px solid #000; }
+  body:has(> .impreso) > :not(.impreso) { display: none !important; }
+  .impreso { display: block; font-size: 10.5pt; line-height: 1.45; }
+  .impreso h1 { margin: 2pt 0 4pt; font-size: 21pt; line-height: 1.15; }
+  .impreso h2 { margin: 15pt 0 4pt; font-size: 12.5pt; break-after: avoid; }
+  .impreso table { width: 100%; border-collapse: collapse; }
+  .impreso th, .impreso td { border-bottom: 0.5pt solid #999; padding: 4pt 10pt 4pt 0; text-align: left; vertical-align: top; }
+  .impreso thead th { font-size: 9.5pt; }
+  .impreso section [scope="row"] { width: 34%; }
+  .impreso .montos [scope="row"] { font-weight: 400; }
+  .impreso .montos .total [scope="row"] { font-weight: 700; }
+  .impreso .montos td { padding-right: 0; text-align: right; white-space: nowrap; }
+  .impreso .montos .total > * { border-bottom: 0; padding-top: 7pt; font-size: 13pt; font-weight: 700; }
+  .impreso tr, .impreso li, .impreso .aviso { break-inside: avoid; }
+  .impreso ul, .impreso ol { margin: 4pt 0 0; padding-left: 15pt; }
+  .impreso ul { list-style: disc; }
+  .impreso ol { list-style: decimal; }
+  .impreso .aviso { margin-top: 16pt; border-top: 1pt solid #000; padding-top: 6pt; }
+
+  /* Las pantallas que no tienen hoja propia se imprimen como están, sin botones ni adornos */
+  .no-imprimir, header, nav, button { display: none !important; }
+  main, footer { padding-block: 0 !important; }
+  .hero-fondo { background: #fff !important; border: 2px solid #000; }
+  .hero-fondo::before, .hero-fondo::after { content: none; }
   .hero-fondo * { color: #000 !important; }
   details > * { display: block !important; }
   .imprimir-fuente a::after { content: " (" attr(href) ")"; font-weight: 400; }

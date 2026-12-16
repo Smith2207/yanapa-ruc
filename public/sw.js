@@ -4,7 +4,7 @@
  * - Archivos con huella (/_next/static/): primero la caché (nunca cambian). Lo demás: primero la red. */
 'use strict';
 
-const CACHE = 'yanapa-v21';
+const CACHE = 'yanapa-v22';
 const PAGINAS = ['/', '/ia'];
 const ARCHIVOS = ['/', '/ia', '/manifest.json', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
@@ -52,7 +52,7 @@ self.addEventListener('activate', (e) => {
 // La app avisa qué archivos cargó (solo se aceptan rutas del mismo sitio)
 self.addEventListener('message', (e) => {
   if (!e.data || e.data.tipo !== 'guardar' || !Array.isArray(e.data.urls)) return;
-  const propias = e.data.urls.filter((u) => typeof u === 'string' && u.startsWith('/') && !u.startsWith('//')).slice(0, 200);
+  const propias = e.data.urls.filter((u) => typeof u === 'string' && u.startsWith('/') && !u.startsWith('//') && !u.includes('_rsc=')).slice(0, 200);
   e.waitUntil(guardar(propias));
 });
 

@@ -16,9 +16,10 @@ const casos = leer('data/casos.json');
 const Pruebas = require('../lib/pruebas.js');
 
 const motor = Y.crearMotor(reglas);
+const papel = require('../lib/papel.js')(Y, reglas);
 const leerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 const COMPONENTES = fs.readdirSync(path.join(RAIZ, 'components')).filter((f) => /^[^.].*\.jsx$/.test(f)).map((f) => 'components/' + f);
-const UI = COMPONENTES.concat(['app/layout.jsx', 'app/page.jsx', 'lib/perfil.js', 'lib/util.js', 'lib/datos.js']).map((f) => ({ f, t: leerTexto(f) }));
+const UI = COMPONENTES.concat(['app/layout.jsx', 'app/page.jsx', 'lib/perfil.js', 'lib/memoria.js', 'lib/util.js', 'lib/datos.js', 'lib/voz.js', 'lib/guiones.js', 'lib/copia.js', 'lib/papel.js']).map((f) => ({ f, t: leerTexto(f) }));
 const todoUI = UI.map((x) => x.t).join('\n');
 const cronograma = Y.crearCronograma(crono);
 const asistente = Y.crearAsistente(frag);
@@ -524,7 +525,7 @@ prueba('SIRE: los registros vencen un día hábil antes que la declaración, del
 
 prueba('SIRE: va antes del 621 en las tareas, y no aparece en el Nuevo RUS', () => {
   ['RER', 'RMT', 'RG', 'RER_RMT'].forEach((k) => {
-    const t = motor.tareas(k, 'martes 22 de diciembre', 'lunes 21 de diciembre').items;
+    const t = motor.tareas(k, 'martes 22 de diciembre', 'hasta el lunes 21 de diciembre').items;
     const s = t.findIndex((x) => /SIRE/.test(x)), d = t.findIndex((x) => /^Declara y paga/.test(x));
     cierto(s >= 0 && s < d && /hasta el lunes 21 de diciembre/.test(t[s]), 'orden y fecha en ' + k);
   });
@@ -552,7 +553,7 @@ const ctxRer = { perfil: { hechos: { tipo_persona: 'natural', ventas_mes: 30000,
 prueba('Agente: "¿Cuánto pago este mes?" con Nuevo RUS → cuota S/ 20 con fuente', () => {
   const r = agente.responder('¿Cuánto pago este mes?', ctxNrus);
   igual(r.intencion, 'pago');
-  cierto(/S\/ 20/.test(r.texto) && r.fuente && /^https/.test(r.fuente.url), r.texto);
+  cierto(/S\/\s20/.test(r.texto) && r.fuente && /^https/.test(r.fuente.url), r.texto);
 });
 
 prueba('Agente: "¿Cuándo vence mi declaración?" usa el dígito 5 → 22 de diciembre (en 17 días)', () => {
@@ -572,7 +573,7 @@ prueba('Agente: RER o RMT → estima la renta (S/ 30 000 → S/ 381) y pide las 
 });
 
 prueba('Agente: límite, comprobantes y régimen responden con los datos de la persona', () => {
-  cierto(/56 %/.test(agente.responder('¿me estoy pasando del límite?', ctxNrus).texto), 'límite');
+  cierto(/56\s%/.test(agente.responder('¿me estoy pasando del límite?', ctxNrus).texto), 'límite');
   cierto(/boletas/.test(agente.responder('¿qué comprobantes doy?', ctxNrus).texto), 'comprobantes');
   cierto(/Nuevo RUS/.test(agente.responder('¿qué régimen me conviene?', ctxNrus).texto), 'régimen');
 });
@@ -586,7 +587,7 @@ prueba('Agente: preguntas generales van a SUNAT con fuente; fuera de tema se rec
 prueba('Agente: sin perfil, lo personal pide contar el negocio (no inventa números)', () => {
   const r = agente.responder('¿cuánto pago este mes?', { perfil: {}, hoy: '2026-12-05' });
   cierto(r.acciones.some((a) => a.vista === 'regimen'), 'ofrece empezar');
-  cierto(!/S\/ \d/.test(r.texto), 'no da montos sin datos');
+  cierto(!/S\/\s\d/.test(r.texto), 'no da montos sin datos');
 });
 
 console.log('\nPiloto automático · registro del mes y declaración lista');
@@ -616,9 +617,11 @@ prueba('Declaración lista Nuevo RUS: Formulario 1611, cuota S/ 20; si pasa S/ 8
   cierto(motor.borrador('NRUS', { ventas: 9000, compras: 0 }).excedido, 'excedido');
 });
 
-prueba('Declaración lista RMT: no inventa el código de tributo de renta (solo el del IGV)', () => {
-  const b = motor.borrador('RMT', { ventas: 11800, compras: 0, comprasConFactura: 0 });
-  igual(b.tributos.map((x) => x.codigo), ['1011', null]);
+prueba('Declaración lista RMT y Régimen General: la renta lleva su código oficial, y cada código tiene fuente de SUNAT', () => {
+  const codigos = (reg) => motor.borrador(reg, { ventas: 11800, compras: 0, comprasConFactura: 0 }).tributos.map((x) => x.codigo);
+  igual(codigos('RMT'), ['1011', '3121']);
+  igual(codigos('RG'), ['1011', '3031']);
+  ['tributos', 'tributo_rmt'].forEach((f) => cierto(/^https:\/\/orientacion\.sunat\.gob\.pe\//.test(reglas.fuentes[f].url), f));
 });
 
 prueba('Saldo de IGV a favor: lo que sobra en un mes se descuenta en el siguiente hasta agotarlo (Ley del IGV, art. 25)', () => {
@@ -646,6 +649,203 @@ prueba('Agente con registros del mes: responde el total exacto del borrador', ()
   const ctx = { perfil: ctxRer.perfil, hoy: '2026-12-05', totales: { ventas: 11800, compras: 5900, comprasConFactura: 5900 }, periodo: 'noviembre de 2026', regimenPago: 'RER' };
   const r = agente.responder('¿cuánto pago?', ctx);
   cierto(/1\u00a0050/.test(r.texto) && /noviembre de 2026/.test(r.texto), r.texto);
+});
+
+console.log('\nMi contador · restaurantes, meses guardados y atrasos');
+
+prueba('IGV de restaurantes y hospedajes: 10,5 % en 2026 y 15 % en 2027 (tabla de SUNAT); los demás, 18 %', () => {
+  igual([motor.tasaIgv(true, '2026-11'), motor.tasaIgv(true, '2027-01'), motor.tasaIgv(true, '2028-01'), motor.tasaIgv(false, '2026-11')], [10.5, 15, 18, 18]);
+  const f = reglas.fuentes.igv_reducido;
+  cierto(f && /^https:\/\/orientacion\.sunat\.gob\.pe\//.test(f.url), 'con fuente de SUNAT');
+});
+
+prueba('Restaurante en el RER: cobra 11 800 y compra 5 900 → IGV 1 121 − 900 = 221, renta 160, paga S/ 381 (no S/ 1 050)', () => {
+  // Cuenta hecha aparte: 11 800 / 1,105 = 10 678,73; las compras siguen con 18 %
+  const L = motor.liquidar('RER', { ventas: 11800, comprasConFactura: 5900, tasaIgv: 10.5 });
+  igual([L.baseVentas, L.igvVentas, L.igvCompras, L.igvPagar, L.renta].map((x) => Math.round(x * 100) / 100), [10678.73, 1121.27, 900, 221.27, 160.18]);
+  const m = motor.mesCompleto({ reg: 'RER', reducido: true, totales: { '2026-11': { ventas: 11800, compras: 5900 } } }, '2026-11');
+  igual(m.borrador.total, 381);
+  cierto(m.borrador.filas.some((x) => /10,5\s%/.test(x.concepto)) && m.borrador.liquidacion.notas.some((n) => /70\s%/.test(n)), 'dice la tasa y la condición');
+  igual(motor.mesCompleto({ reg: 'RER', totales: { '2026-11': { ventas: 11800, compras: 5900 } } }, '2026-11').borrador.total, 1050, 'los demás negocios no cambian');
+  cierto(/10,5\s%/.test(motor.tareas('RER', 'x', 'y', 10.5).items.join(' ')) && !/\(18\s%\)/.test(motor.tareas('RER', 'x', 'y', 10.5).items.join(' ')), 'las tareas dicen la misma tasa');
+});
+
+prueba('Preguntar: ¿cuánto IGV paga un restaurante o un hotel? responde con la tasa especial y su fuente', () => {
+  ['¿Cuánto IGV paga un restaurante?', 'tengo un hotel, ¿cuál es mi IGV?', '¿El hospedaje paga 18 de IGV?', 'tengo una pollería, ¿cuánto de igv me toca?'].forEach((q) => {
+    igual(asistente.responder(q).id, 'igv-restaurantes', q);
+    igual(agente.responder(q, ctxRer).intencion, 'conocimiento', q);
+  });
+  igual(asistente.responder('¿Cuánto pago en el RER?').id, 'rer-impuestos', 'lo general no cambia');
+});
+
+prueba('Totales escritos a mano: son de cada mes, pasan el saldo de IGV al siguiente y los registros mandan', () => {
+  const n = { reg: 'RER', cuentas: {}, saldos: {}, totales: { '2026-10': { ventas: 11800, compras: 17700 }, '2026-11': { ventas: 11800, compras: 0 } } };
+  igual([motor.mesCompleto(n, '2026-10').borrador.total, motor.mesCompleto(n, '2026-10').borrador.saldoFavor], [150, 900]);
+  igual(motor.mesCompleto(n, '2026-11').borrador.total, 1050, 'descuenta los 900 de octubre');
+  igual(motor.mesCompleto(n, '2026-12'), null, 'un mes sin datos no hereda montos de otro');
+  const c = { ...n, cuentas: { '2026-11': [{ tipo: 'venta', comprobante: 'factura', monto: 1180 }] } };
+  igual(motor.mesCompleto(c, '2026-11').totales.ventas, 1180, 'si anotó uno por uno, vale eso');
+  igual(motor.mesCompleto({ reg: 'NRUS', totales: { '2026-11': { ventas: 4500, compras: 4000 } } }, '2026-11').borrador.total, 20);
+  igual(motor.mesCompleto({ reg: 'RER', totales: { '2026-11': { ventas: null, compras: 500 } } }, '2026-11'), null, 'sin ventas no hay declaración');
+});
+
+prueba('Atrasos: avisa el mes vencido y sin pagar, solo desde que Yanapa acompaña', () => {
+  igual(cronograma.atrasados(5, '2026-12-22', '2026-11', {}), [], 'el mismo día todavía está a tiempo');
+  igual(cronograma.atrasados(5, '2026-12-25', '2026-11', {}).map((x) => [x.clave, x.dias]), [['2026-11', 3]]);
+  igual(cronograma.atrasados(5, '2026-12-25', '2026-11', { '2026-11': { declarado: true } }), [], 'si ya lo marcó, no molesta');
+  igual(cronograma.atrasados(5, '2026-12-25', null, {}), [], 'no reclama meses de antes');
+  igual(cronograma.atrasados(5, '2027-01-27', '2026-11', {}).map((x) => x.clave), ['2026-11', '2026-12']);
+});
+
+prueba('Interés por pagar tarde: 0,9 % al mes, por cada día (S/ 1 050 con 30 días → S/ 9,45)', () => {
+  igual(Math.round(motor.interes(1050, 30) * 100) / 100, 9.45);
+  igual(motor.interes(1050, 0), 0);
+  cierto(/tim\.html$/.test(reglas.fuentes.tim.url), 'con la página de la TIM');
+});
+
+prueba('Agente: usa la tasa del negocio y avisa primero lo atrasado', () => {
+  const m = motor.mesCompleto({ reg: 'RER', reducido: true, totales: { '2026-11': { ventas: 11800, compras: 5900 } } }, '2026-11');
+  const r = agente.responder('¿cuánto pago?', { perfil: ctxRer.perfil, hoy: '2026-12-05', totales: m.totales, periodo: 'noviembre de 2026', regimenPago: 'RER' });
+  cierto(/S\/\s381/.test(r.texto), r.texto);
+  const v = agente.responder('¿Cuándo vence mi declaración?', { ...ctxNrus, hoy: '2026-12-25', atrasos: cronograma.atrasados(5, '2026-12-25', '2026-11', {}) });
+  cierto(/noviembre/i.test(v.texto) && /hace 3 días/.test(v.texto), v.texto);
+});
+
+prueba('Tareas: cada una tiene su nombre fijo para recordar cuál marcaste', () => {
+  ['NRUS', 'RER', 'RMT', 'RG', 'RER_RMT'].forEach((k) => {
+    const t2 = motor.tareas(k, 'x', 'y');
+    igual(t2.ids.length, t2.items.length);
+    igual(new Set(t2.ids).size, t2.ids.length, 'nombres repetidos en ' + k);
+    igual(motor.tareas(k, 'otra fecha', 'otra').ids, t2.ids, 'no cambian con la fecha');
+  });
+});
+
+prueba('Montos: entiende la coma de miles que usa SUNAT, la coma decimal, los espacios y el «S/»', () => {
+  [['11800', 11800], ['11,800', 11800], ['11.800', 11800], ['11 800', 11800], ['11\u00a0800', 11800], ['1,234,567', 1234567], ['96,000.00', 96000], ['1.234,56', 1234.56],
+    ['350,5', 350.5], ['350.50', 350.5], ['0,500', 0.5], ['S/ 8,000', 8000], ['s/.350', 350], ['0', 0], ['10,5', 10.5]].forEach(([x, v]) => igual(Y.leerNumero(x), v, x));
+  ['', ' ', 'mil', '12a', '1,2,3', '-5', '1..5', ','].forEach((x) => igual(Y.leerNumero(x), null, '«' + x + '»'));
+  igual([Y.leerNumero('-5', true), Y.leerNumero('1,5', true)], [-5, 1.5], 'el crecimiento puede ser negativo');
+});
+
+prueba('Ventas del año: suma lo anotado y lo compara con el límite anual del régimen', () => {
+  const tres = { '2025-12': { ventas: 9999, compras: 0 }, '2026-09': { ventas: 8000, compras: 100 }, '2026-10': { ventas: 8000, compras: 100 }, '2026-11': { ventas: 8000, compras: 100 } };
+  const a = motor.acumulado({ reg: 'NRUS', totales: tres }, '2026');
+  igual([a.meses, a.ventas, a.limite, a.pct], [3, 24000, 96000, 25]);
+  // En el RER el límite es de ingresos netos, sin IGV: 11 800 cobrados son 10 000
+  const b = motor.acumulado({ reg: 'RER', cuentas: { '2026-10': [{ tipo: 'venta', comprobante: 'factura', monto: 11800 }] }, totales: { '2026-11': { ventas: 11800, compras: 0 } } }, '2026');
+  igual([b.meses, b.ventas, b.limite], [2, 20000, 525000]);
+  igual(motor.acumulado({ reg: 'RMT', totales: tres }, '2026').limite, 9350000);
+  igual(motor.acumulado({ reg: 'RG', totales: tres }, '2026').limite, null, 'el Régimen General no tiene límite');
+  igual(motor.acumulado({ reg: 'RER' }, '2026').meses, 0);
+});
+
+prueba('Mis meses: una fila por mes con lo anotado y lo pagado, del más reciente al más antiguo', () => {
+  const n = { reg: 'RER', totales: { '2026-10': { ventas: 11800, compras: 17700 }, '2026-11': { ventas: 11800, compras: 0 } } };
+  const m = motor.resumenMeses(n, { '2026-10': { declarado: true, fecha: '2026-11-20', total: 150 }, '2026-09': { declarado: true, fecha: '2026-10-20', total: 90 } });
+  igual(m.map((x) => [x.clave, x.igv, x.renta, x.total, x.pagado]), [['2026-11', 900, 150, 1050, false], ['2026-10', 0, 150, 150, true], ['2026-09', null, null, 90, true]]);
+  igual(m[2].ventas, null, 'de un mes marcado sin datos no inventa ventas');
+});
+
+prueba('Agente: recuerda si estás en el RER o el RMT y usa las ventas del mes que anotaste', () => {
+  const rDos = motor.evaluar({ tipo_persona: 'natural', ventas_mes: 10000, pide_factura: 'si', compras_mes: null, activos_fijos: null, trabajadores: null });
+  igual(rDos.regimen, 'RER_RMT');
+  const ctx = { perfil: { hechos: { ventas_mes: 10000 }, resultado: rDos, digito: 5 }, hoy: '2026-12-05', regimenPago: 'RMT' };
+  const r = agente.responder('¿cuánto pago este mes?', ctx);
+  cierto(/RMT/.test(r.texto) && /S\/\s85/.test(r.texto), r.texto); // 10 000 / 1,18 × 1 %
+  const l = agente.responder('¿me estoy pasando del límite?', { ...ctxNrus, totales: { ventas: 7840, compras: 10 }, periodo: 'noviembre de 2026' });
+  cierto(/noviembre/.test(l.texto) && /98\s%/.test(l.texto), l.texto);
+});
+
+prueba('Agente: si el mes ya está pagado lo dice y sigue con el próximo; si está vencido, suma el interés', () => {
+  const base = { hoy: '2026-12-15', totales: { ventas: 11800, compras: 5900, comprasConFactura: 5900 }, periodo: 'noviembre de 2026', clave: '2026-11', regimenPago: 'RER' };
+  const pagado = { ...ctxRer.perfil, digito: 5, estados: { '2026-11': { declarado: true, fecha: '2026-12-15', total: 1050 } } };
+  const p = agente.responder('¿cuánto pago este mes?', { ...base, perfil: pagado });
+  cierto(/Noviembre ya está declarado y pagado/.test(p.texto) && /1\u00a0050/.test(p.texto) && /diciembre.*21 de enero/.test(p.texto), p.texto);
+  const v = agente.responder('¿Cuándo vence mi declaración?', { ...base, perfil: pagado });
+  cierto(/Noviembre ya está/.test(v.texto) && /21 de enero/.test(v.texto) && !/22 de diciembre/.test(v.texto), v.texto);
+  const sinMontos = agente.responder('¿cuánto pago este mes?', { ...base, totales: null, perfil: { ...pagado, estados: { '2026-11': { declarado: true, fecha: '2026-12-15', total: null } } } });
+  cierto(/ya está declarado y pagado/.test(sinMontos.texto) && !/fueron/.test(sinMontos.texto), sinMontos.texto);
+  const tarde = agente.responder('¿cuánto pago?', { ...base, hoy: '2027-01-21', perfil: { ...pagado, estados: {} }, atrasos: [{ clave: '2026-11', dias: 30 }] });
+  cierto(/Venció hace 30 días/.test(tarde.texto) && /S\/\s9/.test(tarde.texto), tarde.texto); // 1 050 × 0,9 %
+});
+
+prueba('Agente: si el mes todavía no termina, no dice que ya está listo para declarar', () => {
+  const ctx = { ...ctxRer, hoy: '2026-12-23', totales: { ventas: 11800, compras: 5900, comprasConFactura: 5900 } };
+  const enCurso = agente.responder('¿cuánto pago este mes?', { ...ctx, periodo: 'diciembre de 2026', clave: '2026-12' });
+  cierto(/S\/\s1\s050/.test(enCurso.texto) && /se declara cuando termine/.test(enCurso.texto) && !/listo para declarar/.test(enCurso.texto), enCurso.texto);
+  igual(enCurso.acciones[0].texto, 'Ver mi cuenta');
+  const listo = agente.responder('¿cuánto pago este mes?', { ...ctx, periodo: 'noviembre de 2026', clave: '2026-11' });
+  cierto(/listo para declarar/.test(listo.texto), listo.texto);
+});
+
+prueba('Agente: en el RER mide el límite con las ventas sin IGV (11 800 cobrados son 10 000)', () => {
+  const l = agente.responder('¿me estoy pasando del límite?', { ...ctxRer, totales: { ventas: 11800, compras: 5900, comprasConFactura: 5900 }, periodo: 'noviembre de 2026', clave: '2026-11' });
+  cierto(/10\u00a0000 sin IGV/.test(l.texto) && /23\s%/.test(l.texto), l.texto); // 10 000 / 43 750
+});
+
+prueba('Tareas: al marcar el mes como pagado se cumplen las de declarar, no las demás', () => {
+  ['NRUS', 'RER', 'RMT', 'RG', 'RER_RMT'].forEach((k) => {
+    const t2 = motor.tareas(k, 'x', 'y');
+    const cierran = t2.items.filter((_, i) => t2.cierre[i]);
+    cierto(cierran.some((x) => /Declara y paga|pago único/.test(x)), k);
+    cierto(!cierran.some((x) => /boleta por cada venta|pide factura/.test(x)), 'los hábitos no se marcan solos');
+  });
+});
+
+console.log('\nCopia de seguridad · lo que se guarda y lo que se abre');
+
+const Copia = require('../lib/copia.js');
+const PERFIL = {
+  activo: true, recordar: true, configurando: false, resultado: { nombre: 'x' }, mensajes: [{ yo: '¿cuánto pago?' }],
+  hechos: { tipo_persona: 'natural', ventas_mes: 7000, pide_factura: 'si', compras_mes: null },
+  digito: 5, regPago: 'RMT', reducido: true, desde: '2026-11',
+  cuentas: { '2026-11': [{ id: 1, tipo: 'venta', comprobante: 'boleta', monto: 350, nota: 'venta del día', fecha: '2026-12-15' }] },
+  totales: { '2026-10': { ventas: 11800, compras: 5900 } }, estados: { '2026-10': { declarado: true, fecha: '2026-11-20', total: 1050 } },
+  saldos: { '2026-11': 300 }, tareas: { '2026-11': ['emite-factura-o'] }
+};
+
+prueba('RNF-05: se guardan solo los datos del negocio; nunca preguntas, nombre, DNI ni RUC', () => {
+  const g = Copia.limpiar(PERFIL);
+  igual(Object.keys(g).sort(), ['cuentas', 'desde', 'digito', 'estados', 'hechos', 'reducido', 'regPago', 'saldos', 'tareas', 'totales']);
+  cierto(!/cuánto pago|mensajes/.test(JSON.stringify(g)), 'sin preguntas');
+  const con = Copia.limpiar({ ...PERFIL, ruc: '10456789127', hechos: { ...PERFIL.hechos, dni: '45678912', nombre: 'Rosa' } });
+  cierto(!/10456789127|45678912|Rosa/.test(JSON.stringify(con)), 'lo que no es del negocio se descarta');
+});
+
+prueba('Copia: conoce todas las preguntas de las reglas (una pregunta nueva no se perdería al guardar)', () => {
+  Object.keys(reglas.preguntas).forEach((k) => {
+    const q = reglas.preguntas[k];
+    (q.tipo === 'opcion' ? q.opciones.map((o) => o.valor) : [0, 4500.5]).forEach((v) => {
+      igual(Copia.limpiar({ hechos: { tipo_persona: 'natural', [k]: v } }).hechos[k], v, k);
+    });
+  });
+});
+
+prueba('Copia: se abre igual que se guardó', () => {
+  const texto = Copia.crear(PERFIL, '2026-12-15');
+  const r = Copia.abrir(texto);
+  cierto(r.ok, r.error);
+  igual(r.datos, Copia.limpiar(PERFIL));
+});
+
+prueba('Copia: un archivo dañado, ajeno o con trampas no entra', () => {
+  ['', '{', 'null', '[]', '{"app":"otra"}', JSON.stringify({ app: 'yanapa-ruc' }), JSON.stringify({ app: 'yanapa-ruc', hechos: { tipo_persona: 'robot' } })].forEach((x) => cierto(!Copia.abrir(x).ok && Copia.abrir(x).error, 'aceptó: ' + x));
+  const malo = JSON.parse(Copia.crear(PERFIL, '2026-12-15'));
+  malo.digito = 77; malo.regPago = 'XX'; malo.desde = 'ayer';
+  malo.cuentas = { '2026-11': [{ tipo: 'venta', comprobante: 'boleta', monto: 'gratis' }, { tipo: 'robo', monto: 5 }, { tipo: 'compra', comprobante: 'factura', monto: 20, nota: 'x'.repeat(300) }], 'constructor': [{ tipo: 'venta', monto: 9 }], '2026-13': [{ tipo: 'venta', monto: 9 }] };
+  malo.saldos = { '2026-11': -50 }; malo.totales = { '2026-11': 'mucho' }; malo.tareas = { '2026-11': ['<b>', 'emite-factura-o'] };
+  const d = Copia.abrir(JSON.stringify(malo)).datos;
+  igual([d.digito, d.regPago, d.desde, Object.keys(d.cuentas), d.cuentas['2026-11'].length, d.cuentas['2026-11'][0].nota.length], [null, 'RER', null, ['2026-11'], 1, 40]);
+  igual([d.saldos, d.totales, d.tareas], [{}, {}, { '2026-11': ['emite-factura-o'] }]);
+  cierto(!Copia.abrir('x'.repeat(Copia.MAX_TEXTO + 1)).ok, 'demasiado grande');
+  cierto({}.tipo === undefined, 'no contamina los objetos del navegador');
+});
+
+prueba('Copia: guarda como máximo 13 meses, los más recientes', () => {
+  const totales = {};
+  for (let a = 2025; a < 2027; a++) for (let m = 1; m < 13; m++) totales[a + '-' + String(m).padStart(2, '0')] = { ventas: 100, compras: 0 };
+  const k = Object.keys(Copia.limpiar({ ...PERFIL, cuentas: {}, estados: {}, saldos: {}, tareas: {}, totales }).totales);
+  igual([k.length, k.sort()[0], k[12]], [13, '2025-12', '2026-12']);
 });
 
 console.log('\nRNF · No funcionales');
@@ -687,9 +887,8 @@ prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la pe
   usos.forEach((u) => cierto(/CLAVE_PERFIL/.test(u), 'localStorage sin la clave del perfil: ' + u));
   const guardar = js.slice(js.indexOf('function guardarPerfil'), js.indexOf('function borrarPerfilGuardado'));
   cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
-  cierto(/\{ version: 2, hechos: perfil\.hechos, digito: perfil\.digito, cuentas: cuentas, estados: estados, saldos: saldos, guardado: hoyISO\(\) \}/.test(guardar), 'guarda solo respuestas, dígito, cuentas del mes, saldo de IGV y estado');
+  cierto(/JSON\.stringify\(\{ version: 3, \.\.\.Copia\.limpiar\(perfil\), guardado: hoyISO\(\) \}\)/.test(guardar), 'guarda solo lo que deja pasar Copia.limpiar (ver las pruebas de la copia)');
   cierto(/montos que registres \(ventas, compras y saldo de IGV\)/.test(leerTexto('components/Contador.jsx')), 'el aviso dice todo lo que se guarda');
-  cierto(/slice\(0, 13\)/.test(guardar), 'guarda como máximo 13 meses');
   cierto(!/mensajes|chat/i.test(guardar), 'nunca guarda preguntas');
   cierto(/solo en memoria/.test(leerTexto('components/Preguntar.jsx')), 'el chat vive solo en memoria');
 });
@@ -734,7 +933,7 @@ prueba('Accesibilidad: contraste de texto de 4,5:1 o más en claro y oscuro (WCA
   const bloque = (desde) => { const i = css.indexOf(desde); return css.slice(i, css.indexOf('}', i)); };
   const vars = (b) => Object.fromEntries([...b.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
   const claro = vars(bloque(':root {'));
-  const oscuro = vars(css.slice(css.indexOf('@media (prefers-color-scheme: dark)')));
+  const oscuro = vars(css.slice(css.indexOf('@media screen and (prefers-color-scheme: dark)')));
   const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const PARES = [['ink', 'bg'], ['ink-2', 'bg'], ['ink-2', 'surface'], ['ink-2', 'surface-2'], ['brand', 'surface'], ['brand', 'brand-soft'], ['brand-ink', 'brand'],
@@ -747,9 +946,97 @@ prueba('Accesibilidad: contraste de texto de 4,5:1 o más en claro y oscuro (WCA
 
 prueba('Accesibilidad: enlace para saltar al contenido y títulos en orden (h1 en el panel, h2 en tarjetas)', () => {
   const app = leerTexto('components/App.jsx');
-  cierto(/href="#contenido"/.test(app) && /id="contenido"/.test(app), 'saltar al contenido');
+  ['App', 'Inteligencia'].forEach((f) => cierto(/<Saltar \/>/.test(leerTexto('components/' + f + '.jsx')) && /<main id="contenido" tabIndex=\{-1\}/.test(leerTexto('components/' + f + '.jsx')), 'saltar al contenido en ' + f));
   cierto(/<h1/.test(leerTexto('components/Pantalla.jsx')) && /\{titulo && <h2/.test(leerTexto('components/ui.jsx')), 'jerarquía de títulos');
   cierto(!/<h4/.test(todoUI), 'sin saltos a h4');
+});
+
+prueba('Atrás: cada pantalla, hoja y respuesta es un paso; en el historial solo va un número, nunca las respuestas', () => {
+  const app = leerTexto('components/App.jsx');
+  cierto(/addEventListener\('popstate'/.test(app), 'escucha el botón Atrás');
+  const llamadas = UI.map((x) => x.t).join('\n').match(/history(?:\.|\[)(?:pushState|replaceState|modo\])\([^;]*/g) || [];
+  igual(llamadas.length, 1, 'el historial se escribe en un solo lugar');
+  cierto(/^history\[modo\]\(\{ paso: camino\.paso, sigue \}, '', v && '#' \+ v\)/.test(llamadas[0]), llamadas[0]);
+});
+
+prueba('Memoria de la página: cambiar de pantalla o ir a «Cómo decide Yanapa» no borra lo que llevas, y nada se escribe', () => {
+  // Un enlace común a otra página de Yanapa la recarga y borra las respuestas: todos van con <Link>
+  UI.concat({ f: 'app/not-found.jsx', t: leerTexto('app/not-found.jsx') }).forEach((x) => cierto(!/<a\s[^>]*href="(?:\/(?!\/)|\.\/)/.test(x.t), x.f + ' tiene un enlace que recarga la página'));
+  cierto(/<Link href="\/ia">/.test(leerTexto('components/App.jsx')) && /<Link href="\/"/.test(leerTexto('components/Inteligencia.jsx')), 'ida y vuelta con Link');
+  const memoria = leerTexto('lib/memoria.js');
+  cierto(!/localStorage|sessionStorage|indexedDB|cookie|fetch\(/.test(memoria), 'solo memoria');
+  [['App', 'wizard'], ['App', 'vista'], ['App', 'riesgo'], ['Asesor', 'negocios'], ['Preguntar', 'preguntas'], ['Contador', 'contador:chat'], ['Contador', 'contador:paso-']].forEach(([f, k]) =>
+    cierto(leerTexto('components/' + f + '.jsx').indexOf("useMemoria('" + k) >= 0, f + ' recuerda ' + k));
+  const perfil = leerTexto('lib/perfil.js');
+  cierto(/useMemoria\('perfil', vacio\)/.test(perfil), 'el perfil sin guardar sigue ahí');
+  cierto(/borrarPerfilGuardado\(\);\s+olvidar\('contador:'\);\s+setP\(vacio\(\)\)/.test(perfil), 'borrar los datos borra también la conversación');
+});
+
+/* Lo que sale en papel o copiado: todo el texto de la hoja, en una sola línea */
+const enPapel = (h) => JSON.stringify(h).replace(/\u00a0/g, ' ');
+
+prueba('Textos: «S/» y «%» nunca quedan solos en un renglón (van unidos a su número)', () => {
+  const suelto = /S\/ \d|\d %/;
+  const textos = JSON.stringify([
+    motor.evaluar({ tipo_persona: 'natural', ventas_mes: 6000, pide_factura: 'no', compras_mes: 3000, activos_fijos: 5000 }),
+    ['NRUS', 'RER', 'RMT', 'RG'].map((r) => motor.ficha(r)), motor.borrador('NRUS', { ventas: 9000, compras: 0 }),
+    frag.fragmentos.map((f) => asistente.responder(f.pregunta || f.titulo || f.texto).texto)
+  ]);
+  cierto(!suelto.test(textos), (textos.match(/.{40}(?:S\/ \d|\d %).{12}/) || [])[0]);
+});
+
+prueba('Papel: la hoja del resultado lleva tus respuestas, los motivos, las fuentes con su dirección y el aviso', () => {
+  const hechos = { tipo_persona: 'natural', ventas_mes: 7000, pide_factura: 'si', compras_mes: null, activos_fijos: null, trabajadores: null };
+  const h = papel.resultado(motor.evaluar(hechos), hechos), t = enPapel(h);
+  igual(h.titulo, 'Tu régimen: RER o RMT');
+  ['Persona natural', 'S/ 7 000', 'No lo sé todavía', 'Tus clientes te piden factura', 'Factura, boleta de venta', 'Formulario', 'Reglas al 16 de diciembre de 2026'].filter((x) => x !== 'Formulario').forEach((x) => cierto(t.includes(x), 'falta: ' + x));
+  cierto(h.fuentes.length >= 3 && h.fuentes.every((f) => /^https:\/\//.test(f.url)), 'fuentes con dirección');
+  igual(new Set(h.fuentes.map((f) => f.url)).size, h.fuentes.length, 'cada fuente una sola vez');
+  igual(h.aviso, 'Es una orientación, la decisión es tuya o de tu contador.');
+  // Un Nuevo RUS con todo contestado no arrastra frases de «falta»
+  const bodega = { tipo_persona: 'natural', ventas_mes: 6000, pide_factura: 'no', compras_mes: 3000, activos_fijos: 5000 };
+  const b = enPapel(papel.resultado(motor.evaluar(bodega), bodega));
+  const copia = papel.texto(h).replace(/\u00a0/g, ' ');
+  ['Por qué', 'Qué comprobantes emitir', 'gob.pe/280'].forEach((x) => cierto(copia.includes(x), 'al copiar falta: ' + x));
+  cierto(!/Falta confirmar|No lo sé/.test(b), 'sin pendientes'); cierto(/Nunca: factura/.test(b), 'dice qué no puede emitir');
+});
+
+prueba('Papel: la hoja del mes lleva los montos con su código, la fecha, los pasos y el total que se ve en pantalla', () => {
+  const tot = { ventas: 11800, compras: 5900, comprasConFactura: 5900, saldoAnterior: 0 };
+  const b = motor.borrador('RER', tot);
+  const h = papel.mes({ reg: 'RER', periodo: '2026-11', borrador: b, totales: tot, vence: '2026-12-22', registros: '2026-12-21', digito: 5 }), t = enPapel(h);
+  igual(h.titulo, 'Declaración de noviembre 2026');
+  ['Declara Fácil 621', 'martes 22 de diciembre de 2026', 'código 1011', 'código 3111', 'S/ 1 050', 'SIRE', 'lunes 21 de diciembre', 'Clave SOL'].forEach((x) => cierto(t.includes(x), 'falta: ' + x));
+  const n = enPapel(papel.mes({ reg: 'NRUS', periodo: '2026-11', borrador: motor.borrador('NRUS', { ventas: 4000, compras: 1000 }), totales: { ventas: 4000, compras: 1000 }, vence: '2026-12-22', digito: 5 }));
+  cierto(!/SIRE/.test(n), 'el Nuevo RUS no lleva registros en el SIRE'); cierto(/1611/.test(n), 'formulario del Nuevo RUS');
+});
+
+prueba('Papel: copiar usa el mismo contenido que la hoja, pero corto y sin pasos', () => {
+  const tot = { ventas: 11800, compras: 5900, comprasConFactura: 5900, saldoAnterior: 0 };
+  const h = papel.mes({ reg: 'RER', periodo: '2026-11', borrador: motor.borrador('RER', tot), totales: tot, vence: '2026-12-22', registros: '2026-12-21', digito: 5 });
+  const t = papel.texto(h).replace(/\u00a0/g, ' ');
+  ['Declaración de noviembre 2026', 'IGV a pagar · código 1011: S/ 900', 'Pagas a SUNAT: S/ 1 050', 'Es una orientación'].forEach((x) => cierto(t.includes(x), 'falta: ' + x));
+  cierto(!/Clave SOL/.test(t), 'sin los pasos'); cierto(t.split('\n').length <= 16, t.split('\n').length + ' líneas');
+});
+
+prueba('Papel: la lista del asesor es una tabla con un renglón por negocio', () => {
+  const h = papel.cartera([{ negocio: 'Bodega Rosa', digito: '5', regimen: 'Nuevo RUS', riesgo: 'Riesgo bajo', proxima: '2026-12-22', faltan: '' }]);
+  igual(h.titulo, '1 negocio evaluado'); igual(h.tabla.filas.length, 1); igual(h.tabla.columnas.length, h.tabla.filas[0].length);
+  cierto(/22 de diciembre/.test(enPapel(h)), 'fecha escrita, no 2026-12-22');
+});
+
+prueba('Papel: tus fechas para pegar en la pared: las que quedan, con el plazo del SIRE al lado', () => {
+  const l = cronograma.proximos(5, '2026-12-16', 12).proximos.map((f) => ({ clave: f.clave, fecha: f.fecha, registros: cronograma.fechaRegistros(5, f.clave) }));
+  const h = papel.fechas({ digito: 5, lista: l, fuentes: [reglas.fuentes.sire_plazo] });
+  igual(h.titulo, 'Tus fechas: RUC terminado en 5');
+  igual(h.tabla.filas[0], ['noviembre 2026', 'lunes 21 de diciembre de 2026', 'martes 22 de diciembre de 2026']);
+  igual(h.tabla.filas.length, l.length);
+  igual(papel.fechas({ digito: 5, lista: l.map((x) => ({ ...x, registros: null })), fuentes: [] }).tabla.columnas, ['Declaras lo de', 'Declara y paga hasta'], 'el Nuevo RUS no lleva la columna del SIRE');
+});
+
+prueba('Papel: al imprimir sale solo la hoja; los botones de imprimir tienen la suya', () => {
+  cierto(/body:has\(> \.impreso\) > :not\(\.impreso\) \{ display: none !important; \}/.test(leerTexto('app/globals.css')), 'el resto se oculta');
+  UI.filter((x) => /window\.print\(\)/.test(x.t)).forEach((x) => cierto(/<Impreso /.test(x.t), x.f + ' imprime la pantalla en vez de la hoja'));
 });
 
 prueba('Aviso fijo presente en los datos y en la página', () => {
@@ -757,43 +1044,299 @@ prueba('Aviso fijo presente en los datos y en la página', () => {
   cierto(/la decisión es tuya o de tu contador/.test(leerTexto('components/App.jsx')), 'aviso en la página');
 });
 
+const Voz = require('../lib/voz.js');
+const GUIONES = require('../lib/guiones.js')(motor, Y);
+
 prueba('Animaciones: pasan solas en cada pantalla, sin play ni tiempo, sin archivos externos', () => {
   const clips = leerTexto('components/Clips.jsx'), anim = leerTexto('components/Animacion.jsx');
-  const ids = [...clips.matchAll(/id: '(\w+)', titulo/g)].map((m) => m[1]);
-  igual(ids.join(','), 'regimen,riesgo,fechas,preguntar,contador,ruc');
+  igual(Object.keys(GUIONES), ['regimen', 'riesgo', 'fechas', 'preguntar', 'contador', 'ruc']);
   cierto(/<Animacion id="ruc"/.test(leerTexto('components/Hojas.jsx')), 'la guía del RUC trae su animación');
-  const escenas = [...clips.matchAll(/\{ dur: ([\d.]+), Escena: \w+, texto: '([^']+)' \}/g)];
-  cierto(escenas.length >= 15, 'escenas con texto: ' + escenas.length);
-  escenas.forEach((m) => cierto(+m[1] >= 4 && +m[1] <= 8 && m[2].length > 20, 'escena muy corta o sin texto: ' + m[2]));
+  Object.keys(GUIONES).forEach((id) => {
+    const m = clips.match(new RegExp(id + ': \\[([^\\]]+)\\]'));
+    cierto(m && (m[1].match(/\w+/g) || []).length === GUIONES[id].escenas.length, 'cada escena del guion de ' + id + ' tiene su dibujo');
+  });
   cierto(!/<video|<iframe|<audio|https?:\/\/|fetch\(/.test(clips + anim), 'no carga videos ni audio de internet');
   cierto(!/mmss|Reproducir|Escena siguiente/.test(clips + anim), 'sin tiempo ni controles de video');
-  cierto(/useInView/.test(anim) && /visibilitychange/.test(anim), 'se detiene si no está a la vista o cambias de app');
-  cierto(/aria-pressed=\{pausa\}/.test(anim), 'se puede pausar tocándola (WCAG 2.2.2)');
+  cierto(/useInView/.test(anim) && /visibilitychange/.test(anim), 'se detiene sola fuera de la vista');
+  cierto(/aria-pressed=\{pausa\}/.test(anim), 'un toque la pausa y otro la sigue');
   cierto(/narradas/.test(anim), 'la voz narra una sola vez por visita');
   [['Regimen', 'regimen'], ['Riesgo', 'riesgo'], ['Fechas', 'fechas'], ['Preguntar', 'preguntar'], ['Contador', 'contador']].forEach(([f, id]) =>
     cierto(new RegExp("animacion=\\{?[^>]*'?" + id).test(leerTexto('components/' + f + '.jsx')), 'falta la animación en ' + f));
 });
 
+prueba('Guiones: cuentan una historia, con frases cortas y tonos que cambian', () => {
+  Object.keys(GUIONES).forEach((id) => {
+    const frases = GUIONES[id].escenas.flat();
+    const tonos = frases.map((f) => f[0]);
+    frases.forEach(([tono, f]) => { cierto(Voz.TONOS[tono], id + ': tono desconocido ' + tono); cierto(f.length >= 12 && f.length <= 66, id + ': frase de ' + f.length + ' letras, no cabe en dos renglones del celular: ' + f); });
+    cierto(new Set(tonos).size >= 4, id + ': usa ' + new Set(tonos).size + ' tonos');
+    cierto(tonos.indexOf('sube') >= 0 && frases.some((f) => /\?$/.test(f[1])), id + ': tiene una pregunta que sube');
+    cierto(tonos.some((x) => x === 'ojo' || x === 'calma'), id + ': tiene un momento que baja');
+    cierto(!tonos.some((x, i) => i > 1 && x === tonos[i - 1] && x === tonos[i - 2]), id + ': tres frases seguidas con el mismo tono suenan planas');
+    GUIONES[id].escenas.forEach((e, i) => cierto(e.length >= 2 && e.length <= 4, id + ' escena ' + (i + 1) + ': ' + e.length + ' frases'));
+  });
+});
+
+prueba('Guiones: los números del cuento son los que calcula el motor', () => {
+  const todo = (id) => GUIONES[id].escenas.flat().map((f) => f[1]).join(' ').replace(/\u00a0/g, ' ');
+  // Rosa: persona, vende 6 000 al mes y no le piden factura
+  const rosa = motor.evaluar({ tipo_persona: 'natural', ventas_mes: 6000, pide_factura: 'no', compras_mes: 3000, activos_fijos: 5000 });
+  igual([rosa.regimen, rosa.cuota], ['NRUS', 50]);
+  cierto(/Nuevo RUS/.test(todo('regimen')) && /S\/\s50 al mes/.test(todo('regimen')), todo('regimen'));
+  const rz = Y.riesgoDifuso(6240, 8000, 6);
+  igual([Math.round(rz.usoPct), rz.meses, rz.nivel], [78, 5, 'medio']);
+  cierto(/78\s%/.test(todo('riesgo')) && /6\s% cada mes/.test(todo('riesgo')) && /unos 5 meses/.test(todo('riesgo')) && /S\/\s8 000 al mes/.test(todo('riesgo')), todo('riesgo'));
+  const julio = motor.liquidar('RER', { ventas: 11800, comprasConFactura: 4720 });
+  igual(Math.round(julio.total), 1230);
+  cierto(/S\/\s1 230/.test(todo('contador')), todo('contador'));
+  cierto(/11 dígitos/.test(todo('ruc')) && /Formulario 2119/.test(todo('ruc')), 'los pasos del RUC');
+  const clips = leerTexto('components/Clips.jsx');
+  cierto(!/~4|medio-alto/.test(clips), 'los dibujos usan los números del motor, no otros');
+});
+
+const RELATOS = require('../lib/guiones.js').crearRelatos(Y);
+
+prueba('Relatos: el resultado, el mes, la fecha y las tareas se cuentan con tus datos, no se leen', () => {
+  const limpio = (f) => f.map((x) => x[1]).join(' ').replace(/\u00a0/g, ' ');
+  const revisar = (f, que) => {
+    f.forEach(([tono, x]) => { cierto(Voz.TONOS[tono], que + ': tono ' + tono); cierto(!/undefined|null|NaN|\[object/.test(x), que + ': ' + x); });
+    cierto(new Set(f.map((x) => x[0])).size >= 3, que + ': la entonación cambia');
+    cierto(!f.some((x, i) => i > 1 && x[0] === f[i - 1][0] && x[0] === f[i - 2][0]), que + ': tres tonos iguales seguidos');
+    return limpio(f);
+  };
+  // Los seis resultados posibles del sistema experto
+  const casos = [
+    [{ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no', activos_fijos: 5000 }, /Te toca el Nuevo RUS\..*cuota fija de S\/\s20/],
+    [{ tipo_persona: 'natural', ventas_mes: 7000, pide_factura: 'si', compras_mes: null, activos_fijos: null, trabajadores: null }, /Te toca el RER o el RMT\..*S\/\s105 en el RER, o S\/\s70 en el RMT.*te faltó contestar/],
+    [{ tipo_persona: 'natural', ventas_mes: 60000, pide_factura: 'si' }, /Te toca el RMT\./],
+    [{ tipo_persona: 'natural', ventas_mes: 900000, pide_factura: 'si' }, /Te toca el Régimen General\./]
+  ];
+  casos.forEach(([h, espera]) => { const x = revisar(RELATOS.resultado(motor.evaluar(h)), h.ventas_mes); cierto(espera.test(x), x); });
+
+  const n = { reg: 'RER', totales: { '2026-10': { ventas: 11800, compras: 17700 }, '2026-11': { ventas: 11800, compras: 5900 } } };
+  const mes = (reg, k, mas) => { const m = motor.mesCompleto({ ...n, reg }, k); return RELATOS.mes({ reg, mes: 'noviembre', totales: m.totales, borrador: m.borrador, hasta: 'martes 22 de diciembre', ...mas }); };
+  const favor = revisar(mes('RER', '2026-10'), 'mes con saldo');
+  cierto(/no te toca pagar IGV/.test(favor) && /S\/\s900 de IGV a favor/.test(favor) && /En total, pagas S\/\s150/.test(favor), favor);
+  const solo = motor.mesCompleto({ reg: 'RER', totales: { '2026-11': { ventas: 11800, compras: 5900 } } }, '2026-11');
+  const uno = revisar(RELATOS.mes({ reg: 'RER', mes: 'noviembre', totales: solo.totales, borrador: solo.borrador, hasta: 'martes 22 de diciembre' }), 'mes');
+  cierto(/cobraste S\/\s11 800, y compraste con factura S\/\s5 900/.test(uno) && /IGV te salen S\/\s900, y de renta S\/\s150/.test(uno) && /pagas S\/\s1 050/.test(uno) && /Tienes hasta el martes 22/.test(uno), uno);
+  cierto(/pagaste S\/\s1 050.*al día/.test(limpio(RELATOS.mes({ reg: 'RER', mes: 'noviembre', totales: solo.totales, borrador: solo.borrador, pagado: true }))), 'ya pagado');
+  cierto(/venció el martes 22/.test(limpio(RELATOS.mes({ reg: 'RER', mes: 'noviembre', totales: solo.totales, borrador: solo.borrador, hasta: 'martes 22 de diciembre', vencido: true }))), 'vencido');
+  const rus = motor.mesCompleto({ reg: 'NRUS', totales: { '2026-11': { ventas: 4500, compras: null } } }, '2026-11');
+  const x = revisar(RELATOS.mes({ reg: 'NRUS', mes: 'noviembre', totales: rus.totales, borrador: rus.borrador, hasta: 'martes 22 de diciembre' }), 'mes NRUS');
+  cierto(/vendiste S\/\s4 500, y no anotaste compras/.test(x) && /categoría 1/.test(x) && /pagas S\/\s20/.test(x), x);
+
+  const f = revisar(RELATOS.fecha({ dias: 7, fecha: 'martes 22 de diciembre de 2026', mes: 'noviembre', sire: motor.plazoSire('2026-11', '2026-12-21', '2026-12-15').texto }), 'fecha');
+  cierto(/martes 22 de diciembre/.test(f) && /quedan 7 días/.test(f) && /en el SIRE\. Hasta el lunes 21 de diciembre\./.test(f), f);
+  cierto(/Es hoy/.test(limpio(RELATOS.fecha({ dias: 0, fecha: 'martes 22', mes: 'noviembre' }))) && /Es mañana/.test(limpio(RELATOS.fecha({ dias: 1, fecha: 'martes 22', mes: 'noviembre' }))), 'hoy y mañana');
+  const t2 = motor.tareas('RER', 'martes 22 de diciembre', 'hasta el lunes 21 de diciembre');
+  const y = revisar(RELATOS.tareas({ mes: 'noviembre', pendientes: t2.items }), 'tareas');
+  cierto(/Te quedan 5 tareas de noviembre/.test(y), y);
+  cierto(/Te queda una tarea/.test(limpio(RELATOS.tareas({ mes: 'noviembre', pendientes: t2.items.slice(4) }))), 'una');
+  cierto(/Todo hecho/.test(limpio(RELATOS.tareas({ mes: 'noviembre', pendientes: [] }))), 'ninguna');
+});
+
+prueba('SIRE: hasta su día dice el plazo; si ya pasó, lo dice y avisa hasta cuándo no hay multa (Resolución 000041-2026)', () => {
+  const ver = (periodo, limite, hoy) => motor.plazoSire(periodo, limite, hoy);
+  igual(ver('2026-11', '2026-12-21', '2026-12-16'), { texto: 'hasta el lunes 21 de diciembre', tarde: false, fuente: null });
+  igual(ver('2026-11', '2026-12-21', '2026-12-21').tarde, false, 'el mismo día todavía está a tiempo');
+  const t = ver('2026-11', '2026-12-21', '2026-12-22'); // el día de la declaración: su plazo fue ayer
+  igual(t.texto, 'el plazo fue el lunes 21 de diciembre, pero SUNAT no multa si lo haces hasta el 28 de febrero de 2027');
+  cierto(t.tarde && t.fuente.url.includes('rsnati-000041-2026'), 'con la resolución a la vista');
+  // Fuera de lo que cubre la resolución no promete nada
+  [['2026-07', '2026-08-18', '2026-12-22'], ['2026-11', '2026-12-21', '2027-03-01']].forEach((x) => {
+    const f = ver(...x);
+    cierto(/^el plazo fue el .*\. Hazlo cuanto antes$/.test(f.texto) && !/multa/.test(f.texto) && !f.fuente, f.texto);
+  });
+  igual(ver('2026-11', null, '2026-12-22').texto, 'un día hábil antes de declarar');
+  // El agente y la voz dicen lo mismo que la pantalla
+  const a = agente.responder('¿cuándo vence mi declaración?', { perfil: { ...ctxRer.perfil, digito: 5 }, hoy: '2026-12-22' }).texto;
+  cierto(/, hoy\./.test(a) && /SIRE: el plazo fue el lunes 21 de diciembre, pero SUNAT no multa/.test(a), a);
+  const voz = RELATOS.fecha({ dias: 0, fecha: 'martes 22 de diciembre', mes: 'noviembre', sire: t.texto }).map((x) => x[1]).join(' ');
+  cierto(/Es hoy/.test(voz) && /El plazo fue el lunes 21/.test(voz) && !/hasta el lunes 21/.test(voz), voz);
+});
+
+prueba('Fechas: ningún texto promete un plazo que ya pasó, cada día de diciembre a febrero y con los 10 dígitos', () => {
+  const pasados = (x, hoy) => [...x.matchAll(/hasta el (?:\S+ )?(\d{1,2}) de ([a-z]+)(?: de (\d{4}))?/g)].filter((m) => {
+    const mes = Y.MESES.indexOf(m[2]) + 1, anio = m[3] || Number(hoy.slice(0, 4)) + (mes === 1 && hoy.slice(5, 7) === '12' ? 1 : 0);
+    return anio + '-' + String(mes).padStart(2, '0') + '-' + m[1].padStart(2, '0') < hoy;
+  });
+  igual([pasados('hasta el lunes 21 de diciembre', '2026-12-22').length, pasados('hasta el jueves 21 de enero', '2026-12-22').length], [1, 0]);
+  for (let dia = Date.parse('2026-12-01'); dia <= Date.parse('2027-02-10'); dia += 864e5) {
+    const hoy = new Date(dia).toISOString().slice(0, 10);
+    for (let digito = 0; digito < 10; digito++) {
+      const r = cronograma.proximos(digito, hoy, 1), p = r.sinDatos ? null : r.proximos[0];
+      const textos = [agente.responder('¿cuándo vence mi declaración?', { perfil: { ...ctxRer.perfil, digito }, hoy }).texto];
+      if (p) {
+        const sire = motor.plazoSire(p.clave, cronograma.fechaRegistros(digito, p.clave), hoy).texto, fecha = Y.fechaLarga(p.fecha).replace(/ de \d{4}$/, '');
+        textos.push(...motor.tareas('RER', fecha, sire).items, ...RELATOS.fecha({ dias: p.dias, fecha, mes: 'noviembre', sire }).map((x) => x[1]));
+      }
+      textos.forEach((x) => cierto(!pasados(x, hoy).length && !/undefined|NaN|null|[{}]/.test(x), hoy + ', dígito ' + digito + ': ' + x));
+    }
+  }
+});
+
+prueba('Preguntar: ¿qué pasa si confirmo tarde el SIRE? responde con la resolución vigente', () => {
+  ['¿Qué pasa si confirmo tarde el SIRE?', 'se me pasó el plazo del SIRE', '¿hay multa si no confirmé el sire a tiempo?', 'me olvidé de confirmar el registro en el SIRE, ¿me multan?'].forEach((q) => {
+    igual(asistente.responder(q).id, 'sire-tarde', q);
+  });
+  igual(asistente.responder('¿Qué es el SIRE?').id, 'sire', 'lo general no cambia');
+  igual(asistente.responder('¿Hay multa si declaro tarde?').id, 'declarar-tarde', 'declarar tarde es otra cosa');
+});
+
+prueba('El día del vencimiento: lo dice, y no ofrece un aviso de calendario que ya pasó', () => {
+  const f = leerTexto('components/Fechas.jsx'), k = leerTexto('components/Contador.jsx');
+  cierto(/p\.dias > 1 \?/.test(f), 'el aviso de un día antes solo sirve si falta más de un día');
+  cierto(/'Mañana' : 'Hoy'\) \+ ' vence tu declaración'/.test(k), 'el encabezado dice que es hoy o mañana');
+});
+
 prueba('Voz: elige la voz más natural en español y evita las voces de efecto', () => {
-  const U = leerTexto('lib/util.js');
-  const cuerpo = U.slice(U.indexOf('const VOCES_RARAS'), U.indexOf('export function mejorVoz'));
-  const puntajeVoz = new Function(cuerpo.replace('export function', 'function') + '; return puntajeVoz;')();
   const voces = [
-    { name: 'Grandma (Español (México))', lang: 'es-MX' },
-    { name: 'Microsoft Camila Online (Natural) - Spanish (Peru)', lang: 'es-PE' },
-    { name: 'Google español de Estados Unidos', lang: 'es-US' },
-    { name: 'Samantha', lang: 'en-US' },
-    { name: 'Mónica', lang: 'es-ES' }
-  ].sort((a, b) => puntajeVoz(b) - puntajeVoz(a));
-  igual(voces[0].name, 'Microsoft Camila Online (Natural) - Spanish (Peru)');
-  cierto(puntajeVoz({ name: 'Samantha', lang: 'en-US' }) < 0, 'solo voces en español');
-  cierto(puntajeVoz({ name: 'Grandma', lang: 'es-MX' }) < puntajeVoz({ name: 'Mónica', lang: 'es-ES' }), 'evita voces de efecto');
+    { name: 'Samantha', lang: 'en-US', localService: true },
+    { name: 'Eddy (Spanish (Mexico))', lang: 'es-MX', localService: true },
+    { name: 'Mónica', lang: 'es-ES', localService: true },
+    { name: 'Paulina', lang: 'es-MX', localService: true },
+    { name: 'Google español de Estados Unidos', lang: 'es-US', localService: false },
+    { name: 'Microsoft Camila Online (Natural) - Spanish (Peru)', lang: 'es-PE', localService: false }
+  ];
+  igual(Voz.elegirVoz(voces).name, 'Microsoft Camila Online (Natural) - Spanish (Peru)');
+  igual(Voz.elegirVoz(voces.slice(0, 5)).name, 'Google español de Estados Unidos');
+  igual(Voz.elegirVoz(voces, { local: true }).name, 'Paulina', 'tus datos solo los lee una voz del dispositivo');
+  igual(Voz.elegirVoz([voces[0], voces[4]], { local: true }), null, 'sin voz propia en español, no lee tus datos');
+  igual(Voz.elegirVoz([voces[0]]), null);
+  cierto(Voz.puntajeVoz({ name: 'Samantha', lang: 'en-US' }) < 0, 'solo voces en español');
+  cierto(Voz.puntajeVoz({ name: 'Grandma', lang: 'es-MX' }) < Voz.puntajeVoz({ name: 'Mónica', lang: 'es-ES' }), 'evita voces de efecto');
+});
+
+prueba('Voz: si la misma voz está instalada en varias calidades, usa la mejor', () => {
+  const v = (calidad) => ({ name: 'Paulina', lang: 'es-MX', localService: true, voiceURI: 'com.apple.voice.' + calidad + '.es-MX.Paulina' });
+  const mejor = (...lista) => Voz.elegirVoz(lista.map(v)).voiceURI.split('.')[3];
+  igual(mejor('super-compact', 'compact'), 'compact', 'mismo nombre: el identificador dice cuál es');
+  igual(mejor('super-compact', 'compact', 'enhanced'), 'enhanced');
+  igual(mejor('enhanced', 'premium', 'compact'), 'premium');
+  const n = (name) => ({ name, lang: 'es-MX', localService: true, voiceURI: name }); // en Chrome el identificador es el nombre
+  igual(Voz.elegirVoz([n('Paulina'), n('Paulina (mejorada)')]).name, 'Paulina (mejorada)');
+  igual(Voz.elegirVoz([n('Paulina (mejorada)'), n('Paulina (prémium)')]).name, 'Paulina (prémium)');
+  cierto(Voz.puntajeVoz({ name: 'Abuela', lang: 'es-MX', voiceURI: 'com.apple.eloquence.es-MX.Grandma' }) < 0, 'las de efecto, aunque cambien de nombre');
+});
+
+prueba('Voz: los montos y las siglas se leen como se dicen', () => {
+  igual(Voz.paraVoz('Pagas S/ 1 050 hasta el 22.'), 'Pagas 1050 soles hasta el 22.');
+  igual(Voz.paraVoz('S/ 9\u00a0350\u00a0000 al año'), '9350000 soles al año');
+  igual(Voz.paraVoz('Interés: S/ 9,45'), 'Interés: 9 soles con 45 céntimos');
+  igual(Voz.paraVoz('Solo S/ 1.'), 'Solo 1 sol.');
+  igual(Voz.paraVoz('IGV (18 %) y UIT'), 'i ge ve, 18 por ciento, y u i te');
+  igual(Voz.paraVoz('RER o RMT en SUNAT con tu Clave SOL'), 'Rer o erre eme te en Sunat con tu Clave Sol');
+  igual(Voz.paraVoz('Fuente: «Declara Fácil 621»'), 'Fuente: Declara Fácil 621');
+  cierto(!/[()«»“”·]|\d \d{3}\b/.test(Voz.paraVoz('Vendes S/ 525 000 (al año) · RER «ejemplo»')), 'sin signos que la voz lea mal');
+});
+
+prueba('Voz: parte un texto en frases y le da a cada una su entonación', () => {
+  const f = Voz.frasear('Tu régimen es el RER. Pagas S/ 1 050 de IGV al 10,5 %. ¿Vendes más? ¡Vas muy bien! Ojo: no pases el límite. Guarda tu constancia.');
+  igual(f.map((x) => x[0]), ['cuenta', 'dato', 'sube', 'alegre', 'ojo', 'cierre']);
+  igual(f[1][1], 'Pagas S/ 1 050 de IGV al 10,5 %.', 'no corta en los decimales');
+  igual(Voz.frasear('R.S. 281-2022, art. 25 de la ley.').length, 1, 'no corta en las abreviaturas');
+  igual(Voz.frasear('   '), []);
+  igual(Voz.frasear('Sin punto final').map((x) => x[1]), ['Sin punto final']);
+});
+
+prueba('Voz: cada tono sube, baja o se suaviza de verdad, sin exagerar', () => {
+  const T = Voz.TONOS;
+  cierto(T.alegre.tono > T.sube.tono && T.sube.tono > T.cuenta.tono && T.cuenta.tono > T.calma.tono && T.calma.tono > T.ojo.tono, 'del más agudo al más grave');
+  cierto(T.ojo.ritmo < T.dato.ritmo && T.dato.ritmo < T.cuenta.ritmo && T.cuenta.ritmo < T.alegre.ritmo, 'las advertencias van despacio; lo alegre, ágil');
+  cierto(T.calma.volumen < T.ojo.volumen && T.ojo.volumen < T.cuenta.volumen, 'lo calmado se dice más bajito');
+  const semitonos = 12 * Math.log2(T.alegre.tono / T.ojo.tono);
+  cierto(semitonos >= 3 && semitonos <= 6, 'diferencia entre alegre y ojo: ' + semitonos.toFixed(1) + ' semitonos');
+  const a = Voz.ajustar('alegre', 0, false), n = Voz.ajustar('alegre', 0, true);
+  cierto(n.tono > 1 && n.tono < a.tono, 'una voz natural ya entona sola: se le pide menos');
+  cierto(Voz.ajustar('cuenta', 0).tono !== Voz.ajustar('cuenta', 1).tono, 'dos frases iguales no suenan calcadas');
+});
+
+// Sintetizador y reloj de mentira: comprueban el orden, las pausas y los cortes sin usar parlantes
+function escenarioVoz({ voces, falla, mudo } = {}) {
+  let ahora = 0, pendientes = [];
+  const dichas = [];
+  const synth = {
+    speaking: false, pending: false, getVoices: () => voces || [{ name: 'Paulina', lang: 'es-MX', localService: true }],
+    cancel() { synth.speaking = false; const u = synth.actual; synth.actual = null; if (u && u.onerror) poner(1, () => u.onerror({ error: 'interrupted' })); },
+    speak(u) {
+      dichas.push({ texto: u.text, tono: u.pitch, ritmo: u.rate, volumen: u.volume, voz: u.voice && u.voice.name, t: ahora });
+      synth.actual = u; synth.speaking = true;
+      if (mudo) return; // algunos navegadores nunca avisan que terminaron
+      const error = falla && falla(u);
+      if (error) { poner(5, () => { if (synth.actual === u) { synth.speaking = false; synth.actual = null; u.onerror({ error }); } }); return; }
+      poner(20, () => synth.actual === u && u.onstart && u.onstart());
+      poner(1000, () => { if (synth.actual === u) { synth.speaking = false; synth.actual = null; u.onend(); } });
+    }
+  };
+  const poner = (ms, f) => { const x = { t: ahora + ms, f }; pendientes.push(x); return x; };
+  const correr = (ms) => {
+    const fin = ahora + ms;
+    for (;;) {
+      pendientes.sort((a, b) => a.t - b.t);
+      if (!pendientes.length || pendientes[0].t > fin) break;
+      const x = pendientes.shift(); ahora = x.t; x.f();
+    }
+    ahora = fin;
+  };
+  const narrador = Voz.crearNarrador({ synth, Frase: function (t) { this.text = t; }, esperar: poner, dejar: (x) => { pendientes = pendientes.filter((y) => y !== x); }, ahora: () => ahora });
+  return { narrador, dichas, correr, synth };
+}
+
+prueba('Voz: cuenta las frases en orden, con su pausa, y avisa cuál va diciendo', () => {
+  const e = escenarioVoz();
+  const vistas = []; let fin = 0;
+  e.narrador.contar([['alegre', '¡Hola!'], ['ojo', 'Pero ojo… hay un límite.'], ['cierre', 'Eso es todo.']], { alFrase: (i) => vistas.push(i), alTerminar: () => fin++ });
+  e.correr(20000);
+  igual(e.dichas.map((d) => d.texto), ['¡Hola!', 'Pero ojo…', 'hay un límite.', 'Eso es todo.'], 'los puntos suspensivos son una pausa de verdad');
+  igual(vistas, [0, 1, 2], 'el texto en pantalla sigue a la voz');
+  igual(fin, 1);
+  cierto(e.dichas[0].tono > e.dichas[1].tono && e.dichas[1].ritmo < e.dichas[0].ritmo, 'baja y se frena en la advertencia');
+  cierto(e.dichas[2].t - e.dichas[1].t > 1200, 'deja suspenso después de «Pero ojo…»');
+});
+
+prueba('Voz: al detenerla no dice nada más, y una historia nueva corta la anterior', () => {
+  const e = escenarioVoz(); let fin = 0;
+  const parar = e.narrador.contar([['cuenta', 'Primera.'], ['cuenta', 'Segunda.']], { alTerminar: () => fin++ });
+  e.correr(500); parar(); e.correr(20000);
+  igual([e.dichas.length, fin], [1, 0]);
+  let cortes = 0;
+  e.narrador.contar([['cuenta', 'Vieja.'], ['cuenta', 'Vieja dos.']], { alCortar: () => cortes++ });
+  e.correr(300);
+  e.narrador.contar([['cuenta', 'Nueva.']], { alTerminar: () => fin++ });
+  e.correr(20000);
+  igual(e.dichas.map((d) => d.texto).slice(1), ['Vieja.', 'Nueva.']);
+  igual([fin, cortes], [1, 1], 'la cortada se entera, para que su botón deje de decir «Detener»');
+});
+
+prueba('Voz: no se queda pegada si el navegador no avisa, y sin internet pasa a la voz del dispositivo', () => {
+  const m = escenarioVoz({ mudo: true }); let fin = 0;
+  m.narrador.contar([['cuenta', 'Uno.'], ['cuenta', 'Dos.']], { alTerminar: () => fin++ });
+  m.correr(60000);
+  igual([m.dichas.length, fin], [2, 1]);
+  const voces = [{ name: 'Google español', lang: 'es-ES', localService: false }, { name: 'Paulina', lang: 'es-MX', localService: true }];
+  const s = escenarioVoz({ voces, falla: (u) => (u.voice.localService ? null : 'network') });
+  s.narrador.contar([['cuenta', 'Uno.'], ['cuenta', 'Dos.']], { alTerminar: () => fin++ });
+  s.correr(60000);
+  igual(s.dichas.map((d) => d.texto + ' ' + d.voz), ['Uno. Google español', 'Uno. Paulina', 'Dos. Paulina']);
+  igual(fin, 2);
+  const b = escenarioVoz({ falla: () => 'not-allowed' }); let bloqueada = 0;
+  b.narrador.contar([['cuenta', 'Uno.'], ['cuenta', 'Dos.']], { alTerminar: () => fin++, alFallar: () => bloqueada++ });
+  b.correr(60000);
+  igual([b.dichas.length, bloqueada, fin], [1, 1, 2], 'si el navegador no deja hablar todavía, avisa una vez y no insiste');
+});
+
+prueba('Voz: tus datos solo los lee una voz del dispositivo (no viajan a ningún servicio de voz)', () => {
+  const ui = leerTexto('components/ui.jsx');
+  const boton = ui.slice(ui.indexOf('export function Escuchar'), ui.indexOf('// Hoja modal'));
+  cierto(/local: true/.test(boton), 'el botón Escuchar pide voz local');
+  UI.filter((x) => x.f !== 'lib/voz.js').forEach(({ f, t: x }) => cierto(!/new SpeechSynthesisUtterance/.test(x), 'solo lib/voz.js crea la voz: ' + f));
 });
 
 prueba('Videos: los montos de ejemplo salen del mismo motor (RER S/ 1 230, Nuevo RUS S/ 50)', () => {
   const L = motor.liquidar('RER', { ventas: 11800, comprasConFactura: 4720 });
   igual(Math.round(L.igvVentas), 1800); igual(Math.round(L.igvCompras), 720); igual(Math.round(L.renta), 150); igual(Math.round(L.total), 1230);
-  cierto(/ventas: 11800, comprasConFactura: 4720/.test(leerTexto('components/Clips.jsx')), 'ejemplo del video');
+  cierto(/ventas: 11800, comprasConFactura: 4720/.test(leerTexto('lib/guiones.js')), 'ejemplo de la animación');
   igual(motor.liquidar('NRUS', { ventas: 6000, compras: 0 }).total, 50);
 });
 
@@ -826,7 +1369,7 @@ prueba('Preguntar: multas por declarar tarde e intereses por pagar tarde, con fu
     ['me olvidé de declarar, ¿hay multa?', 'declarar-tarde'], ['¿Cuánto es la multa por declarar tarde?', 'declarar-tarde'],
     ['¿Cuánto pago de impuesto en el RER?', 'rer-impuestos']].forEach(([q, id]) => igual(A.responder(q).id, id, q));
   const d = A.responder('¿Cuánto es la multa por declarar tarde?');
-  cierto(/sunat\.gob\.pe/.test(d.url) && /100 %/.test(d.texto) && /S\/ 2 750/.test(d.texto), 'multa y rebaja con fuente de SUNAT');
+  cierto(/sunat\.gob\.pe/.test(d.url) && /100\s%/.test(d.texto) && /S\/\s2 750/.test(d.texto), 'multa y rebaja con fuente de SUNAT');
   igual(reglas.constantes.uit / 2, 2750);
   const G = Y.crearAgente(motor, Y.crearCronograma(require(path.join(RAIZ, 'data/cronograma.json'))), A);
   igual(G.responder('¿Qué pasa si no pago el IGV a tiempo?', { perfil: {}, hoy: '2026-12-07' }).intencion, 'conocimiento');
@@ -909,6 +1452,23 @@ prueba('Preguntas nuevas: ninguna respuesta equivocada y rechaza todo lo que est
     igual([m.mal, m.rechaza], [0, m.fuera], g.id);
     cierto(m.bien >= 28, g.id + ': ' + m.bien + ' de ' + m.total);
   });
+});
+
+prueba('Textos: no nombran un color que cambia en modo oscuro', () => {
+  fs.readdirSync(path.join(RAIZ, 'components')).filter((f) => /^[^.].*\.jsx$/.test(f)).forEach((f) => {
+    const hallado = leerTexto('components/' + f).replace(/\/\*[\s\S]*?\*\/|\/\/ .*/g, '').match(/.{0,40}\b(negr[oa]s?|blanc[oa]s?|gris(es)?|azul(es)?)\b.{0,20}/i);
+    cierto(!hallado, f + ': ' + (hallado || [''])[0].trim());
+  });
+});
+
+prueba('Cifras de las diapositivas y del artículo: si una cambia aquí, también hay que cambiarla allá', () => {
+  const [ajuste, control] = ['ajuste', 'control'].map((id) => enVivo.medir(casos.nuevas.find((g) => g.id === id)));
+  igual([ajuste.bien, ajuste.mal, ajuste.nose], [29, 0, 1], '30 preguntas de ajuste');
+  igual([control.bien, control.mal, control.nose], [28, 0, 2], '30 preguntas de control');
+  igual(casos.fueraDeTema.length + ajuste.rechaza + control.rechaza, 29, 'preguntas fuera de tema');
+  igual(enVivo.barrido().promedio.toFixed(1), '3.7', 'datos que pregunta en promedio');
+  const r = Y.riesgoDifuso(7000, motor.limiteMensual('NRUS').mensual, 5);
+  igual([r.puntaje, r.nivel, r.meses, r.usoPct, r.grados.medio, r.grados.alto], [70, 'alto', 3, 87.5, 0.375, 0.625], 'el ejemplo de lógica difusa');
 });
 
 prueba('Preguntar: sugiere preguntas parecidas cuando hay otra respuesta cercana', () => {

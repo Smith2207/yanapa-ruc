@@ -1,12 +1,15 @@
 'use client';
-// Guiones de las animaciones de cada pantalla. Cada escena es una animación de Motion medida en unidades del escenario (cqw),
-// así se ve igual en celular, tablet y computadora. Los montos son ejemplos con las reglas vigentes.
+// Dibujos de las animaciones de cada pantalla (lo que se cuenta está en lib/guiones.js). Cada escena es una animación
+// de Motion medida en unidades del escenario (cqw), así se ve igual en celular, tablet y computadora.
+// Los montos son ejemplos calculados con el mismo motor de la app.
 import { useEffect, useRef } from 'react';
 import { animate, motion, useReducedMotion } from 'motion/react';
-import { cronograma, motor } from '@/lib/datos';
+import { Y, cronograma, motor } from '@/lib/datos';
+import crearGuiones from '@/lib/guiones';
 import { MESES, hoyISO, miles, partes } from '@/lib/util';
 import { BellRing, BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Check as Visto, FileText, Fingerprint, Flag, Gift, Hand, Hash, House, IdCard, KeyRound, Landmark, MailCheck, QrCode, ReceiptText, Search, ShieldCheck, Smartphone, UserRound, WifiOff } from 'lucide-react';
 
+const { ROSA_CRECE, JULIO } = crearGuiones;
 const TURQUESA = '#2bd4c5', MENTA = '#8af3e8', AMBAR = '#ffc566', ROJO = '#ff8a8f';
 const ent = (d = 0) => ({ type: 'spring', stiffness: 240, damping: 22, delay: d });
 
@@ -61,7 +64,8 @@ function Luces() {
 function Tienda() {
   return (
     <svg viewBox="0 0 120 112" className="w-full drop-shadow-2xl">
-      <rect x="6" y="10" width="108" height="10" rx="4" fill="#0b1f3a" />
+      <rect x="6" y="6" width="108" height="14" rx="4" fill="#0b1f3a" />
+      <text x="60" y="15.8" textAnchor="middle" fontSize="8.4" fontWeight="800" letterSpacing="1" fill="#fff">BODEGA ROSA</text>
       {[0, 1, 2, 3, 4, 5].map((k) => (
         <g key={k}>
           <rect x={8 + k * 17.3} y="20" width="17.3" height="16" fill={k % 2 ? '#ffffff' : TURQUESA} />
@@ -82,11 +86,8 @@ function R1() {
     <Escenario className="grid grid-cols-[1.15fr_1fr] items-center gap-[4cqw]">
       <Luces />
       <div className="relative grid gap-[2cqw]">
-        <E d={0.15}><Texto className="inline-flex items-center gap-[1cqw]">Hola <Hand className="size-[3.4cqw]" strokeWidth={2} /></Texto></E>
-        <E d={0.3}><Grande>Tienes un negocio en Puno</Grande></E>
-        <div className="flex flex-wrap gap-[1.4cqw]">
-          {['Bodega', 'Taller', 'Restaurante', 'Tienda de ropa'].map((t, k) => <E key={t} d={0.9 + k * 0.18} s={0.7} className={k > 1 ? 'hidden @md:block' : undefined}><Pildora>{t}</Pildora></E>)}
-        </div>
+        <E d={0.15}><Texto className="inline-flex items-center gap-[1cqw]">Te cuento algo <Hand className="size-[3.4cqw]" strokeWidth={2} /></Texto></E>
+        <E d={0.3}><Grande>Rosa tiene una bodega en Puno</Grande></E>
       </div>
       <div className="relative">
         <E d={0.05} y={40} s={0.7}><Tienda /></E>
@@ -160,11 +161,11 @@ function R4() {
           initial={{ top: '-30%', opacity: 0 }} animate={{ top: ['-30%', '58%', '50%', '56%'], opacity: 1 }} transition={{ duration: 1.1, delay: 1.2, times: [0, 0.6, 0.8, 1] }}><UserRound className="size-[3.2cqw] text-[#1d4ed8]" strokeWidth={2.2} /></motion.span>
       </div>
       <div className="relative grid gap-[1.6cqw]">
-        <E d={1.9}><Texto>Te corresponde</Texto></E>
+        <E d={1.9}><Texto>A Rosa le toca</Texto></E>
         <E d={2.05} s={0.8}><Grande className="text-[clamp(1.3rem,7cqw,3.2rem)]">Nuevo RUS</Grande></E>
         <E d={2.6} x={30} y={0} className="flex items-center gap-[1.6cqw] rounded-[2cqw] bg-white px-[2.4cqw] py-[1.6cqw] text-[#0f172a] shadow-xl">
           <span className="grid size-[6cqw] shrink-0 place-items-center rounded-[1.4cqw] bg-[#e7eefc] text-[#1d4ed8]"><ReceiptText className="size-[3.6cqw]" strokeWidth={1.8} /></span>
-          <span className="font-bold leading-tight text-[clamp(0.7rem,2.8cqw,1.2rem)]">Das boleta de venta o ticket</span>
+          <span className="font-bold leading-tight text-[clamp(0.7rem,2.8cqw,1.2rem)]">Da boleta de venta o ticket</span>
         </E>
         <E d={3.2} s={0.7}><Pildora color={AMBAR} tinta="#3a2a0c">Cuota fija: S/ 50 al mes</Pildora></E>
       </div>
@@ -197,8 +198,8 @@ function G1() {
   return (
     <Escenario>
       <Luces />
-      <E d={0.1}><Grande className="mb-[1.6cqw]">Tus ventas crecen…</Grande></E>
-      <div className="relative" style={{ height: '30cqw' }}>
+      <E d={0.1}><Grande className="mb-[max(3.4cqw,0.9rem)]">Rosa vende más cada mes</Grande></E>
+      <div className="relative" style={{ height: '28.4cqw' }}>
         <div className="absolute inset-0 grid grid-cols-12 items-end gap-[1cqw]">
           {VENTAS.map((v, k) => (
             <motion.div key={k} className="rounded-t-[1cqw]" style={{ background: v > 8 ? ROJO : 'rgb(255 255 255 / 0.75)' }}
@@ -216,7 +217,11 @@ function G1() {
   );
 }
 
+// El caso de Rosa, calculado con la misma lógica difusa de la pantalla
+const riesgoRosa = () => Y.riesgoDifuso(ROSA_CRECE.ventas, motor.limiteMensual('NRUS').mensual, ROSA_CRECE.crece);
+
 function G2() {
+  const r = riesgoRosa();
   const arco = (a0, a1, color) => {
     const p = (a) => [60 + 46 * Math.cos(Math.PI * (1 - a)), 60 - 46 * Math.sin(Math.PI * (1 - a))];
     const [x0, y0] = p(a0), [x1, y1] = p(a1);
@@ -228,21 +233,21 @@ function G2() {
       <E d={0.1} s={0.8} className="relative">
         <svg viewBox="0 0 120 70" className="w-full">
           {arco(0.02, 0.32, '#4be39a')}{arco(0.36, 0.64, AMBAR)}{arco(0.68, 0.98, ROJO)}
-          <motion.g style={{ originX: 0.5, originY: 1 }} initial={{ rotate: -90 }} animate={{ rotate: 38 }} transition={{ type: 'spring', stiffness: 50, damping: 9, delay: 0.6 }}>
+          <motion.g style={{ originX: 0.5, originY: 1 }} initial={{ rotate: -90 }} animate={{ rotate: -90 + 1.8 * r.puntaje }} transition={{ type: 'spring', stiffness: 50, damping: 9, delay: 0.6 }}>
             <line x1="60" y1="60" x2="60" y2="22" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
           </motion.g>
           <circle cx="60" cy="60" r="6" fill="#fff" />
         </svg>
-        <E d={1.8} className="text-center"><Pildora color={AMBAR} tinta="#3a2a0c">Riesgo medio-alto</Pildora></E>
+        <E d={1.8} className="text-center"><Pildora color={AMBAR} tinta="#3a2a0c">Riesgo {r.nivel}</Pildora></E>
       </E>
       <div className="relative grid gap-[2.4cqw]">
         <E d={0.5}>
-          <Texto>Usas del límite</Texto>
-          <p className="font-display font-extrabold text-white text-[clamp(1.4rem,7.5cqw,3.4rem)] leading-none"><Cuenta a={78} d={0.5} prefijo="" sufijo=" %" /></p>
+          <Texto>Usa del límite</Texto>
+          <p className="font-display font-extrabold text-white text-[clamp(1.4rem,7.5cqw,3.4rem)] leading-none"><Cuenta a={Math.round(r.usoPct)} d={0.5} prefijo="" sufijo=" %" /></p>
         </E>
         <E d={1}>
-          <Texto>Creces cada mes</Texto>
-          <p className="font-display font-extrabold text-white text-[clamp(1.4rem,7.5cqw,3.4rem)] leading-none"><Cuenta a={6} d={1} prefijo="+" sufijo=" %" /></p>
+          <Texto>Crece cada mes</Texto>
+          <p className="font-display font-extrabold text-white text-[clamp(1.4rem,7.5cqw,3.4rem)] leading-none"><Cuenta a={ROSA_CRECE.crece} d={1} prefijo="+" sufijo=" %" /></p>
         </E>
       </div>
     </Escenario>
@@ -250,16 +255,17 @@ function G2() {
 }
 
 function G3() {
+  const { meses } = riesgoRosa();
   return (
     <Escenario className="grid content-center justify-items-center gap-[2cqw] text-center">
       <Luces />
-      <E d={0.1}><Texto>Si sigues creciendo igual, llegarías al tope en</Texto></E>
-      <E d={0.4} s={0.5}><p className="font-display font-extrabold text-white leading-none text-[clamp(2.4rem,16cqw,7rem)]">~4 <span className="text-[0.4em]">meses</span></p></E>
+      <E d={0.1}><Texto>Si sigue creciendo igual, pasa el límite en</Texto></E>
+      <E d={0.4} s={0.5}><p className="font-display font-extrabold text-white leading-none text-[clamp(2.4rem,16cqw,7rem)]">{meses} <span className="text-[0.4em]">meses</span></p></E>
       <div className="flex gap-[1.6cqw]">
-        {[1, 2, 3, 4].map((k) => (
+        {Array.from({ length: meses }, (_, k) => k + 1).map((k) => (
           <motion.span key={k} className="grid size-[9cqw] place-items-center rounded-[1.8cqw] font-extrabold text-[3.4cqw]"
-            style={{ background: k === 4 ? ROJO : 'rgb(255 255 255 / 0.85)', color: k === 4 ? '#3d1a1f' : '#0f172a' }}
-            initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={ent(0.9 + k * 0.3)}>{k === 4 ? <Flag className="size-[4.2cqw]" strokeWidth={2} /> : 'M' + k}</motion.span>
+            style={{ background: k === meses ? ROJO : 'rgb(255 255 255 / 0.85)', color: k === meses ? '#3d1a1f' : '#0f172a' }}
+            initial={{ rotateX: -90, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={ent(0.9 + k * 0.3)}>{k === meses ? <Flag className="size-[4.2cqw]" strokeWidth={2} /> : 'M' + k}</motion.span>
         ))}
       </div>
     </Escenario>
@@ -267,11 +273,11 @@ function G3() {
 }
 
 function G4() {
-  const lista = ['Guarda tus compras con factura', 'Compara el RER y el RMT', 'Consulta a tu contador a tiempo'];
+  const lista = ['Guarda sus facturas de compra', 'Compara el RER y el RMT', 'Consulta a un contador'];
   return (
     <Escenario>
       <Luces />
-      <E d={0.1}><Grande className="mb-[2.4cqw]">Prepárate a tiempo</Grande></E>
+      <E d={0.1}><Grande className="mb-[2.4cqw]">Rosa se prepara a tiempo</Grande></E>
       <div className="grid gap-[1.8cqw]">
         {lista.map((t, k) => (
           <E key={t} d={0.5 + k * 0.9} x={-24} y={0} className="flex items-center gap-[2cqw] rounded-[2.2cqw] px-[2.6cqw] py-[1.8cqw]" style={{ background: 'rgb(255 255 255 / 0.13)' }}>
@@ -369,7 +375,7 @@ function F3() {
           <span className="text-[#475467] font-semibold text-[clamp(0.62rem,2.5cqw,1.05rem)]">Aviso un día antes, en tu calendario</span>
         </span>
       </E>
-      <E d={1.6} s={0.7}><Pildora color={MENTA} tinta="#06302c">Así no pagas multas</Pildora></E>
+      <E d={1.6} s={0.7}><Pildora color={MENTA} tinta="#06302c">Paga a tiempo, sin multas</Pildora></E>
     </Escenario>
   );
 }
@@ -443,10 +449,9 @@ function P3() {
 
 /* ---------- 5. Mi contador (opcional) ---------- */
 
-// Ejemplo en el RER calculado con el mismo motor de la app (ventas con IGV incluido)
-export const EJEMPLO = { regimen: 'RER', ventas: 11800, comprasConFactura: 4720 };
+// El taller de Julio, en el RER (ventas con IGV incluido)
 function pagoEjemplo() {
-  const L = motor.liquidar(EJEMPLO.regimen, EJEMPLO);
+  const L = motor.liquidar(JULIO.regimen, JULIO);
   return { igvVentas: Math.round(L.igvVentas), igvCompras: Math.round(L.igvCompras), renta: Math.round(L.renta), total: Math.round(L.total) };
 }
 
@@ -466,8 +471,8 @@ function C1() {
         ))}
       </div>
       <div className="relative grid gap-[2cqw]">
-        <E d={0.3}><Texto>Ventas del mes (con IGV)</Texto><p className="font-display font-extrabold text-white text-[clamp(1.2rem,6cqw,2.8rem)] leading-none"><Cuenta a={EJEMPLO.ventas} d={0.6} /></p></E>
-        <E d={0.9}><Texto>Compras con factura</Texto><p className="font-display font-extrabold text-white text-[clamp(1.2rem,6cqw,2.8rem)] leading-none"><Cuenta a={EJEMPLO.comprasConFactura} d={1.2} /></p></E>
+        <E d={0.3}><Texto>Ventas del mes (con IGV)</Texto><p className="font-display font-extrabold text-white text-[clamp(1.2rem,6cqw,2.8rem)] leading-none"><Cuenta a={JULIO.ventas} d={0.6} /></p></E>
+        <E d={0.9}><Texto>Compras con factura</Texto><p className="font-display font-extrabold text-white text-[clamp(1.2rem,6cqw,2.8rem)] leading-none"><Cuenta a={JULIO.comprasConFactura} d={1.2} /></p></E>
       </div>
     </Escenario>
   );
@@ -690,62 +695,13 @@ function U6() {
   );
 }
 
-/* ---------- Catálogo ---------- */
+/* ---------- Catálogo: un dibujo por cada escena del guion ---------- */
 
-export const CLIPS = [
-  {
-    id: 'regimen', titulo: '¿Qué régimen me toca?',
-    escenas: [
-      { dur: 5, Escena: R1, texto: '¡Hola! ¿Tienes un negocio en Puno? ¡Qué bien! Te ayudo a estar en regla con SUNAT.' },
-      { dur: 6, Escena: R2, texto: 'Mira: hay cuatro regímenes, y cada uno tiene su límite de ventas al año.' },
-      { dur: 6, Escena: R3, texto: 'Te pregunto solo lo necesario, una cosa a la vez. ¿No sabes algo? ¡Lo saltamos!' },
-      { dur: 6.5, Escena: R4, texto: '¡Y listo! Te digo qué régimen te conviene, qué comprobantes dar y cuánto pagarías.' },
-      { dur: 5, Escena: R5, texto: 'Y lo mejor: es gratis, no te pido tu DNI y funciona hasta sin señal.' }
-    ]
-  },
-  {
-    id: 'riesgo', titulo: '¿Me paso del límite?',
-    escenas: [
-      { dur: 6, Escena: G1, texto: '¿Tus ventas están creciendo? ¡Genial! Pero ojo: podrías pasarte del límite sin darte cuenta.' },
-      { dur: 6, Escena: G2, texto: 'Yo miro cuánto usas del límite y cuánto creces cada mes, y te digo tu riesgo.' },
-      { dur: 5.5, Escena: G3, texto: 'Te aviso en cuántos meses llegarías al tope si sigues así.' },
-      { dur: 5.5, Escena: G4, texto: '¡Así te preparas con tiempo y sin sustos!' }
-    ]
-  },
-  {
-    id: 'fechas', titulo: 'Tus fechas de pago',
-    escenas: [
-      { dur: 5, Escena: F1, texto: '¿Cuándo te toca pagar? Solo dime el último número de tu RUC.' },
-      { dur: 6, Escena: F2, texto: '¡Y ya está! Te muestro el día exacto en que vence, según el cronograma de SUNAT.' },
-      { dur: 5.5, Escena: F3, texto: 'Guárdalo en tu calendario con aviso un día antes. ¡Chau multas!' }
-    ]
-  },
-  {
-    id: 'preguntar', titulo: 'Pregunta sin miedo',
-    escenas: [
-      { dur: 6.5, Escena: P1, texto: '¡Pregúntame con tus propias palabras, como a un amigo!' },
-      { dur: 5.5, Escena: P2, texto: 'Te respondo solo con documentos oficiales de SUNAT, y siempre te digo la fuente.' },
-      { dur: 6, Escena: P3, texto: 'Y si no sé algo, te lo digo con sinceridad. ¡Nunca invento!' }
-    ]
-  },
-  {
-    id: 'contador', titulo: 'Mi contador (opcional)',
-    escenas: [
-      { dur: 5.5, Escena: C1, texto: 'Con Mi contador anotas tus ventas y compras del mes. ¡Facilito!' },
-      { dur: 6.5, Escena: C2, texto: 'Yo calculo cuánto te toca pagar. Por ejemplo, en el RER: el IGV más el 1,5 % de renta.' },
-      { dur: 5.5, Escena: C3, texto: 'Te dejo el borrador de tu declaración listo para revisar.' },
-      { dur: 6, Escena: C4, texto: 'Tú declaras con tu Clave SOL y pagas. ¡Yo nunca te pido tu clave!' }
-    ]
-  },
-  {
-    id: 'ruc', titulo: 'Sacar tu RUC',
-    escenas: [
-      { dur: 5.5, Escena: U1, texto: '¡Vamos a sacar tu RUC! Es tu número de 11 dígitos ante SUNAT, y lo necesitas para tu negocio.' },
-      { dur: 6.5, Escena: U2, texto: 'Ten a la mano tu DNI, tu celular y correo, la fecha en que empiezas, tu domicilio, tu actividad y el régimen que elegiste.' },
-      { dur: 6.5, Escena: U3, texto: 'Por internet: abre la App Personas SUNAT, entra a Sunat Virtual con tu DNI, escanea el código QR y valida tu huella.' },
-      { dur: 5.5, Escena: U4, texto: 'Luego declaras tus datos, generas tu Clave SOL y te llega la constancia a tu correo. ¡Así de fácil!' },
-      { dur: 6, Escena: U5, texto: '¿Prefieres en persona? Lleva tu DNI y el Formulario 2119 a un Centro de Servicios al Contribuyente de SUNAT.' },
-      { dur: 5.5, Escena: U6, texto: '¡Listo! Con tu RUC, mira su último número en la pestaña Fechas para saber cuándo declarar.' }
-    ]
-  }
-];
+export const ESCENAS = {
+  regimen: [R1, R2, R3, R4, R5],
+  riesgo: [G1, G2, G3, G4],
+  fechas: [F1, F2, F3],
+  preguntar: [P1, P2, P3],
+  contador: [C1, C2, C3, C4],
+  ruc: [U1, U2, U3, U4, U5, U6]
+};

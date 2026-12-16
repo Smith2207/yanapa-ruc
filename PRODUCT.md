@@ -22,6 +22,8 @@ Cada respuesta se puede seguir hasta la norma: un sistema experto y lógica difu
 ## Capabilities and Constraints
 - Nunca pide DNI ni RUC completo ni Clave SOL. No guarda preguntas.
 - El perfil se guarda solo en el dispositivo y solo si la persona marca «Recordar».
+- La copia de seguridad es un archivo que la persona guarda donde quiera. Yanapa no la recibe.
+- Los textos con datos de la persona solo los lee una voz instalada en el dispositivo.
 - Lo único que sale del dispositivo es el voto «¿Te sirvió?», al tocarlo: día, qué respuesta y sí o no.
 - Ningún monto, tasa ni fecha sin fuente oficial. Las reglas viven en `data/reglas.json` con su norma.
 - Términos: Nuevo RUS, RER, RMT, Régimen General, comprobante, período, UIT.

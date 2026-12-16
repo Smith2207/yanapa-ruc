@@ -17,5 +17,14 @@ Celular: una columna y barra de pestañas abajo. Tablet: encabezado en dos colum
 ## Movimiento
 Motion. Comunica estado: el razonamiento avanza paso a paso, el medidor se llena, la pestaña se desliza. Con «reducir movimiento» se muestra el resultado final completo.
 
+## Voz
+Cada animación es un cuento corto con personajes (Rosa, Julio), en frases de 12 a 66 letras, para que el texto de abajo entre en dos renglones a 320 px. Cada frase lleva su tono: alegre, sube, cuenta, dato, calma, ojo o cierre. No más de dos frases seguidas con el mismo tono. El texto de abajo sigue a la voz, y todo se entiende sin ella.
+
+## Papel
+Al imprimir sale solo la hoja de `lib/papel.js`: fondo blanco, una página si se puede, con fuentes y aviso. No depende del modo oscuro.
+
+## Montos
+«S/» y «%» van unidos a su número con un espacio que no se corta. Un monto nunca se recorta ni queda debajo de un botón.
+
 ## Evitar
 Barra de color a un lado de una caja, texto con degradado, rótulos pequeños sobre los títulos, números decorativos (01, 02), emojis como íconos (usar Lucide), cifras sin fuente.

@@ -9,7 +9,7 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 128 pruebas: deben salir todas en verde
+npm test            # 175 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
 npm run build       # páginas estáticas + la API /api/opinion
 npm run start       # sirve la versión compilada en http://localhost:3100
@@ -34,12 +34,15 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | **Riesgo** | RF-04 | Lógica difusa (Mamdani) en vivo: medidor semicircular, gráfico de 12 meses y explicación de los grados. |
 | **Fechas** | RF-05 | Próximos vencimientos según el último dígito del RUC (cronograma oficial 2026) y archivo de calendario. |
 | **Preguntar** | RF-06 (opcional) | Respuestas solo con fragmentos de SUNAT y su fuente; lo que no sabe, lo dice. |
-| **Mi contador** | Servicio opcional | Piloto automático de la declaración, tareas del mes, agente con tus datos, historial y modo asesor. |
+| **Mi contador** | Servicio opcional | Tu declaración en tres pasos (Anota, Revisa, Paga), tareas del mes, agente con tus datos, historial, copia de seguridad y modo asesor. |
 
 | Carpeta / archivo | Contenido |
 |---|---|
 | `lib/engine.js` | Motor: sistema experto, lógica difusa, cronograma, preguntas libres, agente, pago del mes, borrador de declaración, CSV y calendario (sin dependencias; corre en navegador y en Node). |
 | `lib/datos.js`, `lib/perfil.js`, `lib/util.js` | Instancias del motor, perfil de Mi contador (solo se guarda si la persona marca “Recordar”) y utilidades. |
+| `lib/voz.js`, `lib/guiones.js` | Cómo habla la voz (frases, tonos y pausas) y qué cuenta: los cuentos de Rosa y Julio, y el relato con tus datos. |
+| `lib/papel.js`, `components/Impreso.jsx` | La hoja que se imprime, se guarda en PDF o se copia. |
+| `lib/copia.js`, `lib/memoria.js` | Copia de seguridad en un archivo, y lo que la página recuerda mientras está abierta. |
 | `app/` | Next.js: `layout.jsx` (tipografías y metadatos), `page.jsx`, `globals.css` (paleta y tema oscuro). |
 | `components/` | Pantallas en React con Motion: `App`, `Regimen`, `Riesgo`, `Fechas`, `Preguntar`, `Contador`, `Asesor`, `Planes`, `Escalera`, `Chat`, `Hojas` y piezas de `ui`. |
 | `data/*.json` | Reglas, cronograma, fragmentos, guía del RUC (con sus fuentes oficiales) y casos de prueba. |
@@ -47,6 +50,47 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 9.3: menos en pantalla, más lógica y una voz que cuenta
+
+**Menos en pantalla.** Se ve lo que toca ahora; lo demás queda plegado. Medido en un celular de 375 px:
+
+| Pantalla | Alto antes | Alto ahora | Palabras antes | Palabras ahora |
+|---|---|---|---|---|
+| Mi contador, con los totales del mes | 5 021 px | 1 236 px | 527 | 108 |
+| Resultado: RER o RMT | 3 156 px | 2 331 px | 330 | 241 |
+| Resultado: Nuevo RUS | 2 617 px | 1 889 px | 258 | 178 |
+| Modo asesor | 1 786 px | 958 px | 129 | 63 |
+
+- **Mi contador va en tres pasos:** Anota, Revisa y Paga, uno a la vez. Las tareas, las preguntas, los meses y los datos quedan a un toque.
+
+**Cálculos que faltaban o estaban incompletos:**
+
+- **Restaurantes, hoteles y hospedajes** que son micro o pequeña empresa pagan 10,5 % de IGV en 2026 y 15 % en 2027 ([SUNAT](https://orientacion.sunat.gob.pe/node/1981)). Con las mismas ventas y compras, el ejemplo de S/ 1 050 pasa a S/ 381.
+- **Meses vencidos:** si un mes pasó sin marcarse como pagado, lo avisa primero y suma el interés (TIM de 0,9 % al mes).
+- **Si pasó el plazo del SIRE:** la app seguía diciendo «hasta el 21» aunque ya fuera 22. Ahora dice que el plazo pasó y que, por los períodos de agosto de 2026 a enero de 2027, SUNAT no multa si se regulariza hasta el 28 de febrero de 2027 ([Resolución 000041-2026](https://www.sunat.gob.pe/legislacion/superAdjunta/rsnati/2026/rsnati-000041-2026.pdf)). Preguntar también lo responde. Una prueba recorre cada día de diciembre a febrero con los 10 dígitos y falla si algún texto promete un plazo que ya pasó.
+- **El día del vencimiento** lo dice en el título («Hoy vence tu declaración») y lleva a prepararla, en vez de ofrecer un aviso de calendario que ya no sirve.
+- **El límite del RER y del RMT** se mide sin el IGV. Antes el agente comparaba lo cobrado con IGV.
+- **Totales de cada mes:** el saldo de IGV a favor pasa al mes siguiente también cuando se escribe solo el total.
+- **Códigos de tributo** del RMT (3121) y del Régimen General (3031).
+- **Montos escritos como en SUNAT:** entiende `11,800.50`, `11 800,50` y `S/ 11800`.
+
+**Nada se pierde:**
+
+- **Corregido:** al abrir «Mira cómo decide Yanapa» y volver, o al tocar el logo, se borraban las respuestas. El modo asesor perdía los negocios al cambiar de pestaña. Ahora quedan mientras la página esté abierta, y no se escriben en el dispositivo.
+- **El botón Atrás del celular** vuelve a la pantalla, hoja o pregunta anterior en vez de cerrar la app.
+- **Copia de seguridad:** Mi contador se guarda en un archivo y se abre en otro celular. El archivo lo tiene la persona; Yanapa no lo recibe. Se revisa antes de abrirlo, y no incluye preguntas.
+
+**La voz cuenta, no lee:**
+
+- Cada animación es un cuento corto: la bodega de Rosa en Puno y el taller de Julio en Juliaca. Los montos salen del motor.
+- Cada frase tiene su tono (`lib/voz.js`): sube en las preguntas, se anima en las buenas noticias, baja y va más lento en las advertencias, y se suaviza al calmar. Medido con la voz Paulina de una Mac, la diferencia entre la frase más aguda y la más grave pasó de 0,6 a 5 semitonos.
+- «Escuchar» cuenta el resultado, el mes, la fecha y las tareas con los datos de la persona, y solo con una voz instalada en el dispositivo.
+- La calidad depende de la voz que tenga cada dispositivo. Si la misma voz está instalada en varias calidades, usa la mejor.
+
+**Para imprimir o guardar en PDF:** una hoja limpia con los montos, los pasos, las fuentes y el aviso, para el resultado, el mes, las fechas y la lista del asesor.
+
+**Adaptado a cada pantalla:** en celulares angostos un botón tapaba los montos grandes, y `/ia` se salía por el costado. Las 26 vistas se revisaron a 320, 375, 768, 1024 y 1440 px, en claro y oscuro.
 
 ## Versión 9.2: el SIRE, antes de declarar
 
@@ -75,7 +119,7 @@ npx vercel@latest deploy --prod   # despliegue a mano
   | Control (30 preguntas, no se usaron para ajustar) | 21 bien, 5 equivocadas | 28 bien, 0 equivocadas |
   | Fuera de tema (24) | 24 rechazadas | 24 rechazadas |
 
-  En las demás dice que no sabe. Las preguntas las redactó el asistente de programación: falta medir con preguntas de emprendedores reales.
+  En las demás dice que no sabe. Las preguntas están en `data/casos.json` y `npm test` repite la medición. Las redactó el asistente de programación: falta medir con preguntas de emprendedores reales.
 - **Barrido del sistema experto:** 7 560 negocios inventados, muchos justo en los límites, dan lo mismo que una segunda versión escrita directo del cuadro de SUNAT (`lib/pruebas.js`). Pregunta en promedio 3,7 de 6 datos.
 - **Preguntar** sugiere «¿O buscabas esto?» cuando otra respuesta quedó cerca.
 - **Corregido:** los enlaces con forma de botón salían azul sobre azul (por ejemplo, en la página 404).
@@ -220,9 +264,9 @@ La orientación gratuita (Mi régimen, Riesgo, Fechas, Preguntar) **no cambia**.
 
 ## Mantenimiento (al inicio de cada año)
 
-1. Actualizar `uit` en `data/reglas.json` (y la fecha `actualizado`).
-2. Actualizar la URL en `tools/generar_cronograma.py` y correr `python3 tools/generar_cronograma.py`.
-3. Subir el número de versión `CACHE` en `sw.js`.
+1. Actualizar `uit` en `data/reglas.json` (y la fecha `actualizado`). Revisar también la TIM (`tim_mes`), la tabla `igv_reducido`, `sire_sin_multa` y la respuesta `sire-tarde` de `data/fragmentos.json` (valen hasta el 28 de febrero de 2027).
+2. Actualizar la URL en `tools/generar_cronograma.py` y correr `python3 tools/generar_cronograma.py`. El cronograma cargado llega hasta el 26 de enero de 2027.
+3. Subir el número de versión `CACHE` en `public/sw.js`.
 4. Correr `node tests/run-tests.js` y corregir los valores esperados del cronograma en la prueba RF-05.
 
 ## Límites conocidos

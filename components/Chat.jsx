@@ -62,10 +62,11 @@ export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, 
           className="min-h-14 w-0 min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
         <Boton type="submit" ancho={false} disabled={pensando}>Preguntar</Boton>
       </form>
-      <div className="flex flex-wrap gap-2">
+      {/* Al empezar se ven todas; ya en la conversación pasan a una sola fila para no alejar la respuesta */}
+      <div className={cx('flex gap-2', mensajes.length ? 'sin-barra -mx-5 overflow-x-auto px-5 py-1' : 'flex-wrap')}>
         {sugerencias.map((s) => (
           <motion.button key={s} type="button" whileTap={{ scale: 0.96 }} onClick={() => enviar(s)}
-            className="rounded-full border border-line bg-surface px-4 py-2 text-left text-sm font-semibold hover:border-brand hover:text-brand cursor-pointer transition-colors">
+            className={cx('min-h-10 rounded-full border border-line bg-surface px-4 py-2 text-left text-sm font-semibold hover:border-brand hover:text-brand cursor-pointer transition-colors', mensajes.length > 0 && 'shrink-0 whitespace-nowrap')}>
             {s}
           </motion.button>
         ))}

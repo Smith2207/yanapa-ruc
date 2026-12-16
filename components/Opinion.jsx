@@ -3,11 +3,14 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
+import { useMemoria } from '@/lib/memoria';
 import { cx } from './ui';
 
 export function Opinion({ tipo, clave, pregunta = '¿Te sirvió?', className }) {
-  const [estado, setEstado] = useState(null); // null | 'enviando' | 'listo' | 'error'
-  const [voto, setVoto] = useState(null);
+  // Un voto por tema en cada visita: al volver a la pantalla sigue marcado y no se cuenta dos veces
+  const [enviado, setEnviado] = useMemoria('voto:' + tipo + ':' + clave, null);
+  const [estado, setEstado] = useState(enviado === null ? null : 'listo'); // null | 'enviando' | 'listo' | 'error'
+  const [voto, setVoto] = useState(enviado);
 
   const votar = async (util) => {
     if (estado === 'enviando' || estado === 'listo') return;
@@ -20,6 +23,7 @@ export function Opinion({ tipo, clave, pregunta = '¿Te sirvió?', className }) 
         body: JSON.stringify({ tipo, clave, util })
       });
       setEstado(r.ok ? 'listo' : 'error');
+      if (r.ok) setEnviado(util);
     } catch {
       setEstado('error');
     }

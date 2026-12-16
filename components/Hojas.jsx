@@ -43,7 +43,7 @@ export function Guia() {
       <div className="grid gap-2">
         <div className="flex items-baseline justify-between gap-3">
           <p className="font-bold" aria-live="polite">Tu avance: {hechos} de {total}</p>
-          <button type="button" onClick={() => { cerrar(); ir('regimen'); }} className="text-sm font-bold text-brand underline-offset-4 hover:underline cursor-pointer">¿Aún sin régimen?</button>
+          <button type="button" onClick={() => ir('regimen')} className="text-sm font-bold text-brand underline-offset-4 hover:underline cursor-pointer">¿Aún sin régimen?</button>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
           <motion.div className="h-full rounded-full bg-ok-solid" animate={{ width: (hechos / total) * 100 + '%' }} transition={suave} />

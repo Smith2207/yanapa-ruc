@@ -1,14 +1,29 @@
 {
-  "version": "2026-12-05",
-  "actualizado": "2026-12-05",
+  "version": "2026-12-16",
+  "actualizado": "2026-12-16",
   "aviso": "Es una orientación, la decisión es tuya o de tu contador.",
+  "tributos": {
+    "IGV": "1011",
+    "RER": "3111",
+    "RMT": "3121",
+    "RG": "3031"
+  },
   "fuentes": {
     "sire": { "texto": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)", "url": "https://sire.sunat.gob.pe/" },
     "sire_621": { "texto": "SUNAT: ayuda del Formulario Virtual 621, requisitos", "url": "https://e-plataformaunica.sunat.gob.pe/app/recaudacion/tributaria/internet/html/archivos-ayuda/ayuda_621_igv_renta_mensual.pdf" },
     "sire_plazo": { "texto": "SUNAT: R.S. 281-2022, Anexo II (plazo de los registros)", "url": "https://busquedas.elperuano.pe/dispositivo/NL/2136866-1" },
+    "sire_tarde": { "texto": "SUNAT: Resolución 000041-2026-SUNAT/700000 (SIRE sin multa)", "url": "https://www.sunat.gob.pe/legislacion/superAdjunta/rsnati/2026/rsnati-000041-2026.pdf" },
     "igv_saldo": {
       "texto": "SUNAT: Ley del IGV, artículo 25 (saldo a favor)",
       "url": "https://www.sunat.gob.pe/legislacion/igv/ley/capitul6.htm"
+    },
+    "igv_reducido": {
+      "texto": "SUNAT: IGV de restaurantes, hoteles y alojamientos turísticos",
+      "url": "https://orientacion.sunat.gob.pe/node/1981"
+    },
+    "tim": {
+      "texto": "SUNAT: Tasa de Interés Moratorio (TIM)",
+      "url": "https://www.sunat.gob.pe/indicestasas/tim.html"
     },
     "gob280": {
       "texto": "Cuadro de regímenes tributarios (SUNAT en gob.pe)",
@@ -49,11 +64,20 @@
     "rmt_pago": {
       "texto": "SUNAT: declarar y pagar en el RMT (gob.pe)",
       "url": "https://www.gob.pe/1172"
+    },
+    "tributos": {
+      "texto": "SUNAT: códigos de tributo",
+      "url": "https://orientacion.sunat.gob.pe/6746-03-tablas-anexas-2-ruc-empresas"
+    },
+    "tributo_rmt": {
+      "texto": "SUNAT: código de tributo del RMT",
+      "url": "https://orientacion.sunat.gob.pe/6829-05-impuestos-a-pagar"
     }
   },
   "constantes": {
     "uit": 5500,
     "igv": 18,
+    "tim_mes": 0.9,
     "nrus_mes": 8000,
     "nrus_anio": 96000,
     "nrus_activos": 70000,
@@ -69,6 +93,18 @@
     "rmt_renta_t1": 10,
     "rmt_renta_t2": 29.5,
     "rg_renta": 29.5
+  },
+  "sire_sin_multa": {
+    "_nota": "SUNAT no sanciona (Código Tributario, art. 175, numerales 2 y 10) si los registros de estos períodos se generan o corrigen en el SIRE hasta el plazo.",
+    "fuente": "sire_tarde",
+    "desde": "2026-08",
+    "hasta": "2027-01",
+    "plazo": "2027-02-28"
+  },
+  "igv_reducido": {
+    "_nota": "Micro y pequeña empresa con 70 % o más de ingresos de restaurante, hotel o alojamiento turístico. Ley 31556, modificada por las leyes 32219 y 32387.",
+    "fuente": "igv_reducido",
+    "tasas": { "2026": 10.5, "2027": 15 }
   },
   "constantes_calculadas": {
     "rmt_limite_anio": {
@@ -659,12 +695,12 @@
       "RER": {
         "nombre": "RER",
         "anual": "@rer_anio",
-        "nota": "Límite: S/ {rer_anio} al año (se compara con tus ventas promedio × 12)"
+        "nota": "Límite: S/ {rer_anio} al año. Escribe tus ventas sin IGV."
       },
       "RMT": {
         "nombre": "RMT",
         "anual": "@rmt_limite_anio",
-        "nota": "Límite: {rmt_uit} UIT = S/ {rmt_limite_anio} al año (UIT 2026)"
+        "nota": "Límite: S/ {rmt_limite_anio} al año ({rmt_uit} UIT de 2026). Escribe tus ventas sin IGV."
       }
     }
   },
@@ -679,21 +715,21 @@
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
       "Anota tus compras y ventas en tus 2 registros.",
-      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT: {registros}.",
       "Declara y paga el IGV ({igv} %) y la renta ({rer_tasa} % de tus ventas sin IGV) con Declara Fácil 621 {hasta}."
     ],
     "RMT": [
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
       "Lleva tus libros contables según tus ingresos.",
-      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT: {registros}.",
       "Declara y paga el IGV ({igv} %) y el adelanto de renta ({rmt_cuenta_tasa} % de tus ventas sin IGV) con Declara Fácil 621 {hasta}.",
       "Guarda los comprobantes de tus gastos: en la declaración anual pagas según tu ganancia."
     ],
     "RG": [
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
-      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT: {registros}.",
       "Declara y paga el IGV ({igv} %) y el adelanto de renta mensual {hasta}.",
       "Trabaja con un contador: en el Régimen General presentas declaración anual y pagas {rg_renta} % de tu ganancia."
     ],
@@ -701,7 +737,7 @@
       "Emite factura o boleta por cada venta.",
       "Al comprar, pide factura: te sirve para sustentar tu gasto y usar el IGV como crédito fiscal.",
       "Elige entre RER y RMT con la comparación de “Mi régimen” (si ya estás inscrito, sigue en el tuyo).",
-      "Confirma tu registro de ventas y compras en el SIRE de SUNAT {registros}.",
+      "Confirma tu registro de ventas y compras en el SIRE de SUNAT: {registros}.",
       "Declara y paga el IGV ({igv} %) y la renta con Declara Fácil 621 {hasta}."
     ]
   },

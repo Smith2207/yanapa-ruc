@@ -1,9 +1,10 @@
 'use client';
 // Estructura de Yanapa RUC: navegación, transiciones entre pantallas, hojas, avisos y estado compartido.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
 import { BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Gauge, MessageCircleQuestion } from 'lucide-react';
-import { AppCtx, Avisos, Hoja, cx, resorte } from './ui';
+import { AppCtx, Avisos, Hoja, Saltar, cx, resorte } from './ui';
 import Regimen from './Regimen';
 import Riesgo from './Riesgo';
 import Fechas from './Fechas';
@@ -16,6 +17,8 @@ import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
 import { fechaCorta } from '@/lib/util';
 import { usePerfil } from '@/lib/perfil';
+import { useMemoria } from '@/lib/memoria';
+import Voz from '@/lib/voz';
 
 const PESTANAS = [
   { id: 'regimen', texto: 'Mi régimen', Icono: ChartNoAxesColumnIncreasing },
@@ -27,6 +30,12 @@ const PESTANAS = [
 const VISTAS = PESTANAS.map((p) => p.id).concat(['asesor']);
 const PADRE = { asesor: 'contador' };
 const ORDEN = { regimen: 0, riesgo: 1, fechas: 2, preguntar: 3, contador: 4, asesor: 5 };
+
+const VACIO = { hechos: {}, orden: [], dir: 1 }; // el cuestionario sin contestar
+
+/* El botón Atrás del celular vuelve a la pantalla, hoja o pregunta anterior en vez de cerrar la app.
+ * En el historial del navegador solo va el número de paso; las respuestas de cada paso se quedan aquí, en memoria. */
+const camino = { pasos: [VACIO], paso: 0 };
 
 // Las pantallas entran desde el lado de la pestaña elegida
 const deslizar = {
@@ -52,21 +61,65 @@ function Esqueleto() {
 }
 
 export default function App() {
-  const [listo, setListo] = useState(false);
-  const [vista, setVista] = useState('regimen');
+  const [listo, setListo] = useMemoria('listo', false);
+  const [vista, setVista] = useMemoria('vista', 'regimen');
   const [dir, setDir] = useState(1);
-  const [voz, setVoz] = useState(true);
-  const [tocado, setTocado] = useState(false);
-  const actual = useRef('regimen');
+  const [voz, setVoz] = useMemoria('voz', true);
+  const [tocado, setTocado] = useMemoria('tocado', false);
+  const regresa = useRef(listo); // la app ya estaba abierta: vuelve de «Cómo decide Yanapa»
+  const actual = useRef(vista);
   actual.current = vista;
   const [hoja, setHoja] = useState(null);
   const [avisos, setAvisos] = useState([]);
   const [sinSenal, setSinSenal] = useState(false);
-  const [instalar, setInstalar] = useState({ evento: null, ios: false });
-  const [wizard, setWizard] = useState({ hechos: {}, orden: [], dir: 1 });
-  const [riesgo, setRiesgo] = useState({ regimen: 'NRUS', ventas: '', crec: '' });
+  const [instalar, setInstalar] = useMemoria('instalar', { evento: null, ios: false });
+  const [wizard, fijarWizard] = useMemoria('wizard', VACIO);
+  const [riesgo, setRiesgo] = useMemoria('riesgo', { regimen: 'NRUS', ventas: '', crec: '' });
   const perfil = usePerfil();
   const vivo = useRef(null);
+
+  const hojaAbierta = useRef(false);
+  const respuestas = useRef(wizard);
+  // sigue: este paso viene justo después de la pregunta anterior
+  const anotar = useCallback((modo, v, sigue) => { try { history[modo]({ paso: camino.paso, sigue }, '', v && '#' + v); } catch (e) { /* sin historial */ } }, []);
+
+  const mostrar = useCallback((v) => {
+    Voz.callar();
+    setDir((ORDEN[v] ?? 0) >= (ORDEN[actual.current] ?? 0) ? 1 : -1);
+    setVista(v);
+    setHoja(null);
+    hojaAbierta.current = false;
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, []);
+  // Con una hoja abierta, su paso en el historial pasa a ser el de la pantalla nueva
+  const ir = useCallback((v) => { anotar(hojaAbierta.current || v === actual.current ? 'replaceState' : 'pushState', v); mostrar(v); }, [anotar, mostrar]);
+
+  // «Anterior» es el mismo Atrás; si la pregunta previa no está en el historial, se retira la respuesta aquí mismo
+  const setWizard = useCallback((x, anterior) => {
+    if (anterior && history.state?.sigue) { history.back(); return; }
+    const n = typeof x === 'function' ? x(respuestas.current) : x;
+    const sigue = n.orden.length === respuestas.current.orden.length + 1;
+    respuestas.current = n;
+    camino.paso = camino.pasos.push(n) - 1;
+    if (actual.current === 'regimen') anotar(anterior ? 'replaceState' : 'pushState', 'regimen', sigue);
+    fijarWizard(n);
+  }, [anotar]);
+
+  // Muestra lo que dice el historial: la hoja abierta se cierra, y vuelven la pregunta y la pantalla de ese paso
+  const volver = useCallback(() => {
+    const v = location.hash.slice(1) || 'regimen', n = history.state?.paso ?? 0;
+    hojaAbierta.current = false;
+    setHoja(null);
+    if (n !== camino.paso && camino.pasos[n]) { camino.paso = n; respuestas.current = camino.pasos[n]; fijarWizard({ ...camino.pasos[n], dir: -1 }); }
+    if (VISTAS.includes(v) && v !== actual.current) mostrar(v);
+  }, [mostrar, fijarWizard]);
+
+  useEffect(() => {
+    if (!listo) return;
+    if (regresa.current && history.state?.paso != null) volver(); // Atrás desde «Cómo decide Yanapa»
+    // Al recargar, el navegador recuerda el número de paso, pero las respuestas ya no están: se empieza en cero
+    else anotar('replaceState', regresa.current ? actual.current : undefined);
+  }, [listo, anotar, volver]);
 
   // Todo se monta en el navegador: así las fechas y los datos guardados nunca chocan con el HTML inicial
   useEffect(() => {
@@ -77,6 +130,7 @@ export default function App() {
     red();
     window.addEventListener('online', red);
     window.addEventListener('offline', red);
+    window.addEventListener('popstate', volver);
     const bip = (e) => { e.preventDefault(); setInstalar((x) => ({ ...x, evento: e })); };
     window.addEventListener('beforeinstallprompt', bip);
     setInstalar((x) => ({ ...x, ios: /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone }));
@@ -89,27 +143,15 @@ export default function App() {
         reg.active?.postMessage({ tipo: 'guardar', urls: ['/'].concat(urls) });
       }).catch(() => {});
     }
-    if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-    // Los navegadores solo dejan hablar después del primer toque: ahí se habilita la voz (en iPhone hace falta decir algo en ese toque)
-    const primerToque = () => {
-      setTocado(true);
-      if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); }
-      window.removeEventListener('pointerdown', primerToque);
-      window.removeEventListener('keydown', primerToque);
-    };
-    if (navigator.userActivation?.hasBeenActive) setTocado(true);
-    else { window.addEventListener('pointerdown', primerToque); window.addEventListener('keydown', primerToque); }
-    return () => { window.removeEventListener('pointerdown', primerToque); window.removeEventListener('keydown', primerToque); window.removeEventListener('online', red); window.removeEventListener('offline', red); window.removeEventListener('beforeinstallprompt', bip); };
-  }, []);
-
-  const ir = useCallback((v) => {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setDir((ORDEN[v] ?? 0) >= (ORDEN[actual.current] ?? 0) ? 1 : -1);
-    setVista(v);
-    setHoja(null);
-    try { history.replaceState(null, '', '#' + v); } catch (e) { /* sin historial */ }
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  }, []);
+    Voz.preparar();
+    // Los navegadores solo dejan hablar después del primer toque: ahí se habilita la voz. El iPhone cuenta
+    // como toque el momento de soltar el dedo, no el de apoyarlo; por eso se escuchan varios eventos.
+    const TOQUES = ['pointerup', 'touchend', 'click', 'keydown'];
+    const dejarDeEscuchar = () => TOQUES.forEach((x) => window.removeEventListener(x, primerToque));
+    const primerToque = () => { dejarDeEscuchar(); Voz.despertar(); setTocado(true); };
+    TOQUES.forEach((x) => window.addEventListener(x, primerToque, { passive: true }));
+    return () => { dejarDeEscuchar(); window.removeEventListener('popstate', volver); window.removeEventListener('online', red); window.removeEventListener('offline', red); window.removeEventListener('beforeinstallprompt', bip); Voz.callar(); };
+  }, [volver]);
 
   const aviso = useCallback((texto) => {
     const id = Date.now() + Math.random();
@@ -118,8 +160,17 @@ export default function App() {
     setTimeout(() => setAvisos((l) => l.filter((a) => a.id !== id)), 2600);
   }, []);
 
-  const abrir = useCallback((tipo, datos) => setHoja({ tipo, datos }), []);
-  const cerrar = useCallback(() => setHoja(null), []);
+  const abrir = useCallback((tipo, datos) => {
+    if (!hojaAbierta.current) anotar('pushState', actual.current);
+    hojaAbierta.current = true;
+    setHoja({ tipo, datos });
+  }, [anotar]);
+  const cerrar = useCallback(() => {
+    if (!hojaAbierta.current) return;
+    hojaAbierta.current = false;
+    setHoja(null);
+    history.back(); // quita el paso que sumó abrir()
+  }, []);
 
   const activarContador = useCallback((hechos) => {
     const r = motor.evaluar(hechos);
@@ -129,7 +180,7 @@ export default function App() {
   }, [perfil, ir]);
 
   const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, voz, setVoz, tocado }),
-    [ir, aviso, abrir, cerrar, wizard, riesgo, perfil, activarContador, voz, tocado]);
+    [ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, perfil, activarContador, voz, tocado]);
 
   const pestana = PADRE[vista] || vista;
   const Pantalla = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, contador: Contador, asesor: Asesor }[vista];
@@ -139,10 +190,10 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <AppCtx.Provider value={ctx}>
-        <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-xl focus:bg-brand focus:px-4 focus:py-2 focus:text-brand-ink">Saltar al contenido</a>
+        <Saltar />
         <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl no-imprimir">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-            <Logo />
+            <Logo alTocar={(e) => { e.preventDefault(); ir('regimen'); }} />
             <LayoutGroup id="nav-alto">
               <nav aria-label="Secciones" className="mx-auto hidden lg:flex gap-1 rounded-2xl bg-surface-2 p-1 border border-line">
                 {PESTANAS.map((p) => (
@@ -178,7 +229,7 @@ export default function App() {
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
           <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
           <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no.</p>
-          <p className="text-sm"><a href="/ia">Mira cómo decide Yanapa, paso a paso</a></p>
+          <p className="text-sm"><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
           {listo && instalar.evento && (
             <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
               onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>
@@ -197,7 +248,7 @@ export default function App() {
                 return (
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={activo ? 'page' : undefined}
                     className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 py-2 text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
-                    {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-2 inset-y-1.5 rounded-2xl bg-brand-soft" />}
+                    {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-0 inset-y-1.5 rounded-2xl bg-brand-soft sm:inset-x-2" />}
                     <motion.span className="relative" animate={activo ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 0.35 }}><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
                     <span className="relative whitespace-nowrap">{p.texto}</span>
                   </button>

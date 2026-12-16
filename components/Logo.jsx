@@ -1,7 +1,10 @@
 // Marca de Yanapa RUC: los escalones del altiplano (y de los regímenes)
-export function Logo({ href = './' }) {
+import Link from 'next/link';
+
+// alTocar: dentro de la app el logo solo cambia de pantalla; desde otra página, abre la app
+export function Logo({ alTocar }) {
   return (
-    <a href={href} className="flex items-center gap-2.5 no-underline text-ink" aria-label="Yanapa RUC, ir al inicio">
+    <Link href="/" prefetch={false} onNavigate={alTocar} className="flex items-center gap-2.5 no-underline text-ink" aria-label="Yanapa RUC, ir al inicio">
       <svg viewBox="0 0 64 64" className="size-9 rounded-xl" aria-hidden="true">
         <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0b1f3a" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient></defs>
         <rect width="64" height="64" rx="16" fill="url(#lg)" />
@@ -11,6 +14,6 @@ export function Logo({ href = './' }) {
         <path d="M22 50v-9h10v9z" fill="#fff" fillOpacity=".5" />
       </svg>
       <span className="font-display text-xl font-extrabold tracking-tight">Yanapa <span className="text-brand">RUC</span></span>
-    </a>
+    </Link>
   );
 }

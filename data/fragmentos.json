@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-02",
+ "actualizado": "2026-12-16",
  "enlace_sunat": "https://orientacion.sunat.gob.pe",
  "fragmentos": [
   {
@@ -334,6 +334,18 @@
    "titulo": "¿Qué pasa si pago tarde?"
   },
   {
+   "id": "igv-restaurantes",
+   "claves": [
+    "restaurante restaurantes restaurant polleria pollerias cevicheria cevicherias chifa picanteria comida menu",
+    "hotel hoteles hostal hostales hospedaje hospedajes alojamiento alojamientos turistico",
+    "igv tasa especial reducida 10.5 porcentaje"
+   ],
+   "texto": "Si tu micro o pequeña empresa es un restaurante, un hotel o un alojamiento turístico, en 2026 pagas 10,5 % de IGV y no 18 %. En 2027 será 15 %. Al menos 70 % de tus ingresos debe venir de esa actividad. No se aplica en el Nuevo RUS, porque ahí no pagas IGV aparte. Las compras con factura se siguen descontando con el IGV que figure en ellas.",
+   "fuente": "SUNAT: IGV de restaurantes, hoteles y alojamientos turísticos",
+   "url": "https://orientacion.sunat.gob.pe/node/1981",
+   "titulo": "¿Cuánto IGV paga un restaurante o un hotel?"
+  },
+  {
    "id": "sire",
    "claves": [
     "sire rvie rce",
@@ -344,6 +356,18 @@
    "fuente": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)",
    "url": "https://sire.sunat.gob.pe/",
    "titulo": "¿Qué es el SIRE?"
+  },
+  {
+   "id": "sire-tarde",
+   "claves": [
+    "sire rvie rce",
+    "tarde atraso atrasado vencio vencido paso plazo olvide olvido multa multas multan sancion regularizar",
+    "confirmar confirme confirmo registro registros"
+   ],
+   "texto": "Confírmalo cuanto antes, aunque el plazo ya haya pasado. Por los meses de agosto de 2026 a enero de 2027, SUNAT no multa si generas o corriges tus registros en el SIRE hasta el 28 de febrero de 2027.",
+   "fuente": "SUNAT: Resolución 000041-2026-SUNAT/700000",
+   "url": "https://www.sunat.gob.pe/legislacion/superAdjunta/rsnati/2026/rsnati-000041-2026.pdf",
+   "titulo": "¿Qué pasa si confirmo tarde el SIRE?"
   }
  ]
 }

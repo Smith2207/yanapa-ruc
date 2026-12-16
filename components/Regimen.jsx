@@ -2,16 +2,16 @@
 // 1. Mi régimen: sistema experto con encadenamiento hacia atrás (RF-01, RF-02, RF-03).
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { motor, reglas } from '@/lib/datos';
-import { copiar, fechaCorta, numero, soles, miles } from '@/lib/util';
-import { Alerta, Boton, Campo, Chip, Escuchar, Fuente, Lista, Marca, Monto, Tarjeta, cx, resorte, suave, useApp } from './ui';
+import { PAPEL, RELATOS, motor, reglas } from '@/lib/datos';
+import { copiar, numero, soles, miles } from '@/lib/util';
+import { Boton, Campo, Chip, Enlace, Escuchar, Fuente, Fuentes, Lista, Marca, Monto, Tarjeta, cx, resorte, suave, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
-import { ArrowLeft, Building2, Check, CircleDot, ReceiptText, ShoppingBag, UserRound, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, Check, CircleDot, Copy, Gauge, Info, Printer, ReceiptText, ShoppingBag, UserRound, X } from 'lucide-react';
 import Escalera from './Escalera';
 import Acordeon from './Acordeon';
 import { Opinion } from './Opinion';
+import { Impreso } from './Impreso';
 
-const ETIQUETAS = { compras_mes: 'tus compras', trabajadores: 'cuántas personas trabajan', activos_fijos: 'el valor de tus equipos', pide_factura: 'si te piden factura', ventas_mes: 'tus ventas' };
 const ICONOS = { natural: UserRound, juridica: Building2, si: ReceiptText, no: ShoppingBag };
 
 function useMovil() {
@@ -37,7 +37,7 @@ export default function Regimen() {
     const hechos = { ...w.hechos };
     delete hechos[w.orden[w.orden.length - 1]];
     return { hechos, orden, dir: -1 };
-  });
+  }, true);
   const reiniciar = () => setWizard({ hechos: {}, orden: [], dir: 1 });
   const saltarTodo = () => setWizard((w) => {
     const hechos = { ...w.hechos }, orden = [...w.orden];
@@ -54,12 +54,15 @@ export default function Regimen() {
 }
 
 function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
-  const { abrir } = useApp();
+  const { abrir, tocado } = useApp();
   const [valor, setValor] = useState('');
   const [error, setError] = useState('');
   const [elegida, setElegida] = useState(null);
   const titulo = useRef(null);
-  useEffect(() => { setValor(''); setError(''); setElegida(null); titulo.current?.focus({ preventScroll: true }); }, [p.hecho]);
+  useEffect(() => {
+    setValor(''); setError(''); setElegida(null);
+    if (tocado) titulo.current?.focus({ preventScroll: true }); // al abrir la página nadie ha pedido nada: no se mueve el foco
+  }, [p.hecho]);
 
   const enviar = (e) => {
     e.preventDefault();
@@ -143,95 +146,82 @@ function Resultado({ r, movil, atras, reiniciar }) {
   const { wizard, ir, setRiesgo, perfil, activarContador, aviso } = useApp();
   const final = r.explicacion[r.explicacion.length - 1];
   const motivos = r.explicacion.filter((e) => e.hecho !== 'regimen');
-  const titulo = useRef(null);
-  useEffect(() => { titulo.current?.focus?.({ preventScroll: true }); }, []);
+  useEffect(() => { document.getElementById('contenido')?.focus({ preventScroll: true }); }, []); // el lector de pantalla sigue en el resultado
   const limite = r.regimen === 'NRUS' ? 'NRUS' : r.regimen === 'RMT' ? 'RMT' : r.regimen === 'RER_RMT' ? 'RER' : null;
 
-  const resumen = () => {
-    const l = ['Yanapa RUC · orientación tributaria', 'Régimen: ' + r.nombre, ''];
-    r.explicacion.forEach((e) => l.push((e.valor === 'no' ? '✕ ' : '✓ ') + e.texto));
-    l.push('', 'Comprobantes: ' + r.comprobantes.texto, '', 'Es una orientación, la decisión es tuya o de tu contador.', 'Fuente: https://www.gob.pe/280 · Reglas del ' + fechaCorta(reglas.actualizado));
-    return l.join('\n');
-  };
-  const voz = () => ['Tu régimen: ' + r.nombre + '.'].concat(r.explicacion.map((e) => e.texto), ['Comprobantes. ' + r.comprobantes.texto]).join(' ');
+  const hoja = PAPEL.resultado(r, wizard.hechos), falta = PAPEL.falta(r);
+  // Vuelve a preguntar solo lo que se saltó; lo demás ya está contestado
+  const completar = () => setWizard((w) => {
+    const orden = w.orden.filter((k) => w.hechos[k] !== null);
+    return { hechos: Object.fromEntries(orden.map((k) => [k, w.hechos[k]])), orden, dir: 1 };
+  });
 
   return (
     <Pantalla hero={
       <Hero previo="Tu régimen" titulo={r.nombre} texto={final.texto}>
         <Escalera ventasMes={wizard.hechos.ventas_mes} estados={r.estados} compacta={movil} />
       </Hero>
-    }>
-      <Lista className="grid gap-5">
-        {r.noVerificado.length > 0 && (
-          <motion.div variants={{ oculto: { opacity: 0 }, visible: { opacity: 1 } }}>
-            <Alerta>No verificamos: {r.noVerificado.map((k) => ETIQUETAS[k] || k).join(', ')}. Si pasas algún límite, el resultado puede cambiar.</Alerta>
-          </motion.div>
-        )}
-
-        {motivos.length > 0 && (
-          <Tarjeta titulo="¿Por qué esta respuesta?">
-            <div className="grid gap-4">
-              {motivos.map((e) => (
-                <div key={e.id} className="flex gap-3">
-                  <Marca ok={e.valor !== 'no'} />
-                  <div className="grid gap-0.5">
-                    <p><strong>{e.etiqueta}{e.valor !== 'no' ? ': sí puedes. ' : ': no. '}</strong>{e.texto}</p>
-                    <Fuente fuente={e.norma} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Tarjeta>
-        )}
-
-        {r.comparacion && <Comparador c={r.comparacion} />}
-
-        <Tarjeta titulo="Qué comprobantes emitir">
-          <p>{r.comprobantes.texto}</p>
-          <div className="flex flex-wrap gap-2">
-            {r.comprobantes.emites.map((t) => <Chip key={t} tono="ok"><Check className="size-4" strokeWidth={2.5} aria-hidden="true" />{t}</Chip>)}
-            {r.comprobantes.nunca.map((t) => <Chip key={t} tono="peligro"><X className="size-4" strokeWidth={2.5} aria-hidden="true" />Nunca {t.toLowerCase()}</Chip>)}
-          </div>
-        </Tarjeta>
-
-        <Tarjeta titulo={r.fichas.length > 1 ? 'Cómo funciona cada uno' : 'Cómo funciona'}>
-          <div className={cx('grid gap-3', r.fichas.length > 1 && 'md:grid-cols-2 md:items-start')}>
-            {r.fichas.map((f) => (
-              <Acordeon key={f.clave} titulo={f.nombre} abierto={r.fichas.length === 1}>
-                {f.filas.map((x) => <div key={x.titulo}><strong className="block">{x.titulo}</strong><span>{x.texto}</span></div>)}
-                <Fuente fuente={f.norma} />
-              </Acordeon>
-            ))}
-          </div>
-        </Tarjeta>
-
+    } lado={
+      <div className="grid grid-cols-1 gap-3">
+        {r.fichas.map((f) => (
+          <Acordeon key={f.clave} Icono={BookOpen} titulo={'Cómo funciona el ' + (f.clave === 'NRUS' ? 'Nuevo RUS' : f.clave === 'RG' ? 'Régimen General' : f.clave)} detalle="Pagos y límites">
+            {f.filas.map((x) => <div key={x.titulo}><strong className="block">{x.titulo}</strong><span>{x.texto}</span></div>)}
+            <Fuente fuente={f.norma} />
+          </Acordeon>
+        ))}
         {r.notas.length > 0 && (
-          <Acordeon titulo={'Ten en cuenta (' + r.notas.length + ')'}>
+          <Acordeon Icono={Info} titulo="Ten en cuenta" detalle={r.notas.length === 1 ? '1 detalle' : r.notas.length + ' detalles'}>
             <ul className="grid list-disc gap-2 pl-5 marker:text-brand">{r.notas.map((t) => <li key={t}>{t}</li>)}</ul>
             {r.regimen === 'RER_RMT' && <a href={reglas.fuentes.rer_actividades.url} target="_blank" rel="noopener noreferrer">Ver las actividades que no pueden estar en el RER</a>}
           </Acordeon>
         )}
+        {limite && <Enlace Icono={Gauge} titulo="¿Me acerco al límite?" detalle="Míralo con tus ventas" onClick={() => { setRiesgo({ regimen: limite, ventas: String(wizard.hechos.ventas_mes ?? ''), crec: '' }); ir('riesgo'); }} />}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Boton variante="fantasma" chico ancho={false} className="px-1!" onClick={async () => aviso((await copiar(PAPEL.texto(hoja))) ? 'Resumen copiado' : 'No se pudo copiar')}><Copy className="size-4" aria-hidden="true" />Copiar resumen</Boton>
+          <Boton variante="fantasma" chico ancho={false} className="px-1!" onClick={() => window.print()}><Printer className="size-4" aria-hidden="true" />Imprimir o PDF</Boton>
+          <Impreso hoja={hoja} />
+        </div>
+      </div>
+    }>
+      <Lista className="grid gap-5">
+        <Tarjeta titulo="¿Por qué?" extra={<Escuchar texto={() => RELATOS.resultado(r)} />}>
+          {motivos.map((e) => (
+            <div key={e.id} className="flex gap-3">
+              <Marca ok={e.valor !== 'no'} />
+              <p><strong>{e.etiqueta}{e.valor !== 'no' ? ': sí puedes. ' : ': no. '}</strong>{e.texto}</p>
+            </div>
+          ))}
+          <div className="grid gap-2 border-t border-line pt-4">
+            <p className="font-bold">Qué comprobantes emitir</p>
+            <div className="flex flex-wrap gap-2">
+              {r.comprobantes.emites.map((t) => <Chip key={t} tono="ok"><Check className="size-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />{t}</Chip>)}
+              {r.comprobantes.nunca.map((t) => <Chip key={t} tono="peligro"><X className="size-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />Nunca {t.toLowerCase()}</Chip>)}
+            </div>
+          </div>
+          <Fuentes lista={motivos.map((e) => e.norma)} />
+          {falta && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
+              <p className="min-w-0 flex-1 basis-48 font-semibold">{falta}</p>
+              <Boton variante="secundario" chico ancho={false} onClick={completar}>Completar</Boton>
+            </div>
+          )}
+        </Tarjeta>
+
+        {r.comparacion && <Comparador c={r.comparacion} />}
 
         <Tarjeta destacada className="bg-gradient-to-br from-brand-soft to-surface">
-          <div className="grid gap-2">
-            <Chip tono="marca" className="justify-self-start">Servicio opcional</Chip>
-            <h2 className="text-2xl font-extrabold">{perfil.activo ? 'Tu contador ya te acompaña' : '¿Quieres que te acompañe cada mes?'}</h2>
-            <p className="text-ink-2">{perfil.activo ? 'Si cambiaste alguna respuesta, actualiza tu contador para que use estos datos.' : 'Cuánto pagar, tu declaración lista y aviso de fechas. Gratis en el piloto.'}</p>
+          <div className="grid gap-1">
+            <h2 className="text-2xl font-extrabold">{perfil.activo ? 'Tu contador ya te acompaña' : '¿Te acompaño cada mes?'}</h2>
+            <p className="text-ink-2">{perfil.activo ? 'Si cambiaste alguna respuesta, actualízalo para que use estos datos.' : 'Cuánto pagar, hasta cuándo y tu declaración lista. Gratis en el piloto.'}</p>
           </div>
           <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Actualizar mi contador' : 'Activar mi contador'}</Boton>
         </Tarjeta>
 
-        <motion.div variants={{ oculto: { opacity: 0 }, visible: { opacity: 1 } }} className="grid gap-3">
+        <motion.div variants={{ oculto: { opacity: 0 }, visible: { opacity: 1 } }} className="grid gap-2">
           <Opinion tipo="regimen" clave={r.regimen} pregunta="¿Te sirvió este resultado?" className="rounded-2xl border border-line bg-surface px-4 py-3" />
-          {limite && <Boton variante="secundario" onClick={() => { setRiesgo({ regimen: limite, ventas: String(wizard.hechos.ventas_mes ?? ''), crec: '' }); ir('riesgo'); }}>Ver si me acerco al límite</Boton>}
-          <div className="grid gap-3 sm:grid-cols-3">
-            <Boton variante="suave" onClick={async () => aviso((await copiar(resumen())) ? 'Resumen copiado' : 'No se pudo copiar')}>Copiar resumen</Boton>
-            <Boton variante="suave" onClick={() => window.print()}>Imprimir o PDF</Boton>
-            <div className="grid"><Escuchar texto={voz} chico={false} /></div>
-          </div>
-          <div className="flex flex-wrap justify-between gap-2">
-            <Boton variante="fantasma" ancho={false} onClick={atras}><ArrowLeft className="size-4" aria-hidden="true" />Cambiar mi última respuesta</Boton>
-            <Boton variante="fantasma" ancho={false} onClick={reiniciar}>Empezar de nuevo</Boton>
+          <div className="flex flex-wrap justify-between gap-x-4">
+            <Boton variante="fantasma" chico ancho={false} className="px-1!" onClick={atras}><ArrowLeft className="size-4" aria-hidden="true" />Cambiar mi última respuesta</Boton>
+            <Boton variante="fantasma" chico ancho={false} className="px-1!" onClick={reiniciar}>Empezar de nuevo</Boton>
           </div>
         </motion.div>
       </Lista>
@@ -239,42 +229,50 @@ function Resultado({ r, movil, atras, reiniciar }) {
   );
 }
 
-// RER o RMT: cuánto pagarías en cada uno y un deslizador para probar con tu ganancia
+// RER o RMT: cuánto pagarías en cada uno, la regla simple y, si lo pide, la prueba con su ganancia
 function Comparador({ c }) {
   const K = motor.constantes;
   const ventasMes = c.ventasAnio / 12;
+  return (
+    <Tarjeta titulo="RER o RMT: ¿cuál te conviene?">
+      <p className="text-ink-2">De renta, con ventas de {soles(ventasMes)}, cada mes pagarías:</p>
+      <div className="grid grid-cols-2 gap-3">
+        {[['RER', c.rerMes, 'Y ya no declaras renta al año.'], ['RMT', c.rmtAdelantoMes, 'Y al año, ' + K.rmt_renta_t1 + '\u00a0% de tu ganancia.']].map(([n, v, t]) => (
+          <div key={n} className="grid content-start gap-1 rounded-2xl bg-surface-2 p-4">
+            <span className="font-bold">{n}</span>
+            <span className="font-display text-3xl font-extrabold">{soles(v)}</span>
+            <span className="text-sm text-ink-2">{t}</span>
+          </div>
+        ))}
+      </div>
+      {c.valido && <p className="rounded-2xl bg-accent-soft px-4 py-3 font-semibold">El RMT te sale más barato si en el año ganas menos de {soles(c.umbralGananciaAnio)}, el {miles(c.umbralPct)}&nbsp;% de tus ventas.</p>}
+      <Acordeon titulo="Probar con mi ganancia"><Prueba c={c} ventasMes={ventasMes} /></Acordeon>
+      <p className="text-sm text-ink-2">Solo compara la renta. El RMT pide además declaración anual y libros según tus ingresos.</p>
+    </Tarjeta>
+  );
+}
+
+function Prueba({ c, ventasMes }) {
   const [gan, setGan] = useState(Math.round((c.ventasAnio * 0.1) / 500) * 500);
   const k = motor.costoRentaAnual(ventasMes, gan);
   const lleno = Math.round((gan / c.ventasAnio) * 100) + '%';
   return (
-    <Tarjeta titulo="RER o RMT: ¿cuál te conviene?">
-      <p className="text-ink-2">Con ventas de {soles(ventasMes)} al mes, cada mes pagarías de renta:</p>
+    <>
+      <div className="grid gap-1">
+        <label htmlFor="cmp-gan" className="font-bold">Al año me quedan <span className="text-brand">{soles(gan)}</span></label>
+        <p className="text-sm text-ink-2">Lo que te queda después de restar todos tus gastos.</p>
+        <input id="cmp-gan" type="range" className="deslizador" min="0" max={Math.round(c.ventasAnio)} step="500" value={gan} style={{ '--lleno': lleno }} onChange={(e) => setGan(Number(e.target.value))} />
+      </div>
       <div className="grid grid-cols-2 gap-3">
-        {[['RER', c.rerMes, 'Es el impuesto final. No declaras renta al año.'], ['RMT', c.rmtAdelantoMes, 'Es un adelanto. Al año pagas ' + K.rmt_renta_t1 + ' % de tu ganancia.']].map(([n, v, t]) => (
-          <div key={n} className="grid gap-1 rounded-2xl bg-surface-2 p-4">
+        {[['RER', k.rer], ['RMT', k.rmt]].map(([n, v]) => (
+          <motion.div key={n} layout transition={resorte} className={cx('grid gap-1 rounded-2xl border-2 p-4 transition-colors', k.masBarato === n ? 'border-ok-solid bg-ok-soft' : 'border-line')}>
             <span className="font-bold">{n}</span>
-            <span className="font-display text-3xl font-extrabold">{soles(v)}</span>
-            <span className="text-sm text-ink-2">al mes · {t}</span>
-          </div>
+            <Monto valor={v} className="font-display text-2xl font-extrabold" />
+            <span className="text-sm text-ink-2">de renta al año</span>
+          </motion.div>
         ))}
       </div>
-      <div className="grid gap-3 rounded-2xl border border-line p-4">
-        <label htmlFor="cmp-gan" className="font-bold">Prueba: si al año te queda de ganancia <span className="text-brand">{soles(gan)}</span></label>
-        <p className="text-sm text-ink-2">Ganancia = lo que te queda en el año después de restar todos tus gastos.</p>
-        <input id="cmp-gan" type="range" className="deslizador" min="0" max={Math.round(c.ventasAnio)} step="500" value={gan} style={{ '--lleno': lleno }} onChange={(e) => setGan(Number(e.target.value))} />
-        <div className="grid grid-cols-2 gap-3">
-          {[['RER', k.rer], ['RMT', k.rmt]].map(([n, v]) => (
-            <motion.div key={n} layout transition={resorte} className={cx('grid gap-1 rounded-2xl p-4 border-2 transition-colors', k.masBarato === n ? 'border-ok-solid bg-ok-soft' : 'border-line')}>
-              <span className="flex items-center justify-between font-bold">{n}{k.masBarato === n && <Chip tono="ok">Más barato</Chip>}</span>
-              <Monto valor={v} className="font-display text-2xl font-extrabold" />
-              <span className="text-sm text-ink-2">de renta al año</span>
-            </motion.div>
-          ))}
-        </div>
-        <p className="font-semibold" aria-live="polite">{k.masBarato === 'igual' ? 'Con esa ganancia pagas lo mismo en los dos.' : 'Con esa ganancia te conviene el ' + k.masBarato + ': ahorras ' + soles(k.ahorro) + ' al año.'}</p>
-      </div>
-      {c.valido && <p className="rounded-2xl bg-accent-soft px-4 py-3 font-semibold">Regla simple: el RMT te sale más barato si tu ganancia del año es menor a {soles(c.umbralGananciaAnio)}, el {miles(c.umbralPct)} % de tus ventas.</p>}
-      <p className="text-sm text-ink-2">Compara solo el impuesto a la renta con las tasas oficiales. El RMT además exige declaración anual y libros según tus ingresos. Confirma con un contador.</p>
-    </Tarjeta>
+      <p className="font-semibold" aria-live="polite">{k.masBarato === 'igual' ? 'Con esa ganancia pagas lo mismo en los dos.' : 'Te conviene el ' + k.masBarato + ': ahorras ' + soles(k.ahorro) + ' al año.'}</p>
+    </>
   );
 }

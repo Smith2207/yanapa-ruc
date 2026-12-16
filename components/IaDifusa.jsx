@@ -48,7 +48,7 @@ export default function IaDifusa() {
   const r = Y.riesgoDifuso(ventas, limite, crec);
   return (
     <section id="difusa" aria-labelledby="t-difusa" className="grid scroll-mt-28 gap-8">
-      <div id="t-difusa"><Encabezado titulo="Lógica difusa: qué tan cerca del límite está">Un corte exacto solo avisa cuando ya te pasaste. Aquí «cerca» tiene grados: las ventas pueden ser 75 % «medio» y 25 % «alto» a la vez.</Encabezado></div>
+      <div id="t-difusa"><Encabezado titulo="Lógica difusa: qué tan cerca del límite está">Un corte exacto solo avisa cuando ya te pasaste. Aquí «cerca» tiene grados: las ventas pueden ser 75&nbsp;% «medio» y 25&nbsp;% «alto» a la vez.</Encabezado></div>
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="grid gap-6">
           <div className="grid gap-1">
@@ -89,7 +89,7 @@ export default function IaDifusa() {
             </table>
             <Conjuntos titulo="Riesgo que resulta" unidad={r.puntaje + ' de 100'} funciones={Y.difusa.riesgo} max={100} marcas={[0, 50, 100]} salida={r.salida} centro={r.centroide} />
           </div>
-          <p className="max-w-[65ch] text-sm text-ink-2">Cada regla vale lo que su condición más débil. Las reglas recortan los tres conjuntos de riesgo, y la línea negra es el centro de gravedad del área que queda (método de Mamdani).</p>
+          <p className="max-w-[65ch] text-sm text-ink-2">Cada regla vale lo que su condición más débil. Las reglas recortan los tres conjuntos de riesgo, y la línea vertical es el centro de gravedad del área que queda (método de Mamdani).</p>
         </div>
       </div>
     </section>

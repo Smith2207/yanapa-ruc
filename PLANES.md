@@ -28,7 +28,8 @@ Como referencia de un contador, una [guía comercial](https://contabuzpro.com/bl
 
 - Explica la decisión con la regla y la norma. No pide la Clave SOL ni el RUC completo, y funciona sin señal.
 - Avisa meses antes de pasar el límite (lógica difusa).
-- **Nuevo en la 9.2:** recuerda el SIRE y compara lo que anotaste con lo que tiene SUNAT.
+- Recuerda el SIRE y compara lo que anotaste con lo que tiene SUNAT.
+- **Nuevo en la 9.3:** avisa los meses vencidos con su interés, usa el IGV especial de restaurantes y hospedajes, y guarda una copia en un archivo tuyo.
 
 ## Principio
 
@@ -42,7 +43,7 @@ Como referencia de un contador, una [guía comercial](https://contabuzpro.com/bl
 
 | Nivel | Para quién | Qué incluye | Precio |
 |---|---|---|---|
-| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE y la comparación con SUNAT | **S/ 0.** La orientación, siempre |
+| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE, la comparación con SUNAT y la copia en un archivo | **S/ 0.** La orientación, siempre |
 | **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos por WhatsApp, copia automática de sus meses en una cuenta, leer los comprobantes electrónicos y preparar la declaración anual | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
 | **Con contador** | Quien tiene trabajadores, detracciones o una notificación | Todo lo de Plus y un contador colegiado de la zona que revisa y responde | Lo fija el contador. Yanapa cobraría una parte |
 | **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas y Excel. Después: cartera guardada, avisos a clientes y su logo | Por definir con 5 contadores |
@@ -56,7 +57,7 @@ Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
 |---|---|---|---|
 | 1 | Paso del SIRE y comparación con SUNAT | Sin eso, la guía para declarar estaba incompleta | Hecho en la 9.2 |
 | 2 | Entrevistas a 5 emprendedores y 5 contadores | Dicen si alguien pagaría y cuánto | Tiempo, nada de código |
-| 3 | Guardar y recuperar una copia de tus meses, en un archivo | Si se pierde el celular, hoy se pierde todo | Solo la app, gratis |
+| 3 | Guardar y recuperar una copia de tus meses, en un archivo | Si se pierde el celular, se pierde todo | Hecho en la 9.3 |
 | 4 | Declaración anual del RMT | La piden el RMT y el Régimen General | Reglas de SUNAT y revisión de un contador |
 | 5 | Leer la factura electrónica (archivo XML) | Evita escribir compra por compra | Solo la app; los datos no salen del celular |
 | 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Servidor, consentimiento y política de privacidad |

@@ -1,6 +1,9 @@
 'use client';
 // 2. Riesgo de pasar el límite: lógica difusa en vivo (RF-04).
-import { motion } from 'motion/react';
+import { useRef } from 'react';
+import Link from 'next/link';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useInView } from 'motion/react';
 import { motor, Y } from '@/lib/datos';
 import { numero, soles } from '@/lib/util';
 import { Alerta, Boton, Campo, Chip, Lista, Segmentado, Tarjeta, cx, resorte, suave, useApp } from './ui';
@@ -25,8 +28,9 @@ function Medidor({ res }) {
     <div className="relative mx-auto w-full max-w-sm">
       <svg viewBox="0 0 200 118" className="w-full" role="img" aria-label={'Usas el ' + Math.round(res.usoPct) + ' % del límite. El próximo mes serías el ' + Math.round(res.usoProyectadoPct) + ' %.'}>
         <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--surface-2)" strokeWidth="18" strokeLinecap="round" />
-        <motion.path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={COLOR[res.nivel]} strokeWidth="18" strokeLinecap="round"
-          initial={{ pathLength: 0 }} animate={{ pathLength: Math.max(0.001, frac) }} transition={{ type: 'spring', stiffness: 120, damping: 20 }} />
+        {/* El hueco (200) es más largo que el arco: así la punta redonda no vuelve a aparecer al final */}
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={COLOR[res.nivel]} strokeWidth="18" strokeLinecap="round" pathLength="100"
+          strokeDasharray={(frac * 100).toFixed(1) + ' 200'} style={{ transition: 'stroke-dasharray 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.3s' }} />
         <line x1={lx1} y1={ly1} x2={lx2} y2={ly2} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
         {res.usoProyectadoPct > res.usoPct + 1 && (
           <motion.circle r="6" fill="var(--surface)" stroke="var(--danger)" strokeWidth="3" initial={false} animate={{ cx: px, cy: py }} transition={resorte} />
@@ -34,7 +38,7 @@ function Medidor({ res }) {
       </svg>
       <div className="absolute inset-x-0 bottom-0 grid justify-items-center">
         <motion.span key={Math.round(res.usoPct)} initial={{ scale: 0.9, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className="font-display text-4xl font-extrabold">{Math.round(res.usoPct)} %</motion.span>
-        <span className="text-sm text-ink-2">del límite · la marca negra es el 100 %</span>
+        <span className="text-sm text-ink-2">del límite</span>
       </div>
     </div>
   );
@@ -97,12 +101,14 @@ export default function Riesgo() {
   const g = riesgo.crec.trim() === '' ? 0 : numero(riesgo.crec, true);
   const res = v !== null && v > 0 && g !== null ? Y.riesgoDifuso(v, lim.mensual, g) : null;
   const cambiar = (c) => setRiesgo((x) => ({ ...x, ...c }));
+  const tarjeta = useRef(null);
+  const visto = useInView(tarjeta, { amount: 0.3 });
 
   let plazo = null;
   if (res) {
     if (res.superado) plazo = 'Ya pasaste el límite de tu régimen. Debes pasar a otro régimen; consulta a SUNAT o a un contador.';
-    else if (res.meses === 1) plazo = 'Si sigues creciendo ' + g + ' % cada mes, el próximo mes venderías ' + soles(res.proyeccion) + ', más que el límite de ' + soles(res.limite) + '.';
-    else if (res.meses !== null) plazo = 'Si sigues creciendo ' + g + ' % cada mes, te pasarías del límite en ' + res.meses + ' meses.';
+    else if (res.meses === 1) plazo = 'Si sigues creciendo ' + g + '\u00a0% cada mes, el próximo mes venderías ' + soles(res.proyeccion) + ', más que el límite de ' + soles(res.limite) + '.';
+    else if (res.meses !== null) plazo = 'Si sigues creciendo ' + g + '\u00a0% cada mes, te pasarías del límite en ' + res.meses + ' meses.';
   }
   const consejo = res && {
     bajo: 'Por ahora estás tranquilo. Vuelve a calcular si tus ventas suben.',
@@ -111,7 +117,7 @@ export default function Riesgo() {
   }[res.nivel];
 
   return (
-    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira cuánto te falta." animacion="riesgo" />}>
+    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira cuánto te falta." animacion="riesgo" plegada={riesgo.ventas !== ''} />}>
       <Lista className="grid gap-5">
         <Tarjeta>
           <div className="grid gap-2">
@@ -119,13 +125,13 @@ export default function Riesgo() {
             <Segmentado etiqueta="Mi régimen actual" valor={riesgo.regimen} onCambio={(r) => cambiar({ regimen: r })} opciones={[['NRUS', 'Nuevo RUS'], ['RER', 'RER'], ['RMT', 'RMT']]} />
             <p className="text-sm text-ink-2">{lim.nota}</p>
           </div>
-          <div className="grid gap-2">
-            <Campo id="r-ventas" etiqueta="Mis ventas promedio al mes" prefijo="S/" inputMode="decimal" placeholder="0" value={riesgo.ventas} onChange={(e) => cambiar({ ventas: e.target.value })} />
+          <div className="grid gap-1">
+            <Campo enFila id="r-ventas" etiqueta="Ventas al mes" prefijo="S/" inputMode="decimal" placeholder="0" value={riesgo.ventas} onChange={(e) => cambiar({ ventas: e.target.value })} />
             <input type="range" className="deslizador" aria-label="Mis ventas por mes, deslizador" min="0" max={maxV} step={paso(lim.mensual)}
               value={Math.min(v || 0, maxV)} style={{ '--lleno': Math.round(((v || 0) / maxV) * 100) + '%' }} onChange={(e) => cambiar({ ventas: e.target.value })} />
           </div>
-          <div className="grid gap-2">
-            <Campo id="r-crec" etiqueta="Mis ventas crecen cada mes en" sufijo="%" inputMode="decimal" placeholder="0" value={riesgo.crec} onChange={(e) => cambiar({ crec: e.target.value })}
+          <div className="grid gap-1">
+            <Campo enFila id="r-crec" etiqueta="Crecen al mes" sufijo="%" inputMode="decimal" placeholder="0" value={riesgo.crec} onChange={(e) => cambiar({ crec: e.target.value })}
               error={g === null ? 'Escribe un número en %, por ejemplo 10. Si no crece, deja 0.' : null} />
             <input type="range" className="deslizador" aria-label="Crecimiento de ventas por mes, deslizador" min="-10" max="30" step="0.5"
               value={g ?? 0} style={{ '--lleno': Math.round((((g ?? 0) + 10) / 40) * 100) + '%' }} onChange={(e) => cambiar({ crec: e.target.value })} />
@@ -136,23 +142,31 @@ export default function Riesgo() {
           <Tarjeta><p className="text-ink-2">Mueve la barra o escribe tus ventas para ver tu riesgo.</p></Tarjeta>
         ) : (
           <>
-            <motion.div layout className="sticky bottom-24 lg:bottom-6 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border-2 bg-surface/95 px-4 py-3 shadow-suave backdrop-blur"
-              style={{ borderColor: COLOR[res.nivel] }} aria-live="off">
-              <Chip tono={TONO[res.nivel]}>{NOMBRES[res.nivel]}</Chip>
-              <span className="font-bold">{Math.round(res.usoPct)} % del límite{res.superado ? ' · ya lo pasaste' : res.meses ? ' · en ' + res.meses + (res.meses === 1 ? ' mes' : ' meses') + ' lo pasas' : ''}</span>
-            </motion.div>
+            {/* Mientras mueves las barras y el resultado no se ve, te acompaña abajo. Va fuera de la página: no ocupa lugar */}
+            {createPortal(
+              <AnimatePresence>
+                {!visto && (
+                  <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={suave} aria-hidden="true"
+                    className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-30 flex justify-center px-3 lg:bottom-6 no-imprimir">
+                    <span className="flex items-center gap-2 rounded-full border-2 bg-surface/95 py-1.5 pl-1.5 pr-4 text-sm font-bold shadow-suave backdrop-blur" style={{ borderColor: COLOR[res.nivel] }}>
+                      <Chip tono={TONO[res.nivel]} className="shrink-0">{NOMBRES[res.nivel]}</Chip>
+                      {Math.round(res.usoPct)} %{res.superado ? ' · ya lo pasaste' : res.meses ? ' · lo pasas en ' + res.meses + (res.meses === 1 ? ' mes' : ' meses') : ' del límite'}
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>, document.body)}
 
-            <Tarjeta titulo="Tu riesgo de pasarte del límite">
+            <Tarjeta ref={tarjeta} titulo="Tu riesgo de pasarte del límite">
               <motion.p key={res.nivel} initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={resorte} className="font-display text-4xl font-extrabold" style={{ color: COLOR[res.nivel] }}>{NOMBRES[res.nivel]}</motion.p>
-              <Medidor res={res} />
-              <p>Vendes {soles(v)} al mes: es el {Math.round(res.usoPct)} % del límite ({soles(lim.mensual)} al mes).</p>
+              {/* Sin crecimiento la línea sería plana: no cuenta nada */}
+              <div className={cx('grid items-center gap-4', g > 0 && !res.superado && 'sm:grid-cols-2')}>
+                <Medidor res={res} />
+                {g > 0 && !res.superado && <Grafico ventas={v} crec={g} limite={lim.mensual} />}
+              </div>
+              <p>Vendes {soles(v)} y el límite es {soles(lim.mensual)} al mes: la raya del arco.</p>
               {plazo && <Alerta tono={res.superado || res.superaraProximoMes ? 'peligro' : 'aviso'}>{plazo}</Alerta>}
               <p>{consejo}</p>
-            </Tarjeta>
-
-            <Tarjeta titulo="Tus ventas en los próximos 12 meses">
-              <Grafico ventas={v} crec={g} limite={lim.mensual} />
-              <p className="text-sm text-ink-2">{g > 0 ? 'Si tus ventas crecen ' + g + ' % cada mes y se mantiene así.' : 'Sin crecimiento, tus ventas se quedan igual.'}</p>
+              {res.nivel !== 'bajo' && <Boton variante="secundario" onClick={() => ir('regimen')}>Revisar mi régimen</Boton>}
             </Tarjeta>
 
             <Acordeon titulo="Cómo se calculó (lógica difusa)">
@@ -160,9 +174,8 @@ export default function Riesgo() {
               <Barras titulo={'Cuánto del límite usas (' + Math.round(res.usoPct) + ' %)'} grados={res.gradosUso} maximo={maxGrado(res.gradosUso)} />
               <Barras titulo={'Cuánto crecen tus ventas (' + g + ' % al mes)'} grados={res.gradosCrec} maximo={maxGrado(res.gradosCrec)} />
               <Barras titulo="Riesgo resultante" grados={res.grados} maximo={res.nivel} />
-              <p><a href="/ia#difusa">Ver las reglas difusas en vivo</a></p>
+              <p><Link href="/ia#difusa">Ver las reglas difusas en vivo</Link></p>
             </Acordeon>
-            <Boton variante="secundario" onClick={() => ir('regimen')}>Revisar mi régimen</Boton>
           </>
         )}
       </Lista>
