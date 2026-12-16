@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { PAPEL, RELATOS, motor, reglas } from '@/lib/datos';
 import { copiar, numero, soles, miles } from '@/lib/util';
-import { Boton, Campo, Chip, Enlace, Escuchar, Fuente, Fuentes, Lista, Marca, Monto, Tarjeta, cx, resorte, suave, useApp } from './ui';
+import { Boton, Campo, Enlace, Escuchar, Fuente, Fuentes, Lista, Marca, Monto, Tarjeta, cx, resorte, suave, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
-import { ArrowLeft, BookOpen, Building2, Check, CircleDot, Copy, Gauge, Info, Printer, ReceiptText, ShoppingBag, UserRound, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, CalendarCheck, ChartNoAxesColumnIncreasing, CircleDot, Copy, Gauge, Info, ListChecks, Printer, ReceiptText, ShoppingBag, UserRound, Wallet } from 'lucide-react';
 import Escalera from './Escalera';
 import Acordeon from './Acordeon';
 import { Opinion } from './Opinion';
 import { Impreso } from './Impreso';
 
+const MAXIMO = Object.keys(reglas.preguntas).length; // según lo que contestes pueden ser menos
+const RESUMEN = { mes: Wallet, comprobante: ReceiptText, anio: CalendarCheck };
 const ICONOS = { natural: UserRound, juridica: Building2, si: ReceiptText, no: ShoppingBag };
 
 function useMovil() {
@@ -27,17 +29,26 @@ function useMovil() {
 }
 
 export default function Regimen() {
-  const { wizard, setWizard } = useApp();
+  const { wizard, setWizard, setRiesgo } = useApp();
   const r = motor.inferir(wizard.hechos);
   const movil = useMovil();
 
-  const responder = (hecho, valor) => setWizard((w) => ({ hechos: { ...w.hechos, [hecho]: valor }, orden: [...w.orden, hecho], dir: 1 }));
+  const responder = (hecho, valor) => {
+    if (hecho === 'ventas_mes') setRiesgo((x) => ({ ...x, ventas: '' })); // Riesgo vuelve a tomar las ventas nuevas
+    setWizard((w) => ({ hechos: { ...w.hechos, [hecho]: valor }, orden: [...w.orden, hecho], dir: 1 }));
+  };
   const atras = () => setWizard((w) => {
     const orden = w.orden.slice(0, -1);
     const hechos = { ...w.hechos };
     delete hechos[w.orden[w.orden.length - 1]];
     return { hechos, orden, dir: -1 };
   }, true);
+  // Vuelve a una sola pregunta y conserva las demás; «antes» permite arrepentirse
+  const cambiar = (hecho) => setWizard((w) => {
+    const hechos = { ...w.hechos };
+    delete hechos[hecho];
+    return { hechos, orden: w.orden.filter((k) => k !== hecho), dir: -1, antes: { hechos: w.hechos, orden: w.orden, dir: 1 } };
+  });
   const reiniciar = () => setWizard({ hechos: {}, orden: [], dir: 1 });
   const saltarTodo = () => setWizard((w) => {
     const hechos = { ...w.hechos }, orden = [...w.orden];
@@ -49,11 +60,12 @@ export default function Regimen() {
   });
 
   return r.estado === 'pregunta'
-    ? <Pregunta p={r} n={wizard.orden.length + 1} dir={wizard.dir} ventas={wizard.hechos.ventas_mes} movil={movil} responder={responder} atras={wizard.orden.length ? atras : null} saltarTodo={saltarTodo} />
-    : <Resultado r={r} movil={movil} atras={atras} reiniciar={reiniciar} />;
+    ? <Pregunta p={r} n={wizard.orden.length + 1} dir={wizard.dir} ventas={wizard.hechos.ventas_mes} movil={movil} responder={responder} saltarTodo={saltarTodo}
+      cambia={!!wizard.antes} atras={wizard.antes ? () => setWizard(wizard.antes) : wizard.orden.length ? atras : null} />
+    : <Resultado r={r} movil={movil} cambiar={cambiar} reiniciar={reiniciar} />;
 }
 
-function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
+function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTodo }) {
   const { abrir, tocado } = useApp();
   const [valor, setValor] = useState('');
   const [error, setError] = useState('');
@@ -70,18 +82,18 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
     if (v === null) { setError('Escribe solo números, por ejemplo 4500.'); return; }
     responder(p.hecho, v);
   };
-  const avance = Math.min(0.92, n / 5);
+  const avance = n / MAXIMO;
 
   return (
     <Pantalla hero={
       <Hero compacto={movil} titulo="¿Qué régimen te corresponde?" texto={movil ? null : 'Una pregunta a la vez.'} animacion={n === 1 ? 'regimen' : null}>
-        {n > 1 && <Escalera ventasMes={ventas ?? null} compacta={movil} anima={n === 2} />}
+        {n > 1 && !movil && <Escalera ventasMes={ventas ?? null} anima={n === 2} />}
       </Hero>
     }>
       <div className="grid gap-2">
         <div className="flex items-center justify-between text-sm font-bold text-ink-2">
-          <span>Pregunta {n}</span>
-          {atras && <button type="button" onClick={atras} className="cursor-pointer underline underline-offset-4 hover:text-ink"><span className="inline-flex items-center gap-1"><ArrowLeft className="size-4" aria-hidden="true" />Anterior</span></button>}
+          <span>{cambia ? 'Cambia tu respuesta' : 'Pregunta ' + n + ' de ' + MAXIMO + ' como máximo'}</span>
+          {atras && <button type="button" onClick={atras} className="cursor-pointer underline underline-offset-4 hover:text-ink"><span className="inline-flex items-center gap-1"><ArrowLeft className="size-4" aria-hidden="true" />{cambia ? 'Dejarla igual' : 'Anterior'}</span></button>}
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
           <motion.div className="h-full rounded-full bg-gradient-to-r from-brand to-[var(--accent)]" initial={false} animate={{ width: avance * 100 + '%' }} transition={suave} />
@@ -142,7 +154,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, saltarTodo }) {
   );
 }
 
-function Resultado({ r, movil, atras, reiniciar }) {
+function Resultado({ r, movil, cambiar, reiniciar }) {
   const { wizard, ir, setRiesgo, perfil, activarContador, aviso } = useApp();
   const final = r.explicacion[r.explicacion.length - 1];
   const motivos = r.explicacion.filter((e) => e.hecho !== 'regimen');
@@ -159,10 +171,19 @@ function Resultado({ r, movil, atras, reiniciar }) {
   return (
     <Pantalla hero={
       <Hero previo="Tu régimen" titulo={r.nombre} texto={final.texto}>
-        <Escalera ventasMes={wizard.hechos.ventas_mes} estados={r.estados} compacta={movil} />
+        {!movil && <Escalera ventasMes={wizard.hechos.ventas_mes} estados={r.estados} />}
       </Hero>
     } lado={
       <div className="grid grid-cols-1 gap-3">
+        <Acordeon Icono={ListChecks} titulo="Tus respuestas" detalle="Cambia la que quieras">
+          {PAPEL.respuestas(wizard.hechos).map((x) => (
+            <div key={x.hecho} className="flex items-center justify-between gap-3 border-t border-line pt-2 first:border-0 first:pt-0">
+              <span className="grid min-w-0 leading-tight"><span className="text-sm text-ink-2">{x.nombre}</span><strong>{x.valor}</strong></span>
+              <Boton variante="suave" chico ancho={false} aria-label={'Cambiar: ' + x.nombre} onClick={() => cambiar(x.hecho)}>Cambiar</Boton>
+            </div>
+          ))}
+        </Acordeon>
+        {movil && <Acordeon Icono={ChartNoAxesColumnIncreasing} titulo="Los cuatro regímenes" detalle="Dónde caen tus ventas"><div className="hero-fondo rounded-2xl px-4 pb-4 pt-2"><Escalera ventasMes={wizard.hechos.ventas_mes} estados={r.estados} compacta /></div></Acordeon>}
         {r.fichas.map((f) => (
           <Acordeon key={f.clave} Icono={BookOpen} titulo={'Cómo funciona el ' + (f.clave === 'NRUS' ? 'Nuevo RUS' : f.clave === 'RG' ? 'Régimen General' : f.clave)} detalle="Pagos y límites">
             {f.filas.map((x) => <div key={x.titulo}><strong className="block">{x.titulo}</strong><span>{x.texto}</span></div>)}
@@ -184,45 +205,49 @@ function Resultado({ r, movil, atras, reiniciar }) {
       </div>
     }>
       <Lista className="grid gap-5">
-        <Tarjeta titulo="¿Por qué?" extra={<Escuchar texto={() => RELATOS.resultado(r)} />}>
-          {motivos.map((e) => (
-            <div key={e.id} className="flex gap-3">
-              <Marca ok={e.valor !== 'no'} />
-              <p><strong>{e.etiqueta}{e.valor !== 'no' ? ': sí puedes. ' : ': no. '}</strong>{e.texto}</p>
-            </div>
-          ))}
-          <div className="grid gap-2 border-t border-line pt-4">
-            <p className="font-bold">Qué comprobantes emitir</p>
-            <div className="flex flex-wrap gap-2">
-              {r.comprobantes.emites.map((t) => <Chip key={t} tono="ok"><Check className="size-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />{t}</Chip>)}
-              {r.comprobantes.nunca.map((t) => <Chip key={t} tono="peligro"><X className="size-4 shrink-0" strokeWidth={2.5} aria-hidden="true" />Nunca {t.toLowerCase()}</Chip>)}
-            </div>
-          </div>
-          <Fuentes lista={motivos.map((e) => e.norma)} />
+        {/* Lo que la persona vino a saber, antes que los motivos */}
+        <Tarjeta destacada titulo="En resumen" extra={<Escuchar texto={() => RELATOS.resultado(r)} />}>
+          <dl className="grid gap-3">
+            {motor.resumen(r, wizard.hechos).map((x) => {
+              const I = RESUMEN[x.id];
+              return (
+                <div key={x.id} className="flex items-start gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><I className="size-5" strokeWidth={1.75} /></span>
+                  <div className="min-w-0 leading-tight">
+                    <dt className="text-sm text-ink-2">{x.titulo}</dt>
+                    <dd><strong className="block font-display text-xl">{x.valor}</strong><span className="text-sm">{x.detalle}</span></dd>
+                  </div>
+                </div>
+              );
+            })}
+          </dl>
           {falta && (
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
               <p className="min-w-0 flex-1 basis-48 font-semibold">{falta}</p>
               <Boton variante="secundario" chico ancho={false} onClick={completar}>Completar</Boton>
             </div>
           )}
+          <div className="grid gap-1">
+            <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Actualizar mi contador' : 'Ver cuándo y cuánto pago'}</Boton>
+            <p className="text-center text-sm text-ink-2">{perfil.activo ? 'Si cambiaste algo, usará estos datos.' : 'Activa Mi contador. Gratis en el piloto.'}</p>
+          </div>
         </Tarjeta>
 
         {r.comparacion && <Comparador c={r.comparacion} />}
 
-        <Tarjeta destacada className="bg-gradient-to-br from-brand-soft to-surface">
-          <div className="grid gap-1">
-            <h2 className="text-2xl font-extrabold">{perfil.activo ? 'Tu contador ya te acompaña' : '¿Te acompaño cada mes?'}</h2>
-            <p className="text-ink-2">{perfil.activo ? 'Si cambiaste alguna respuesta, actualízalo para que use estos datos.' : 'Cuánto pagar, hasta cuándo y tu declaración lista. Gratis en el piloto.'}</p>
-          </div>
-          <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Actualizar mi contador' : 'Activar mi contador'}</Boton>
+        <Tarjeta titulo="¿Por qué?">
+          {motivos.map((e) => (
+            <div key={e.id} className="flex gap-3">
+              <Marca ok={e.valor !== 'no'} />
+              <p><strong>{e.etiqueta}{e.valor !== 'no' ? ': sí puedes. ' : ': no. '}</strong>{e.texto}</p>
+            </div>
+          ))}
+          <Fuentes lista={motivos.map((e) => e.norma)} />
         </Tarjeta>
 
         <motion.div variants={{ oculto: { opacity: 0 }, visible: { opacity: 1 } }} className="grid gap-2">
           <Opinion tipo="regimen" clave={r.regimen} pregunta="¿Te sirvió este resultado?" className="rounded-2xl border border-line bg-surface px-4 py-3" />
-          <div className="flex flex-wrap justify-between gap-x-4">
-            <Boton variante="fantasma" chico ancho={false} className="px-1!" onClick={atras}><ArrowLeft className="size-4" aria-hidden="true" />Cambiar mi última respuesta</Boton>
-            <Boton variante="fantasma" chico ancho={false} className="px-1!" onClick={reiniciar}>Empezar de nuevo</Boton>
-          </div>
+          <Boton variante="fantasma" chico ancho={false} className="justify-self-start px-1!" onClick={reiniciar}>Empezar de nuevo</Boton>
         </motion.div>
       </Lista>
     </Pantalla>

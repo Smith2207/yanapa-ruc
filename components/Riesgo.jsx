@@ -1,6 +1,6 @@
 'use client';
 // 2. Riesgo de pasar el límite: lógica difusa en vivo (RF-04).
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useInView } from 'motion/react';
@@ -94,7 +94,15 @@ function Barras({ titulo, grados, maximo }) {
 const maxGrado = (g) => ['bajo', 'medio', 'alto'].reduce((m, k) => (g[k] > g[m] ? k : m), 'bajo');
 
 export default function Riesgo() {
-  const { riesgo, setRiesgo, ir } = useApp();
+  const { riesgo, setRiesgo, ir, wizard, perfil } = useApp();
+  // Si ya dijo cuánto vende, no se lo volvemos a preguntar
+  useEffect(() => {
+    const hechos = wizard.hechos.ventas_mes != null ? wizard.hechos : perfil.hechos;
+    if (riesgo.ventas !== '' || hechos?.ventas_mes == null) return;
+    const r = motor.evaluar(hechos).regimen;
+    const regimen = r === 'RER_RMT' ? (perfil.activo ? perfil.regPago : 'RER') : r;
+    if (['NRUS', 'RER', 'RMT'].includes(regimen)) setRiesgo({ regimen, ventas: String(hechos.ventas_mes), crec: '' });
+  }, []);
   const lim = motor.limiteMensual(riesgo.regimen);
   const maxV = Math.ceil((lim.mensual * 1.3) / paso(lim.mensual)) * paso(lim.mensual);
   const v = numero(riesgo.ventas);
@@ -117,7 +125,7 @@ export default function Riesgo() {
   }[res.nivel];
 
   return (
-    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira cuánto te falta." animacion="riesgo" plegada={riesgo.ventas !== ''} />}>
+    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira cuánto te falta." animacion="riesgo" />}>
       <Lista className="grid gap-5">
         <Tarjeta>
           <div className="grid gap-2">
@@ -158,12 +166,12 @@ export default function Riesgo() {
 
             <Tarjeta ref={tarjeta} titulo="Tu riesgo de pasarte del límite">
               <motion.p key={res.nivel} initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={resorte} className="font-display text-4xl font-extrabold" style={{ color: COLOR[res.nivel] }}>{NOMBRES[res.nivel]}</motion.p>
+              <p className="text-lg font-bold">{res.superado ? 'Te pasas por ' + soles(v - lim.mensual) + ' al mes.' : v === lim.mensual ? 'Estás justo en el límite.' : 'Te faltan ' + soles(lim.mensual - v) + ' al mes para llegar al límite.'} <span className="font-normal text-ink-2">El límite es {soles(lim.mensual)}.</span></p>
               {/* Sin crecimiento la línea sería plana: no cuenta nada */}
               <div className={cx('grid items-center gap-4', g > 0 && !res.superado && 'sm:grid-cols-2')}>
                 <Medidor res={res} />
                 {g > 0 && !res.superado && <Grafico ventas={v} crec={g} limite={lim.mensual} />}
               </div>
-              <p>Vendes {soles(v)} y el límite es {soles(lim.mensual)} al mes: la raya del arco.</p>
               {plazo && <Alerta tono={res.superado || res.superaraProximoMes ? 'peligro' : 'aviso'}>{plazo}</Alerta>}
               <p>{consejo}</p>
               {res.nivel !== 'bajo' && <Boton variante="secundario" onClick={() => ir('regimen')}>Revisar mi régimen</Boton>}

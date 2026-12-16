@@ -1039,6 +1039,32 @@ prueba('Papel: al imprimir sale solo la hoja; los botones de imprimir tienen la 
   UI.filter((x) => /window\.print\(\)/.test(x.t)).forEach((x) => cierto(/<Impreso /.test(x.t), x.f + ' imprime la pantalla en vez de la hoja'));
 });
 
+prueba('Directo al punto: el resumen dice qué pagas, qué entregas y si declaras al año, en los cuatro regímenes', () => {
+  const de = (h) => { const r = motor.evaluar(h); return [r.regimen].concat(motor.resumen(r, h).map((x) => x.valor.replace(/\u00a0/g, ' '))); };
+  igual(de({ tipo_persona: 'natural', ventas_mes: 4500, compras_mes: 4000, pide_factura: 'no' }), ['NRUS', 'S/ 20', 'Boleta o ticket', 'No']);
+  igual(de({ tipo_persona: 'natural', ventas_mes: 7000, pide_factura: 'si' }), ['RER_RMT', 'IGV + renta', 'Factura o boleta', 'Solo en el RMT']);
+  igual(de({ tipo_persona: 'juridica', ventas_mes: 80000 }), ['RMT', 'IGV + 1 %', 'Factura o boleta', 'Sí']);
+  igual(de({ tipo_persona: 'juridica', ventas_mes: 300000 }), ['RMT', 'IGV + 1,5 %', 'Factura o boleta', 'Sí']);
+  igual(de({ tipo_persona: 'juridica', ventas_mes: 900000 }), ['RG', 'IGV + 1,5 %', 'Factura o boleta', 'Sí']);
+});
+
+prueba('Directo al punto: al cambiar una respuesta se vuelve a preguntar justo esa, y contestarla igual da lo mismo', () => {
+  [{ tipo_persona: 'natural', ventas_mes: 4500, pide_factura: 'no', compras_mes: 4000, activos_fijos: 100, trabajadores: 1 },
+    { tipo_persona: 'natural', ventas_mes: 30000, pide_factura: 'si', compras_mes: 9000, activos_fijos: 500, trabajadores: 4 },
+    { tipo_persona: 'juridica', ventas_mes: 80000, pide_factura: 'si', compras_mes: 100, activos_fijos: 0, trabajadores: 2 }].forEach((todo) => {
+    const h = {};
+    let r;
+    while ((r = motor.inferir(h)).estado === 'pregunta') h[r.hecho] = todo[r.hecho];
+    Object.keys(h).forEach((k) => {
+      const sin = { ...h };
+      delete sin[k];
+      igual(motor.inferir(sin).hecho, k);
+      igual(motor.inferir({ ...sin, [k]: h[k] }).regimen, r.regimen);
+    });
+    igual(papel.respuestas(h).length, Object.keys(h).length, 'todas las respuestas se pueden cambiar');
+  });
+});
+
 prueba('Aviso fijo presente en los datos y en la página', () => {
   cierto(/la decisión es tuya o de tu contador/.test(reglas.aviso), 'aviso en datos');
   cierto(/la decisión es tuya o de tu contador/.test(leerTexto('components/App.jsx')), 'aviso en la página');

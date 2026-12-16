@@ -6,9 +6,9 @@ import { cx, suave } from './ui';
 import { Animacion } from './Animacion';
 
 // Panel de marca de cada pantalla (fijo a la izquierda en pantallas grandes).
-// plegada: en el celular, si la persona ya trae datos, la animación espera detrás de un botón para no tapar su respuesta
-export function Hero({ previo, titulo, texto, children, compacto, enfocar, animacion, plegada }) {
-  const [abierta, setAbierta] = useState(!plegada);
+// En el celular la animación espera detrás de un botón: primero va lo que la persona vino a hacer
+export function Hero({ previo, titulo, texto, children, compacto, enfocar, animacion }) {
+  const [abierta, setAbierta] = useState(false);
   const palabras = typeof titulo === 'string' ? titulo.split(' ') : null;
   return (
     <motion.div initial={{ opacity: 0, scale: 0.985 }} animate={{ opacity: 1, scale: 1 }} transition={suave}

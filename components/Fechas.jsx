@@ -30,7 +30,7 @@ export default function Fechas() {
   const elegirDigito = <Digitos valor={digito} onElegir={(d) => perfil.actualizar({ digito: d })} />;
 
   return (
-    <Pantalla hero={<Hero compacto titulo="¿Cuándo declaro y pago?" texto="Solo el último número de tu RUC." animacion="fechas" plegada={digito != null} />}>
+    <Pantalla hero={<Hero compacto titulo="¿Cuándo declaro y pago?" texto="Solo el último número de tu RUC." animacion="fechas" />}>
       <Lista className="grid gap-5">
         {/* Primero la respuesta; el número ya elegido se guarda abajo, por si quieres cambiarlo */}
         {!r ? <Tarjeta titulo="Mi RUC termina en">{elegirDigito}</Tarjeta> : (

@@ -14,6 +14,9 @@ Botones y campos con radio 16 px y alto mínimo de 44 px; tarjetas con radio 24 
 ## Distribución
 Celular: una columna y barra de pestañas abajo. Tablet: encabezado en dos columnas. Computadora: panel o controles a la izquierda (5/12) y contenido a la derecha (7/12). `/ia` usa la misma proporción en sus cuatro partes.
 
+## Primero la respuesta
+En el celular, la pregunta y sus botones se ven sin bajar. La animación espera detrás de «Ver la historia». Un resultado empieza por lo que la persona tiene que hacer o pagar; los motivos y las fuentes van después.
+
 ## Movimiento
 Motion. Comunica estado: el razonamiento avanza paso a paso, el medidor se llena, la pestaña se desliza. Con «reducir movimiento» se muestra el resultado final completo.
 

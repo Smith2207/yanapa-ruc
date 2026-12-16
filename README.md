@@ -51,6 +51,16 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
+## Versión 9.4: directo al punto
+
+Comparada con sistemas parecidos: la app de monotributo de ARCA (Argentina), el App MEI (Brasil), Emprender SUNAT y los cuestionarios de GOV.UK.
+
+- **La pregunta va primero.** En el celular la animación espera detrás de «Ver la historia»; en tablet y computadora sigue igual.
+- **El resultado empieza por el resumen:** qué pagas cada mes, qué comprobantes entregas y si declaras al año. Los motivos y las fuentes van después.
+- **Cambiar una sola respuesta**, sin empezar de nuevo ni perder las demás.
+- **Si guardaste tus datos, abre en lo que toca este mes** y no repite el cuestionario.
+- **Riesgo** usa las ventas que ya dijiste y responde cuánto te falta para el límite, en soles.
+
 ## Versión 9.3: menos en pantalla, más lógica y una voz que cuenta
 
 **Menos en pantalla.** Se ve lo que toca ahora; lo demás queda plegado. Medido en un celular de 375 px:

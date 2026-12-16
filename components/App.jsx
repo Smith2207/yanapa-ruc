@@ -118,7 +118,19 @@ export default function App() {
     if (!listo) return;
     if (regresa.current && history.state?.paso != null) volver(); // Atrás desde «Cómo decide Yanapa»
     // Al recargar, el navegador recuerda el número de paso, pero las respuestas ya no están: se empieza en cero
-    else anotar('replaceState', regresa.current ? actual.current : undefined);
+    else {
+      const guardado = !regresa.current && perfil.activo;
+      // Con datos guardados no se vuelve a preguntar: «Mi régimen» abre en su resultado…
+      if (guardado && motor.inferir(perfil.hechos).estado === 'completo') {
+        const w = { hechos: { ...perfil.hechos }, orden: Object.keys(perfil.hechos), dir: 1 };
+        camino.pasos[camino.paso] = respuestas.current = w;
+        fijarWizard(w);
+      }
+      // …y la app abre en lo que toca este mes, salvo que el enlace pida otra pantalla
+      const directo = guardado && !location.hash;
+      if (directo) { setVista('contador'); actual.current = 'contador'; }
+      anotar('replaceState', directo || regresa.current ? actual.current : undefined);
+    }
   }, [listo, anotar, volver]);
 
   // Todo se monta en el navegador: así las fechas y los datos guardados nunca chocan con el HTML inicial
@@ -208,7 +220,7 @@ export default function App() {
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
               {sinSenal && <span className="rounded-full bg-warn-soft px-3 py-1 text-sm font-bold text-warn" role="status">Sin señal</span>}
               <motion.button type="button" onClick={() => abrir('planes')} whileTap={{ scale: 0.96 }}
-                className="rounded-full bg-gradient-to-r from-brand to-[var(--hero-3)] px-4 py-2 font-bold text-white shadow-[0_8px_20px_-8px_rgb(29_78_216/0.7)] cursor-pointer">
+                className="min-h-11 rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer">
                 Planes
               </motion.button>
             </div>
