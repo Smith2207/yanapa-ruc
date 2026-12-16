@@ -79,7 +79,7 @@ export default function Contador() {
 }
 
 function Intro() {
-  const { wizard, activarContador, ir, aviso, abrir } = useApp();
+  const { wizard, activarContador, ir, aviso, abrir, nube } = useApp();
   const activar = () => {
     const r = motor.inferir(wizard.hechos);
     if (r.estado === 'completo') activarContador(wizard.hechos);
@@ -90,7 +90,7 @@ function Intro() {
     [Sparkles, 'Cuánto pagas', 'Tu declaración sale lista'],
     [CalendarCheck, 'Hasta cuándo', 'Con tu fecha de SUNAT'],
     [MessagesSquare, 'Con tus números', 'Pregunta “¿cuánto pago?”'],
-    [ShieldCheck, 'Tus montos, contigo', 'Se quedan en tu celular']
+    [ShieldCheck, 'Tus montos, contigo', 'En tu celular o en tu cuenta']
   ];
   return (
     <Pantalla hero={<Hero previo="Servicio opcional" titulo="Mi contador" texto="Te acompaño cada mes." animacion="contador" />}>
@@ -107,6 +107,7 @@ function Intro() {
           <Boton onClick={activar}>Activar gratis</Boton>
           <div className="flex flex-wrap justify-between gap-2">
             <Boton variante="fantasma" chico ancho={false} onClick={() => abrir('planes')}>Ver planes</Boton>
+            {!nube.cuenta && <Boton variante="fantasma" chico ancho={false} onClick={() => abrir('cuenta')}>Ya tengo una cuenta</Boton>}
             <AbrirCopia variante="fantasma" chico ancho={false}>Ya tengo una copia</AbrirCopia>
           </div>
         </Tarjeta>
@@ -311,7 +312,7 @@ function Cobro(props) {
 /* ---------- Paso 1: anotar ---------- */
 
 function Anota({ negocio, mes, b, periodo, ver, setPeriodo }) {
-  const { perfil, ir } = useApp();
+  const { perfil, ir, nube, abrir } = useApp();
   const nrus = negocio.reg === 'NRUS';
   const entradas = perfil.cuentas[periodo] || [];
   const [detalle, setDetalle] = useState(false);
@@ -329,10 +330,13 @@ function Anota({ negocio, mes, b, periodo, ver, setPeriodo }) {
               </div>
             )}
       </div>
-      {mes && !perfil.recordar && (
+      {mes && !perfil.recordar && nube.cuenta === null && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
           <span className="font-semibold">Si cierras la página, esto se borra.</span>
-          <Boton variante="secundario" chico ancho={false} onClick={() => perfil.setRecordar(true)}>Guardar en este dispositivo</Boton>
+          <span className="flex flex-wrap gap-2">
+            <Boton variante="secundario" chico ancho={false} onClick={() => perfil.setRecordar(true)}>Guardar en este dispositivo</Boton>
+            <Boton variante="secundario" chico ancho={false} onClick={() => abrir('cuenta')}>Guardar en mi cuenta</Boton>
+          </span>
         </div>
       )}
       <Comprobantes nrus={nrus} onAgregar={(meses) => { if (!meses.includes(periodo)) setPeriodo(meses[meses.length - 1]); }} />
@@ -618,9 +622,9 @@ function Historial({ negocio, anio, onElegir }) {
 }
 
 function Datos({ reg }) {
-  const { perfil, aviso, ir, setWizard } = useApp();
+  const { perfil, aviso, ir, setWizard, nube, abrir } = useApp();
   return (
-    <Acordeon Icono={Store} titulo="Tu negocio y tus datos" detalle={NOMBRE_REG[reg] + (perfil.digito != null ? ' · dígito ' + perfil.digito : '') + (perfil.recordar ? ' · guardado' : ' · sin guardar')}>
+    <Acordeon Icono={Store} titulo="Tu negocio y tus datos" detalle={NOMBRE_REG[reg] + (perfil.digito != null ? ' · dígito ' + perfil.digito : '') + (nube.cuenta ? ' · en tu cuenta' : perfil.recordar ? ' · guardado' : ' · sin guardar')}>
       <div className="grid grid-cols-2 gap-2">
         <Boton variante="suave" chico className="min-h-12 leading-tight" onClick={() => { setWizard({ hechos: {}, orden: [], dir: 1 }); ir('regimen'); }}>Cambiar mis respuestas</Boton>
         <Boton variante="suave" chico className="min-h-12 leading-tight" onClick={() => perfil.actualizar({ configurando: true })}>Cambiar mi dígito</Boton>
@@ -628,8 +632,9 @@ function Datos({ reg }) {
       <Rubro id="mc-rubro2" />
       <Interruptor id="mc-recordar2" checked={perfil.recordar} onChange={(v) => { perfil.setRecordar(v); aviso(v ? 'Tus datos se guardan en este dispositivo' : 'Ya no se guardan tus datos'); }}>
         <strong className="block">Recordar mis datos en este dispositivo</strong>
-        <span className="text-sm text-ink-2">{perfil.recordar ? 'Guardados solo aquí. Nunca tus preguntas.' : 'Se borran al cerrar la página.'}</span>
+        <span className="text-sm text-ink-2">{nube.cuenta ? (perfil.recordar ? 'Aquí y en tu cuenta: también los ves sin señal.' : 'Solo en tu cuenta: sin señal no los verás.') : perfil.recordar ? 'Guardados solo aquí. Nunca tus preguntas.' : 'Se borran al cerrar la página.'}</span>
       </Interruptor>
+      <Boton variante="suave" chico className="min-h-12" onClick={() => abrir('cuenta')}>{nube.cuenta ? 'Ver mi cuenta' : 'Guardar en mi cuenta, para otro celular'}</Boton>
       <div className="grid gap-2 rounded-2xl bg-surface-2 p-4">
         <p><strong>Copia de seguridad.</strong> <span className="text-sm text-ink-2">Un archivo con tus meses, por si cambias de celular. Guárdalo donde solo tú lo veas.</span></p>
         <div className="grid grid-cols-2 gap-2">
@@ -637,7 +642,7 @@ function Datos({ reg }) {
           <AbrirCopia variante="secundario" chico className="min-h-12">Abrir copia</AbrirCopia>
         </div>
       </div>
-      <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Desactivar Mi contador y borrar tus datos de este dispositivo?')) { perfil.desactivar(); aviso('Mi contador desactivado y datos borrados'); } }}>
+      <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Desactivar Mi contador y borrar tus datos de este dispositivo' + (nube.cuenta ? ' y de tu cuenta' : '') + '?')) { perfil.desactivar(); aviso('Mi contador desactivado y datos borrados'); } }}>
         Desactivar Mi contador y borrar mis datos
       </Boton>
     </Acordeon>

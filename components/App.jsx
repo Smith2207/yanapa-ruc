@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
-import { BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Gauge, MessageCircleQuestion } from 'lucide-react';
+import { BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Gauge, MessageCircleQuestion, CircleUserRound, WifiOff } from 'lucide-react';
 import { AppCtx, Avisos, Hoja, Saltar, cx, resorte } from './ui';
 import Regimen from './Regimen';
 import Riesgo from './Riesgo';
@@ -12,12 +12,15 @@ import Preguntar from './Preguntar';
 import Contador from './Contador';
 import Asesor from './Asesor';
 import { PlanesContenido } from './Planes';
+import { HojaCuenta } from './Cuenta';
+import { BotonTema } from './Tema';
 import { Logo } from './Logo';
 import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
 import { fechaCorta } from '@/lib/util';
 import { usePerfil } from '@/lib/perfil';
 import { useMemoria } from '@/lib/memoria';
+import { useNube } from '@/lib/nube';
 import Voz from '@/lib/voz';
 
 const PESTANAS = [
@@ -31,6 +34,7 @@ const VISTAS = PESTANAS.map((p) => p.id).concat(['asesor']);
 const PADRE = { asesor: 'contador' };
 const ORDEN = { regimen: 0, riesgo: 1, fechas: 2, preguntar: 3, contador: 4, asesor: 5 };
 
+const REDONDO = 'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink cursor-pointer hover:text-brand transition-colors';
 const VACIO = { hechos: {}, orden: [], dir: 1 }; // el cuestionario sin contestar
 
 /* El botón Atrás del celular vuelve a la pantalla, hoja o pregunta anterior en vez de cerrar la app.
@@ -184,6 +188,23 @@ export default function App() {
     history.back(); // quita el paso que sumó abrir()
   }, []);
 
+  // Igual que con los datos guardados aquí: «Mi régimen» abre en su resultado, y la app en lo que toca este mes
+  const alAbrirCuenta = useCallback((manual, datos) => {
+    const sinEmpezar = !respuestas.current.orden.length;
+    if (sinEmpezar && motor.inferir(datos.hechos).estado === 'completo') {
+      const w = { hechos: { ...datos.hechos }, orden: Object.keys(datos.hechos), dir: 1 };
+      camino.pasos[camino.paso] = respuestas.current = w;
+      fijarWizard(w);
+    }
+    if (manual ? hojaAbierta.current : sinEmpezar && actual.current === 'regimen' && !location.hash) {
+      anotar('replaceState', 'contador');
+      mostrar('contador');
+    }
+  }, [anotar, mostrar, fijarWizard]);
+  const alSalirCuenta = useCallback(() => { camino.pasos = [VACIO]; camino.paso = 0; respuestas.current = VACIO; fijarWizard(VACIO); }, [fijarWizard]);
+  const nube = useNube(perfil, { alAbrir: alAbrirCuenta, alSalir: alSalirCuenta });
+  useEffect(() => { if (nube.otro && !hojaAbierta.current) abrir('cuenta'); }, [nube.otro, abrir]);
+
   const activarContador = useCallback((hechos) => {
     const r = motor.evaluar(hechos);
     if (r.estado !== 'completo') { ir('regimen'); return; }
@@ -191,13 +212,13 @@ export default function App() {
     ir('contador');
   }, [perfil, ir]);
 
-  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, voz, setVoz, tocado }),
-    [ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, perfil, activarContador, voz, tocado]);
+  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, nube, voz, setVoz, tocado }),
+    [ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, perfil, nube, activarContador, voz, tocado]);
 
   const pestana = PADRE[vista] || vista;
   const Pantalla = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, contador: Contador, asesor: Asesor }[vista];
 
-  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos' };
+  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos', cuenta: nube.cuenta ? 'Tu cuenta' : 'Entra a tu cuenta' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -218,11 +239,16 @@ export default function App() {
               </nav>
             </LayoutGroup>
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
-              {sinSenal && <span className="rounded-full bg-warn-soft px-3 py-1 text-sm font-bold text-warn" role="status">Sin señal</span>}
+              {sinSenal && <span className="inline-flex items-center rounded-full bg-warn-soft p-2 text-sm font-bold text-warn sm:px-3 sm:py-1" role="status"><WifiOff className="size-5 sm:hidden" aria-hidden="true" /><span className="max-sm:sr-only">Sin señal</span></span>}
               <motion.button type="button" onClick={() => abrir('planes')} whileTap={{ scale: 0.96 }}
-                className="min-h-11 rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer">
+                className="min-h-11 rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer max-sm:hidden">
                 Planes
               </motion.button>
+              <BotonTema className={REDONDO} />
+              <button type="button" onClick={() => abrir('cuenta')} aria-label={nube.cuenta ? 'Tu cuenta: ' + nube.cuenta.correo : 'Entrar a tu cuenta'} title={nube.cuenta ? 'Tu cuenta' : 'Entrar'}
+                className={cx(REDONDO, nube.cuenta && 'bg-brand! font-display text-lg font-extrabold uppercase text-brand-ink!')}>
+                {nube.cuenta ? nube.cuenta.correo[0] : <CircleUserRound className="size-5" aria-hidden="true" />}
+              </button>
             </div>
           </div>
           <Progreso />
@@ -240,7 +266,7 @@ export default function App() {
 
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
           <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-          <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no. Tu correo se guarda solo si pides avisos o una cuenta de asesor.</p>
+          <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no. Tu correo y lo que anotas salen de tu dispositivo solo si pides avisos o abres una cuenta.</p>
           <p className="text-sm"><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
           {listo && instalar.evento && (
             <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
@@ -274,6 +300,7 @@ export default function App() {
           {hoja?.tipo === 'detalle' && <DetalleRegimen {...hoja.datos} />}
           {hoja?.tipo === 'guia' && <Guia />}
           {hoja?.tipo === 'planes' && <PlanesContenido />}
+          {hoja?.tipo === 'cuenta' && <HojaCuenta />}
         </Hoja>
         <Avisos lista={avisos} />
         <p ref={vivo} className="sr-only" role="status" aria-live="polite" />

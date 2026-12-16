@@ -1,7 +1,7 @@
 # Yanapa RUC
 
 Asistente tributario para emprendedores y MYPES de Puno (EST331 · Inteligencia Artificial · Unidad II).
-Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada en Vercel. Todo el razonamiento corre en el celular y funciona **sin señal** después de la primera visita; el servidor solo guarda los votos anónimos «¿Te sirvió?» y, si la persona lo pide, los avisos por correo y la cartera del asesor.
+Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next.js 16 + React 19 + Motion (animaciones) + Tailwind CSS 4**, publicada en Vercel. Todo el razonamiento corre en el celular y funciona **sin señal** después de la primera visita; el servidor solo guarda los votos anónimos «¿Te sirvió?» y, si la persona lo pide, los avisos por correo y su cuenta.
 
 > Cambio respecto a la propuesta: la sección 7 había descartado Next.js por tiempo. En la versión 7 se adoptó para tener una interfaz moderna y animada; la lógica del sistema experto, la lógica difusa y el cronograma siguen siendo el mismo motor probado (`lib/engine.js`).
 
@@ -50,6 +50,15 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 10.1: cuenta para todos y tema claro u oscuro
+
+- **Cuenta para cualquiera**, con un código que llega al correo. Guarda «Mi contador» y se abre en otro celular. Se guarda sola un momento después de cada cambio, y lo pendiente sube al volver la señal (`lib/nube.js`).
+- **Dos dispositivos a la vez:** cada versión tiene un número (`rev`). Si otro dispositivo guardó antes y aquí también hay cambios, la persona elige con cuál sigue.
+- Al cerrar sesión, el negocio se quita de ese dispositivo. Al borrar la cuenta se borra todo lo guardado en internet, también los avisos. Un DNI o RUC escrito en una nota no se sube.
+- Con la cuenta abierta, los avisos por correo se prenden y apagan con un toque.
+- **Tema** Claro, Oscuro o Automático, sin parpadeo al abrir (`lib/tema.js`). Al imprimir siempre es claro.
+- Base de datos: `db/migraciones/003_negocio_en_cuenta.sql` (`npm run migrar`).
 
 ## Versión 10.0: avisos, comprobantes, renta anual y cuenta de asesor
 

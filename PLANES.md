@@ -1,6 +1,6 @@
 # Yanapa RUC: niveles y modelo de suscripción (hipótesis para validar)
 
-> Estado: **propuesta, sin cobros en la app.** Solo el asesor puede abrir una cuenta, gratis. Hoy todo es gratis. Los precios de otros sistemas son los que publican sus páginas (revisadas el 14/12/2026). Los precios de Yanapa son una hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
+> Estado: **propuesta, sin cobros en la app.** Cualquiera puede abrir una cuenta, gratis. Hoy todo es gratis. Los precios de otros sistemas son los que publican sus páginas (revisadas el 14/12/2026). Los precios de Yanapa son una hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
 
 ## Sistemas similares
 
@@ -43,8 +43,8 @@ Como referencia de un contador, una [guía comercial](https://contabuzpro.com/bl
 
 | Nivel | Para quién | Qué incluye | Precio |
 |---|---|---|---|
-| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE, la comparación con SUNAT, leer comprobantes electrónicos, el borrador de la renta anual, avisos por correo y la copia en un archivo | **S/ 0.** La orientación, siempre |
-| **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos automáticos por WhatsApp y copia automática de sus meses en una cuenta | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
+| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE, la comparación con SUNAT, leer comprobantes electrónicos, el borrador de la renta anual, avisos por correo, la cuenta para abrirlo en otro celular y la copia en un archivo | **S/ 0.** La orientación, siempre |
+| **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos automáticos por WhatsApp | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
 | **Con contador** | Quien tiene trabajadores, detracciones o una notificación | Todo lo de Plus y un contador colegiado de la zona que revisa y responde | Lo fija el contador. Yanapa cobraría una parte |
 | **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas, Excel, cartera guardada, mensaje listo para cada cliente y su logo | Por definir con 5 contadores |
 | **Institucional** | Municipalidades, cámaras, universidades | Versión con su marca, capacitación y reportes anónimos | Convenio anual, por definir |
@@ -60,7 +60,7 @@ Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
 | 3 | Guardar y recuperar una copia de tus meses, en un archivo | Si se pierde el celular, se pierde todo | Hecho en la 9.3 |
 | 4 | Declaración anual del RMT | La piden el RMT y el Régimen General | Borrador hecho en la 10.0. Falta que lo revise un contador |
 | 5 | Leer la factura electrónica (archivo XML) | Evita escribir compra por compra | Hecho en la 10.0; los archivos no salen del dispositivo |
-| 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Correo y cuenta de asesor, hechos en la 10.0. Falta WhatsApp y una política de privacidad |
+| 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Correo y cuenta, hechos en la 10.0 y la 10.1. Falta WhatsApp y una política de privacidad |
 | 7 | Contador de la zona dentro de la app | Cubre lo que Yanapa no calcula | Convenio con contadores colegiados |
 
 ### Tres preguntas para las entrevistas

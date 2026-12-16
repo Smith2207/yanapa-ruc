@@ -21,7 +21,7 @@ Cada respuesta se puede seguir hasta la norma: un sistema experto y lógica difu
 
 ## Capabilities and Constraints
 - Nunca pide DNI ni RUC completo ni Clave SOL. No guarda preguntas.
-- El correo se guarda solo si la persona pide avisos (y lo confirma) o abre una cuenta de asesor. La cuenta guarda la cartera y el logo.
+- El correo se guarda solo si la persona pide avisos (y lo confirma) o abre una cuenta. La cuenta es opcional: guarda «Mi contador» (datos del negocio y montos), la cartera y el logo del asesor. Sin cuenta, los montos no salen del dispositivo.
 - El perfil se guarda solo en el dispositivo y solo si la persona marca «Recordar».
 - La copia de seguridad es un archivo que la persona guarda donde quiera. Yanapa no la recibe.
 - Los textos con datos de la persona solo los lee una voz instalada en el dispositivo.

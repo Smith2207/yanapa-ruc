@@ -1,5 +1,6 @@
 import localFont from 'next/font/local';
 import { Bricolage_Grotesque } from 'next/font/google';
+import { Tema } from '@/components/Tema';
 import './globals.css';
 
 // Atkinson Hyperlegible: hecha para leer sin esfuerzo (se sirve desde la app, funciona sin señal)
@@ -32,8 +33,8 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" className={`${atkinson.variable} ${bricolage.variable}`}>
-      <body>{children}</body>
+    <html lang="es" suppressHydrationWarning className={`${atkinson.variable} ${bricolage.variable}`}>
+      <body><Tema />{children}</body>
     </html>
   );
 }

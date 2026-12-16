@@ -3,7 +3,7 @@
 Registra el sistema visual que ya usa la app. Los valores viven en `app/globals.css`.
 
 ## Color
-Azul de confianza con grises fríos y turquesa del lago Titicaca como acento. Verde, ámbar y rojo se usan solo para estados (al día, atención, riesgo). Siempre con las variables (`bg-surface`, `text-ink-2`, `bg-brand`), nunca con hexadecimales en los componentes. Modo oscuro propio según el dispositivo.
+Azul de confianza con grises fríos y turquesa del lago Titicaca como acento. Verde, ámbar y rojo se usan solo para estados (al día, atención, riesgo). Siempre con las variables (`bg-surface`, `text-ink-2`, `bg-brand`), nunca con hexadecimales en los componentes. Modo oscuro propio: lo elige la persona (Claro, Oscuro o Automático, según el dispositivo). Manda `data-tema` en `<html>`, que se pone antes de pintar (`lib/tema.js`).
 
 ## Tipografía
 Bricolage Grotesque para títulos y montos grandes; Atkinson Hyperlegible para todo lo demás (hecha para leer sin esfuerzo). Cifras tabulares. Texto de lectura de hasta 65 caracteres por línea.

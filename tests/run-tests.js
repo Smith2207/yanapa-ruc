@@ -880,14 +880,15 @@ prueba('RNF-05: ningún campo pide DNI ni RUC completo', () => {
 
 prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la persona lo pide', () => {
   cierto(!/sessionStorage|indexedDB|document\.cookie/.test(todoUI), 'otro almacenamiento');
-  UI.filter((x) => x.f !== 'lib/perfil.js').forEach(({ f, t: x }) => cierto(!/localStorage/.test(x), 'localStorage fuera de lib/perfil.js: ' + f));
+  UI.filter((x) => x.f !== 'lib/perfil.js' && x.f !== 'lib/tema.js').forEach(({ f, t: x }) => cierto(!/localStorage/.test(x), 'localStorage fuera de lib/perfil.js: ' + f));
+  (leerTexto('lib/tema.js').match(/localStorage\.\w+\([^)]*/g) || []).forEach((u) => cierto(/CLAVE_TEMA/.test(u), 'el tema solo guarda su elección: ' + u));
   const js = leerTexto('lib/perfil.js');
   const usos = js.match(/localStorage\.\w+\([^)]*\)?/g) || [];
   igual(usos.length, 3, 'solo guardar, leer y borrar el perfil');
   usos.forEach((u) => cierto(/CLAVE_PERFIL/.test(u), 'localStorage sin la clave del perfil: ' + u));
   const guardar = js.slice(js.indexOf('function guardarPerfil'), js.indexOf('function borrarPerfilGuardado'));
   cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
-  cierto(/JSON\.stringify\(\{ version: 3, \.\.\.Copia\.limpiar\(perfil\), guardado: hoyISO\(\) \}\)/.test(guardar), 'guarda solo lo que deja pasar Copia.limpiar (ver las pruebas de la copia)');
+  cierto(/JSON\.stringify\(\{ version: 3, \.\.\.Copia\.limpiar\(perfil\), nube: perfil\.nube, guardado: hoyISO\(\) \}\)/.test(guardar), 'guarda solo lo que deja pasar Copia.limpiar (ver las pruebas de la copia)');
   cierto(/montos que registres \(ventas, compras y saldo de IGV\)/.test(leerTexto('components/Contador.jsx')), 'el aviso dice todo lo que se guarda');
   cierto(!/mensajes|chat/i.test(guardar), 'nunca guarda preguntas');
   cierto(/solo en memoria/.test(leerTexto('components/Preguntar.jsx')), 'el chat vive solo en memoria');
@@ -904,10 +905,10 @@ prueba('RNF-06: sin señal: service worker con caché de la página y de cada ar
   cierto(/caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(/.test(sw), 'guarda cada archivo que se pide (scripts, estilos, tipografías)');
   cierto(/caches\.match\('\/'\)/.test(sw), 'sin señal, la navegación abre la página guardada');
   cierto(/serviceWorker\.register\('\/sw\.js'\)/.test(todoUI), 'la app registra el service worker');
-  // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos y la cuenta del asesor
+  // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos y la cuenta
   const rutasServidor = [];
   (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app'));
-  igual(rutasServidor.sort(), ['avisos', 'cartera', 'cron/avisos', 'cuenta', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
+  igual(rutasServidor.sort(), ['avisos', 'cartera', 'cron/avisos', 'cuenta', 'negocio', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
   cierto(/startsWith\('\/api\/'\)\) return/.test(sw), 'el service worker no guarda ni intercepta los votos');
   cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
 });
@@ -933,7 +934,7 @@ prueba('Accesibilidad: contraste de texto de 4,5:1 o más en claro y oscuro (WCA
   const bloque = (desde) => { const i = css.indexOf(desde); return css.slice(i, css.indexOf('}', i)); };
   const vars = (b) => Object.fromEntries([...b.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
   const claro = vars(bloque(':root {'));
-  const oscuro = vars(css.slice(css.indexOf('@media screen and (prefers-color-scheme: dark)')));
+  const oscuro = vars(css.slice(css.indexOf(':root[data-tema="oscuro"]')));
   const lum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const PARES = [['ink', 'bg'], ['ink-2', 'bg'], ['ink-2', 'surface'], ['ink-2', 'surface-2'], ['brand', 'surface'], ['brand', 'brand-soft'], ['brand-ink', 'brand'],
@@ -1601,12 +1602,34 @@ prueba('Avisos y cuenta: solo entra lo que está en la lista', () => {
 prueba('Avisos y cuenta: nada se activa al abrir un enlace, y de códigos y sesiones solo se guarda la huella', () => {
   const pagina = leerTexto('components/ConfirmarAviso.jsx');
   cierto(/onClick=\{hacer\}/.test(pagina) && (pagina.match(/pedir\(/g) || []).length === 1, 'solo con el botón');
-  const sql = leerTexto('db/migraciones/002_avisos_y_cuentas.sql').replace(/--.*/g, '');
+  const sql = (leerTexto('db/migraciones/002_avisos_y_cuentas.sql') + leerTexto('db/migraciones/003_negocio_en_cuenta.sql')).replace(/--.*/g, '');
   cierto(!/\b(ip|dni|ruc|clave_sol|contrasena|password)\b/i.test(sql), 'sin columnas de más');
   const s = leerTexto('lib/servidor.js');
   cierto(/httpOnly: true/.test(s) && /sameSite: 'strict'/.test(s) && /import 'server-only'/.test(s), 'sesión protegida');
   cierto(!/x-forwarded-for|user-agent/i.test(s + leerTexto('app/api/avisos/route.js') + leerTexto('app/api/cuenta/route.js')), 'no lee la IP ni el navegador');
   igual(leer('vercel.json').crons, [{ path: '/api/cron/avisos', schedule: '0 13 * * *' }]);
+});
+
+prueba('Cuenta: al guardar en internet se quitan los DNI y RUC de las notas, y el número de un comprobante se queda', () => {
+  const x = { hechos: { tipo_persona: 'natural', ventas_mes: 100 }, preguntas: ['hola'], cuentas: { '2026-11': ['Rosa 20123456789', '12345678 fiado', 'F001-12345678', 'venta 500'].map((nota, i) => ({ id: i + 1, tipo: 'venta', comprobante: 'boleta', monto: 5, nota })) } };
+  const d = Copia.paraCuenta(x);
+  igual(d.cuentas['2026-11'].map((e) => e.nota), ['Rosa', 'fiado', 'F001-12345678', 'venta 500']);
+  cierto(!('preguntas' in d) && Copia.paraCuenta({}) === null, 'solo la lista cerrada');
+});
+
+prueba('Cuenta: la huella cambia con un dato y no con el orden en que la base devuelve los campos', () => {
+  const x = { hechos: { tipo_persona: 'natural', ventas_mes: 100 }, digito: 3, totales: { '2026-10': { ventas: 5, compras: null }, '2026-11': { ventas: 9, compras: 1 } } };
+  const alReves = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? Object.fromEntries(Object.keys(o).reverse().map((k) => [k, alReves(o[k])])) : o);
+  igual(Copia.huella(alReves(Copia.limpiar(x))), Copia.huella(x));
+  cierto(Copia.huella({ ...x, digito: 4 }) !== Copia.huella(x) && Number.isSafeInteger(Copia.huella(x)) && Copia.huella(null) === 0, 'cambia, es un número exacto y sin negocio es 0');
+});
+
+prueba('Tema: lo que se pinta primero decide igual que la app, y al imprimir siempre es claro', () => {
+  const t = leerTexto('lib/tema.js'), css = leerTexto('app/globals.css');
+  const script = new Function('clave', 'return ' + t.match(/ANTES_DE_PINTAR = (`[^`]*`)/)[1].replace('${CLAVE_TEMA}', 'yanapa-tema'))();
+  const pintar = (guardado, oscuro) => { const d = { documentElement: { dataset: {} } }; new Function('document', 'localStorage', 'matchMedia', script)(d, { getItem: () => guardado }, () => ({ matches: oscuro })); return d.documentElement.dataset.tema; };
+  igual([pintar('claro', true), pintar('oscuro', false), pintar(null, true), pintar(null, false), pintar('<x>', false)], ['claro', 'oscuro', 'oscuro', 'claro', 'claro']);
+  cierto(/@media screen \{\s+:root\[data-tema="oscuro"\]/.test(css), 'oscuro solo en pantalla');
 });
 
 prueba('Planes: lo que aún no existe se dice', () => {

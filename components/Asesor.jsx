@@ -5,11 +5,13 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AVISOS, PAPEL, Y, cronograma, motor } from '@/lib/datos';
 import { cuando, descargar, fechaLarga, hoyISO, numero } from '@/lib/util';
 import { useMemoria } from '@/lib/memoria';
-import { Boton, Campo, Chip, Lista, Segmentado, Selector, Tarjeta, resorte, useApp } from './ui';
+import { Boton, Campo, Casilla, Chip, Lista, Segmentado, Selector, Tarjeta, resorte, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
 import { Impreso } from './Impreso';
-import { Cuenta, useCuenta } from './Cuenta';
-import { ArrowLeft } from 'lucide-react';
+import { Entrar, Guardado } from './Cuenta';
+import Acordeon from './Acordeon';
+import { useCartera } from '@/lib/nube';
+import { ArrowLeft, KeyRound } from 'lucide-react';
 
 const ETIQUETAS = { compras_mes: 'compras', trabajadores: 'trabajadores', activos_fijos: 'equipos', pide_factura: 'si piden factura', ventas_mes: 'ventas' };
 const FALTA = { pide_factura: 'si le piden factura', compras_mes: 'las compras del mes', ventas_mes: 'las ventas del mes' };
@@ -71,17 +73,18 @@ function fila(n, i) {
 }
 
 export default function Asesor() {
-  const { ir, aviso } = useApp();
+  const { ir, aviso, abrir, nube } = useApp();
+  const { cuenta: conCuenta, setCuenta } = nube;
   const [negocios, setNegocios] = useMemoria('negocios', () => [nuevo()]); // en memoria; con cuenta, además se guardan
   const [logo, setLogo] = useMemoria('logo', null);
   const archivoLogo = useRef(null);
   // Lo guardado va primero; lo que ya se había escrito se agrega al final
   const alEntrar = useCallback((c) => {
-    setNegocios((l) => { const todos = c.negocios.map(nuevo).concat(l.filter(escrito)).slice(0, MAX); return todos.length ? todos : [nuevo()]; });
+    setNegocios((l) => { const suyos = c.negocios.filter(escrito).map(nuevo); return suyos.length ? suyos.concat(l.filter(escrito)).slice(0, MAX) : l; }); // cuenta vacía: se queda lo de la pantalla
     setLogo((x) => c.logo || x);
   }, [setNegocios, setLogo]);
-  const sesion = useCuenta({ negocios, logo, alEntrar });
-  const vaciar = () => { setNegocios([nuevo()]); setLogo(null); };
+  const vaciar = useCallback(() => { setNegocios([nuevo()]); setLogo(null); }, [setNegocios, setLogo]);
+  const guardado = useCartera(nube, { negocios, logo, alEntrar, alSalir: vaciar });
   const ponerLogo = async (e) => {
     const f = e.target.files?.[0];
     e.target.value = '';
@@ -97,10 +100,15 @@ export default function Asesor() {
   const altos = listos.filter((e) => e.riesgo && e.riesgo.nivel === 'alto').length;
 
   return (
-    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto={sesion.cuenta ? 'Varios negocios a la vez. Tu cartera se guarda sola.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} />}>
+    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto={conCuenta ? 'Varios negocios a la vez. Tu cartera se guarda sola.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} />}>
       <Lista className="grid gap-5">
         <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver a Mi contador</Boton>
-        <Cuenta {...sesion} alBorrar={vaciar} />
+        {conCuenta ? (
+          <Tarjeta>
+            <div className="flex flex-wrap items-center justify-between gap-2"><Guardado estado={guardado} /><Boton variante="fantasma" chico ancho={false} onClick={() => abrir('cuenta')}>Tu cuenta</Boton></div>
+            <Casilla plana checked={conCuenta.avisar} onChange={(avisar) => setCuenta((c) => ({ ...c, avisar }))}>Avísame por correo cuando un cliente está por vencer</Casilla>
+          </Tarjeta>
+        ) : conCuenta === null && <Acordeon Icono={KeyRound} titulo="Guardar mi cartera" detalle="Con tu correo, sin contraseña"><Entrar pre="as" /></Acordeon>}
         {listos.length > 1 && (
           <Tarjeta titulo={listos.length + ' de ' + negocios.length + ' evaluados'}>
             {/* Solo los grupos que tienen alguno: una fila de ceros no dice nada */}
@@ -171,7 +179,7 @@ export default function Asesor() {
             <Boton variante="suave" chico ancho={false} className="min-h-12" onClick={() => archivoLogo.current?.click()}>{logo ? 'Cambiar logo' : 'Poner mi logo en la hoja'}</Boton>
             {logo && <Boton variante="fantasma" chico ancho={false} onClick={() => setLogo(null)}>Quitar logo</Boton>}
           </div>
-          <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Borrar todos los negocios de esta lista?' + (sesion.cuenta ? ' También se borran de tu cuenta.' : ''))) setNegocios([nuevo()]); }}>Borrar todos los negocios</Boton>
+          <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Borrar todos los negocios de esta lista?' + (conCuenta ? ' También se borran de tu cuenta.' : ''))) setNegocios([nuevo()]); }}>Borrar todos los negocios</Boton>
           <p className="text-sm text-ink-2">Cada resultado es una orientación con los datos que escribiste. El asesor responde por la recomendación a su cliente.</p>
         </Tarjeta>}
       </Lista>
