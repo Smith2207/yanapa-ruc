@@ -6,8 +6,7 @@ export function Logo({ alTocar }) {
   return (
     <Link href="/" prefetch={false} onNavigate={alTocar} className="flex items-center gap-2.5 no-underline text-ink" aria-label="Yanapa RUC, ir al inicio">
       <svg viewBox="0 0 64 64" className="size-9 rounded-xl" aria-hidden="true">
-        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#0b1f3a" /><stop offset="1" stopColor="#1d4ed8" /></linearGradient></defs>
-        <rect width="64" height="64" rx="16" fill="url(#lg)" />
+        <rect width="64" height="64" rx="16" fill="#0b1f3a" />
         <path d="M12 50V41h10v-9h10v-9h10v-7h10v34z" fill="#fff" fillOpacity=".22" />
         <path d="M42 50V23h10v27z" fill="#2bd4c5" />
         <path d="M32 50V32h10v18z" fill="#fff" fillOpacity=".8" />

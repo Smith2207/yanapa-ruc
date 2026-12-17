@@ -1,5 +1,5 @@
 'use client';
-// Pantalla /ia: muestra cómo razona Yanapa (sistema experto, lógica difusa, buscador) y corre sus pruebas en vivo.
+// Pantalla /ia: muestra cómo razona Yanapa (sistema experto, lógica difusa, buscador, aprendizaje) y corre sus pruebas en vivo.
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
@@ -10,9 +10,10 @@ import { Saltar } from './ui';
 import IaExperto from './IaExperto';
 import IaDifusa from './IaDifusa';
 import IaBuscador from './IaBuscador';
+import IaAprende from './IaAprende';
 import IaPruebas from './IaPruebas';
 
-const PARTES = [['experto', 'Reglas'], ['difusa', 'Lógica difusa'], ['buscador', 'Preguntas'], ['pruebas', 'Pruebas']];
+const PARTES = [['experto', 'Reglas'], ['difusa', 'Difusa'], ['buscador', 'Preguntas'], ['aprende', 'Aprende'], ['pruebas', 'Pruebas']];
 
 export default function Inteligencia() {
   useEffect(() => {
@@ -35,6 +36,7 @@ export default function Inteligencia() {
         <IaExperto />
         <IaDifusa />
         <IaBuscador />
+        <IaAprende />
         <IaPruebas />
       </main>
       <footer className="border-t border-line">

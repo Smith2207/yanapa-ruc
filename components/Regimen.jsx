@@ -96,7 +96,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
           {atras && <button type="button" onClick={atras} className="cursor-pointer underline underline-offset-4 hover:text-ink"><span className="inline-flex items-center gap-1"><ArrowLeft className="size-4" aria-hidden="true" />{cambia ? 'Dejarla igual' : 'Anterior'}</span></button>}
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-          <motion.div className="h-full rounded-full bg-gradient-to-r from-brand to-[var(--accent)]" initial={false} animate={{ width: avance * 100 + '%' }} transition={suave} />
+          <motion.div className="h-full rounded-full bg-brand" initial={false} animate={{ width: avance * 100 + '%' }} transition={suave} />
         </div>
       </div>
 
@@ -142,7 +142,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
 
       {n === 1 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...suave, delay: 0.2 }}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-dashed border-brand/40 bg-brand-soft/50 p-5">
+          className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-5">
           <div>
             <p className="font-bold">¿Todavía no tienes RUC?</p>
             <p className="text-sm text-ink-2">Los pasos oficiales de SUNAT, con una lista para ir marcando.</p>
@@ -228,8 +228,8 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
             </div>
           )}
           <div className="grid gap-1">
-            <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Actualizar mi contador' : 'Ver cuándo y cuánto pago'}</Boton>
-            <p className="text-center text-sm text-ink-2">{perfil.activo ? 'Si cambiaste algo, usará estos datos.' : 'Activa Mi contador. Gratis en el piloto.'}</p>
+            <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Usar esto en mi negocio' : 'Ver cuándo y cuánto pago'}</Boton>
+            <p className="text-center text-sm text-ink-2">{perfil.activo ? 'Tus cuentas pasan a este régimen.' : 'Gratis. Solo falta tu número de RUC.'}</p>
           </div>
         </Tarjeta>
 

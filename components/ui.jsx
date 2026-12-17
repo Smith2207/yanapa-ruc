@@ -15,12 +15,12 @@ export const suave = { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] };
 export function cx(...c) { return c.filter(Boolean).join(' '); }
 
 const VARIANTES = {
-  primario: 'boton-luz relative overflow-hidden bg-brand text-brand-ink shadow-[0_8px_20px_-8px_rgb(29_78_216/0.6)] hover:bg-brand-2',
+  primario: 'bg-brand text-brand-ink hover:bg-brand-2',
   secundario: 'bg-surface text-brand border-2 border-brand/30 hover:border-brand',
   suave: 'bg-brand-soft text-brand hover:bg-brand-soft/70',
   fantasma: 'bg-transparent text-ink-2 underline underline-offset-4 hover:text-ink',
-  ok: 'bg-ok-solid text-on-ok shadow-[0_8px_20px_-8px_rgb(11_122_61/0.6)]',
-  claro: 'bg-white/15 text-white border border-white/30 hover:bg-white/25 backdrop-blur'
+  ok: 'bg-ok-solid text-on-ok',
+  claro: 'bg-white/15 text-white border border-white/30 hover:bg-white/25'
 };
 
 export function Boton({ variante = 'primario', chico, ancho = true, className, children, ...p }) {
@@ -29,7 +29,6 @@ export function Boton({ variante = 'primario', chico, ancho = true, className, c
     <motion.button
       type="button"
       whileTap={reduce ? undefined : { scale: 0.97 }}
-      whileHover={reduce ? undefined : { y: -1 }}
       transition={resorte}
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-2xl font-bold cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
@@ -47,7 +46,7 @@ export function Boton({ variante = 'primario', chico, ancho = true, className, c
 
 // Tarjeta que aparece suavemente (y escalonada si va dentro de <Lista>)
 export const aparecer = {
-  oculto: { opacity: 0, y: 14 },
+  oculto: { opacity: 0, y: 6 },
   visible: { opacity: 1, y: 0, transition: suave }
 };
 export function Lista({ children, className, retraso = 0.06 }) {
@@ -161,7 +160,7 @@ export function Digitos({ valor, onElegir }) {
       {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
         <motion.button key={d} type="button" whileTap={{ scale: 0.92 }} onClick={() => onElegir(d)} aria-pressed={valor === d} aria-label={'Termina en ' + d}
           className={cx('relative min-h-14 rounded-2xl border-2 text-xl font-extrabold cursor-pointer', valor === d ? 'border-brand text-brand-ink' : 'border-line bg-surface hover:border-brand/50')}>
-          {valor === d && <motion.span layoutId={'dig-' + id} transition={resorte} className="absolute inset-0 rounded-[14px] bg-brand" />}
+          {valor === d && <motion.span layoutId={'dig-' + id} transition={resorte} className="absolute inset-0 rounded-xl bg-brand" />}
           <span className="relative">{d}</span>
         </motion.button>
       ))}
@@ -308,7 +307,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
           <motion.div className="absolute inset-0 bg-[#0b1220]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0, transition: salida }} transition={resorte}
-            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-[28px] sm:rounded-[28px] bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
+            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl sm:rounded-3xl bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="text-2xl font-extrabold leading-tight">{titulo}</h2>
@@ -336,22 +335,4 @@ export function Avisos({ lista }) {
       </AnimatePresence>
     </div>
   );
-}
-
-export function celebrar() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const capa = document.createElement('div');
-  capa.className = 'confeti';
-  capa.setAttribute('aria-hidden', 'true');
-  const colores = ['#1d4ed8', '#00b8a9', '#12a150', '#ffc566', '#60a5fa'];
-  for (let i = 0; i < 34; i++) {
-    const p = document.createElement('i');
-    p.style.left = Math.round(Math.random() * 100) + '%';
-    p.style.background = colores[i % colores.length];
-    p.style.animationDelay = Math.round(Math.random() * 250) + 'ms';
-    p.style.setProperty('--giro', Math.round(Math.random() * 720 - 360) + 'deg');
-    capa.appendChild(p);
-  }
-  document.body.appendChild(capa);
-  setTimeout(() => capa.remove(), 1700);
 }

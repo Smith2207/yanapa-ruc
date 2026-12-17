@@ -2,17 +2,21 @@
 // Estructura de Yanapa RUC: navegación, transiciones entre pantallas, hojas, avisos y estado compartido.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { AnimatePresence, LayoutGroup, MotionConfig, motion, useScroll, useSpring } from 'motion/react';
-import { BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Gauge, MessageCircleQuestion, CircleUserRound, WifiOff } from 'lucide-react';
+import { LayoutGroup, MotionConfig, motion } from 'motion/react';
+import { CalendarDays, ChartNoAxesColumnIncreasing, FileCheck2, Gauge, House, MessageCircleQuestion, NotebookPen, Store, WifiOff } from 'lucide-react';
 import { AppCtx, Avisos, Hoja, Saltar, cx, resorte } from './ui';
 import Regimen from './Regimen';
 import Riesgo from './Riesgo';
 import Fechas from './Fechas';
 import Preguntar from './Preguntar';
 import Contador from './Contador';
+import Panel from './Panel';
+import Registro from './Registro';
+import Declarar from './Declarar';
+import Ajustes from './Ajustes';
 import Asesor from './Asesor';
 import { PlanesContenido } from './Planes';
-import { HojaCuenta } from './Cuenta';
+import { Acceso, HojaCuenta } from './Cuenta';
 import { BotonTema } from './Tema';
 import { Logo } from './Logo';
 import { DetalleRegimen, Guia } from './Hojas';
@@ -23,16 +27,26 @@ import { useMemoria } from '@/lib/memoria';
 import { useNube } from '@/lib/nube';
 import Voz from '@/lib/voz';
 
+// Dos menús: para quien recién averigua qué le toca, y para quien ya lleva su negocio aquí
 const PESTANAS = [
   { id: 'regimen', texto: 'Mi régimen', Icono: ChartNoAxesColumnIncreasing },
-  { id: 'riesgo', texto: 'Riesgo', Icono: Gauge },
+  { id: 'riesgo', texto: 'Límite', Icono: Gauge },
   { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
   { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion },
-  { id: 'contador', texto: 'Mi contador', Icono: BriefcaseBusiness }
+  { id: 'contador', texto: 'Mi negocio', Icono: Store }
 ];
-const VISTAS = PESTANAS.map((p) => p.id).concat(['asesor']);
-const PADRE = { asesor: 'contador' };
-const ORDEN = { regimen: 0, riesgo: 1, fechas: 2, preguntar: 3, contador: 4, asesor: 5 };
+const DEL_NEGOCIO = [
+  { id: 'contador', texto: 'Inicio', Icono: House },
+  { id: 'registro', texto: 'Ventas', largo: 'Ventas y compras', Icono: NotebookPen },
+  { id: 'declarar', texto: 'Declarar', Icono: FileCheck2 },
+  { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
+  { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion }
+];
+const NECESITA_NEGOCIO = { contador: Panel, registro: Registro, declarar: Declarar, ajustes: Ajustes };
+const SUELTAS = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, entrar: Acceso };
+const VISTAS = Object.keys(SUELTAS).concat(Object.keys(NECESITA_NEGOCIO)).concat(['asesor']);
+const PADRE = { asesor: 'contador', ajustes: 'contador', registro: 'contador', declarar: 'contador' };
+const PADRE_NEGOCIO = { asesor: 'contador', ajustes: 'contador', regimen: 'contador', riesgo: 'contador' };
 
 const REDONDO = 'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink cursor-pointer hover:text-brand transition-colors';
 const VACIO = { hechos: {}, orden: [], dir: 1 }; // el cuestionario sin contestar
@@ -40,20 +54,6 @@ const VACIO = { hechos: {}, orden: [], dir: 1 }; // el cuestionario sin contesta
 /* El botón Atrás del celular vuelve a la pantalla, hoja o pregunta anterior en vez de cerrar la app.
  * En el historial del navegador solo va el número de paso; las respuestas de cada paso se quedan aquí, en memoria. */
 const camino = { pasos: [VACIO], paso: 0 };
-
-// Las pantallas entran desde el lado de la pestaña elegida
-const deslizar = {
-  entra: (dir) => ({ opacity: 0, x: dir * 36, filter: 'blur(6px)' }),
-  quieto: { opacity: 1, x: 0, filter: 'blur(0px)', transitionEnd: { filter: 'none' } },
-  sale: (dir) => ({ opacity: 0, x: dir * -28, filter: 'blur(4px)' })
-};
-
-// Barra fina que muestra cuánto has bajado en la página
-function Progreso() {
-  const { scrollYProgress } = useScroll();
-  const x = useSpring(scrollYProgress, { stiffness: 200, damping: 30, restDelta: 0.001 });
-  return <motion.div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] origin-left bg-gradient-to-r from-brand to-accent" style={{ scaleX: x }} />;
-}
 
 function Esqueleto() {
   return (
@@ -67,7 +67,6 @@ function Esqueleto() {
 export default function App() {
   const [listo, setListo] = useMemoria('listo', false);
   const [vista, setVista] = useMemoria('vista', 'regimen');
-  const [dir, setDir] = useState(1);
   const [voz, setVoz] = useMemoria('voz', true);
   const [tocado, setTocado] = useMemoria('tocado', false);
   const regresa = useRef(listo); // la app ya estaba abierta: vuelve de «Cómo decide Yanapa»
@@ -89,11 +88,10 @@ export default function App() {
 
   const mostrar = useCallback((v) => {
     Voz.callar();
-    setDir((ORDEN[v] ?? 0) >= (ORDEN[actual.current] ?? 0) ? 1 : -1);
     setVista(v);
     setHoja(null);
     hojaAbierta.current = false;
-    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    window.scrollTo(0, 0);
   }, []);
   // Con una hoja abierta, su paso en el historial pasa a ser el de la pantalla nueva
   const ir = useCallback((v) => { anotar(hojaAbierta.current || v === actual.current ? 'replaceState' : 'pushState', v); mostrar(v); }, [anotar, mostrar]);
@@ -196,6 +194,7 @@ export default function App() {
       camino.pasos[camino.paso] = respuestas.current = w;
       fijarWizard(w);
     }
+    if (actual.current === 'entrar') return; // esa pantalla ya sabe a dónde seguir
     if (manual ? hojaAbierta.current : sinEmpezar && actual.current === 'regimen' && !location.hash) {
       anotar('replaceState', 'contador');
       mostrar('contador');
@@ -212,13 +211,18 @@ export default function App() {
     ir('contador');
   }, [perfil, ir]);
 
-  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, nube, voz, setVoz, tocado }),
-    [ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, perfil, nube, activarContador, voz, tocado]);
+  // Con cuenta, sus datos; sin cuenta, la pantalla para entrar
+  const cuenta = useCallback(() => { if (nube.cuenta) abrir('cuenta'); else ir('entrar'); }, [nube.cuenta, abrir, ir]);
 
-  const pestana = PADRE[vista] || vista;
-  const Pantalla = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, contador: Contador, asesor: Asesor }[vista];
+  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, cuenta, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, nube, voz, setVoz, tocado }),
+    [ir, aviso, abrir, cerrar, cuenta, wizard, setWizard, riesgo, perfil, nube, activarContador, voz, tocado]);
 
-  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos', cuenta: nube.cuenta ? 'Tu cuenta' : 'Entra a tu cuenta' };
+  const enNegocio = perfil.activo && !perfil.configurando;
+  const pestanas = enNegocio ? DEL_NEGOCIO : PESTANAS;
+  const pestana = (enNegocio ? PADRE_NEGOCIO : PADRE)[vista] || vista;
+  const Pantalla = vista === 'asesor' ? Asesor : NECESITA_NEGOCIO[vista] ? (enNegocio ? NECESITA_NEGOCIO[vista] : Contador) : SUELTAS[vista];
+
+  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos', cuenta: 'Tu cuenta' };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -226,48 +230,40 @@ export default function App() {
         <Saltar />
         <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl no-imprimir">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-            <Logo alTocar={(e) => { e.preventDefault(); ir('regimen'); }} />
+            <Logo alTocar={(e) => { e.preventDefault(); ir(enNegocio ? 'contador' : 'regimen'); }} />
             <LayoutGroup id="nav-alto">
               <nav aria-label="Secciones" className="mx-auto hidden lg:flex gap-1 rounded-2xl bg-surface-2 p-1 border border-line">
-                {PESTANAS.map((p) => (
+                {pestanas.map((p) => (
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={pestana === p.id ? 'page' : undefined}
                     className={cx('relative rounded-xl px-4 py-2 font-bold cursor-pointer transition-colors', pestana === p.id ? 'text-brand-ink' : 'text-ink-2 hover:text-ink')}>
                     {pestana === p.id && <motion.span layoutId="pildora-alta" transition={resorte} className="absolute inset-0 rounded-xl bg-brand" />}
-                    <span className="relative">{p.texto}</span>
+                    <span className="relative">{p.largo || p.texto}</span>
                   </button>
                 ))}
               </nav>
             </LayoutGroup>
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
               {sinSenal && <span className="inline-flex items-center rounded-full bg-warn-soft p-2 text-sm font-bold text-warn sm:px-3 sm:py-1" role="status"><WifiOff className="size-5 sm:hidden" aria-hidden="true" /><span className="max-sm:sr-only">Sin señal</span></span>}
-              <motion.button type="button" onClick={() => abrir('planes')} whileTap={{ scale: 0.96 }}
-                className="min-h-11 rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer max-sm:hidden">
-                Planes
-              </motion.button>
               <BotonTema className={REDONDO} />
-              <button type="button" onClick={() => abrir('cuenta')} aria-label={nube.cuenta ? 'Tu cuenta: ' + nube.cuenta.correo : 'Entrar a tu cuenta'} title={nube.cuenta ? 'Tu cuenta' : 'Entrar'}
-                className={cx(REDONDO, nube.cuenta && 'bg-brand! font-display text-lg font-extrabold uppercase text-brand-ink!')}>
-                {nube.cuenta ? nube.cuenta.correo[0] : <CircleUserRound className="size-5" aria-hidden="true" />}
-              </button>
+              {nube.cuenta ? (
+                <button type="button" onClick={cuenta} aria-label={'Tu cuenta: ' + nube.cuenta.correo} title="Tu cuenta" className={cx(REDONDO, 'bg-brand! text-lg font-bold uppercase text-brand-ink!')}>{nube.cuenta.correo[0]}</button>
+              ) : <button type="button" onClick={cuenta} className="min-h-11 cursor-pointer rounded-2xl bg-brand px-4 font-bold text-brand-ink hover:bg-brand-2">Entrar</button>}
             </div>
           </div>
-          <Progreso />
         </header>
 
         <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-8 pt-5 lg:pb-16 lg:pt-8 outline-none">
           {!listo ? <Esqueleto /> : (
-            <AnimatePresence mode="wait" initial={false} custom={dir}>
-              <motion.div key={vista} custom={dir} variants={deslizar} initial="entra" animate="quieto" exit="sale" transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}>
-                <Pantalla />
-              </motion.div>
-            </AnimatePresence>
+            <motion.div key={vista + (NECESITA_NEGOCIO[vista] ? enNegocio : '')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+              <Pantalla />
+            </motion.div>
           )}
         </main>
 
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
           <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-          <p className="text-sm">Sin DNI ni RUC completo. Tus preguntas nunca se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no. Tu correo y lo que anotas salen de tu dispositivo solo si pides avisos o abres una cuenta.</p>
-          <p className="text-sm"><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
+          <p className="text-sm">No pedimos DNI, RUC completo ni Clave SOL, y tus preguntas no se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no. Tus montos salen de tu dispositivo solo si creas una cuenta.</p>
+          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm"><button type="button" onClick={() => abrir('planes')} className="cursor-pointer font-semibold text-brand underline underline-offset-[3px]">Planes</button><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
           {listo && instalar.evento && (
             <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
               onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>
@@ -281,13 +277,13 @@ export default function App() {
         <LayoutGroup id="nav-bajo">
           <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-line/70 bg-bg/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] no-imprimir">
             <div className="mx-auto grid max-w-xl grid-cols-5 px-1">
-              {PESTANAS.map((p) => {
+              {pestanas.map((p) => {
                 const activo = pestana === p.id;
                 return (
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={activo ? 'page' : undefined}
                     className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 py-2 text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
                     {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-0 inset-y-1.5 rounded-2xl bg-brand-soft sm:inset-x-2" />}
-                    <motion.span className="relative" animate={activo ? { y: [0, -3, 0] } : { y: 0 }} transition={{ duration: 0.35 }}><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
+                    <motion.span className="relative" ><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
                     <span className="relative whitespace-nowrap">{p.texto}</span>
                   </button>
                 );

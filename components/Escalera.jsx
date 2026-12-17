@@ -19,7 +19,7 @@ export default function Escalera({ ventasMes, estados, compacta, anima = true })
         {pasos.map((p, i) => {
           const e = estados ? estados[p.clave] : null;
           const estilo = e === 'recomendado'
-            ? 'bg-gradient-to-t from-[var(--accent)] to-[#8af3e8] text-[#06302c] shadow-[0_0_30px_-6px_var(--accent)]'
+            ? 'bg-[#8af3e8] text-[#06302c]'
             : e === 'no' ? 'border-2 border-dashed border-white/55 bg-transparent text-white/80'
               : e === 'neutro' ? 'bg-white/35 text-white' : 'bg-white/20 text-white';
           return (

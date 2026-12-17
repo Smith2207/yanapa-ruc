@@ -21,7 +21,9 @@ Cada respuesta se puede seguir hasta la norma: un sistema experto y lógica difu
 
 ## Capabilities and Constraints
 - Nunca pide DNI ni RUC completo ni Clave SOL. No guarda preguntas.
-- El correo se guarda solo si la persona pide avisos (y lo confirma) o abre una cuenta. La cuenta es opcional: guarda «Mi contador» (datos del negocio y montos), la cartera y el logo del asesor. Sin cuenta, los montos no salen del dispositivo.
+- El correo se guarda solo si la persona pide avisos (y lo confirma) o abre una cuenta. La cuenta es opcional: se entra con correo y contraseña, y guarda el negocio (datos y montos), la cartera y el logo del asesor. Sin cuenta, los montos no salen del dispositivo.
+- Prepara la declaración del mes, pero no la presenta: eso lo hace la persona en SUNAT con su Clave SOL.
+- El aviso por correo lleva el monto a pagar si la persona tiene cuenta y pidió avisos.
 - El perfil se guarda solo en el dispositivo y solo si la persona marca «Recordar».
 - La copia de seguridad es un archivo que la persona guarda donde quiera. Yanapa no la recibe.
 - Los textos con datos de la persona solo los lee una voz instalada en el dispositivo.
@@ -39,7 +41,7 @@ Nombre Yanapa RUC («yanapa» es ayuda en quechua y aimara). Logo de escalones. 
 - No hay testimonios ni cifras de usuarios: no mostrarlos hasta tenerlos.
 
 ## Product Principles
-1. La orientación básica es gratis y completa; Mi contador es un complemento.
+1. La orientación básica es gratis y completa; Mi negocio es un complemento.
 2. Mostrar la regla antes que pedir confianza.
 3. Decir «no sé» antes que adivinar.
 4. Menos texto: una idea por pantalla.

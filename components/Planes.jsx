@@ -1,5 +1,5 @@
 'use client';
-// Planes: la orientación es gratis siempre; Mi contador y el modo asesor son gratis durante el piloto.
+// Planes: la orientación es gratis siempre; Mi negocio y el modo asesor son gratis durante el piloto.
 import { useState } from 'react';
 import { motion } from 'motion/react';
 import { Boton, Chip, Segmentado, cx, resorte, useApp } from './ui';
@@ -8,24 +8,24 @@ import { Check } from 'lucide-react';
 export const PLANES = [
   { nombre: 'Orientación', precio: 'Gratis, siempre', para: 'Para cualquier emprendedor',
     incluye: ['Qué régimen te corresponde y por qué', 'Qué comprobantes emitir', 'Riesgo de pasar el límite', 'Fechas con aviso en tu calendario', 'Preguntas con fuente oficial', 'Guía para sacar tu RUC'] },
-  { nombre: 'Mi contador', precio: 'Gratis durante el piloto', para: 'Para quien quiere que lo acompañen cada mes',
-    incluye: ['Anotas ventas y compras, y tu declaración sale lista', 'Cuánto pagar cada mes, con códigos de tributo', 'Tus montos, comparados con los de SUNAT', 'Tareas, fechas y meses pagados', 'Respuestas con tus números', 'Lee tus facturas y boletas electrónicas', 'Avisos por correo antes de cada fecha', 'Borrador de tu renta anual (RMT y Régimen General)', 'Tu cuenta, para abrirlo en cualquier celular', 'Copia de seguridad en un archivo'],
+  { nombre: 'Mi negocio', precio: 'Gratis durante el piloto', para: 'Para llevar las cuentas de cada mes',
+    incluye: ['Ventas, compras, gastos y quién te debe', 'Cuánto vendes y cuánto te queda', 'Tu declaración del mes, ya preparada', 'Cada monto con su casilla del formulario', 'Tus montos, comparados con los de SUNAT', 'Respuestas con tus números', 'Aprende en qué gastas y te avisa de montos raros', 'Lee tus facturas y boletas electrónicas', 'Avisos por correo antes de cada fecha', 'Borrador de tu renta anual (RMT y Régimen General)', 'Tu cuenta, para abrirlo en cualquier celular', 'Copia de seguridad en un archivo'],
     luego: ['Avisos automáticos por WhatsApp', 'Presentar la declaración por ti con autorización formal', 'Un contador humano para casos difíciles'] },
   { nombre: 'Modo asesor', precio: 'Gratis durante el piloto', para: 'Para contadores, municipalidades y cámaras de comercio',
     incluye: ['Hasta 40 negocios a la vez', 'Régimen, riesgo y fecha de cada uno', 'Tu cartera guardada con tu correo', 'Mensaje listo para avisar a cada cliente', 'Descarga en Excel e impresión con tu logo'] }
 ];
-const RECOMIENDA = { emprendedor: 'Mi contador', empresa: 'Mi contador', contador: 'Modo asesor', solo: 'Orientación' };
+const RECOMIENDA = { emprendedor: 'Mi negocio', empresa: 'Mi negocio', contador: 'Modo asesor', solo: 'Orientación' };
 
 function Cta({ plan }) {
   const { ir, perfil, wizard, activarContador } = useApp(); // ir() ya cierra la hoja
   if (plan === 'Orientación') return <Boton variante="secundario" onClick={() => ir('regimen')}>Empezar gratis</Boton>;
-  if (plan === 'Mi contador') {
+  if (plan === 'Mi negocio') {
     return (
       <Boton onClick={() => {
         if (perfil.activo) ir('contador');
         else if (Object.keys(wizard.hechos).length && wizard.hechos.ventas_mes !== undefined) activarContador(wizard.hechos);
         else ir('contador');
-      }}>{perfil.activo ? 'Ir a Mi contador' : 'Activar gratis'}</Boton>
+      }}>{perfil.activo ? 'Ir a Mi negocio' : 'Activar gratis'}</Boton>
     );
   }
   return <Boton variante="secundario" onClick={() => ir('asesor')}>Abrir el modo asesor</Boton>;
@@ -49,11 +49,11 @@ export function PlanesContenido({ sinSelector }) {
         <div className="grid gap-4 @4xl:grid-cols-3">
           {PLANES.map((p, i) => {
             const esReco = reco === p.nombre;
-            const destacado = p.nombre === 'Mi contador';
+            const destacado = p.nombre === 'Mi negocio';
             return (
-              <motion.div key={p.nombre} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: esReco ? -4 : 0, scale: esReco ? 1.01 : 1 }} transition={{ ...resorte, delay: quien ? 0 : i * 0.06 }}
+              <motion.div key={p.nombre} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ ...resorte, delay: quien ? 0 : i * 0.06 }}
                 className={cx('@container relative rounded-3xl border-2 p-5', esReco && '-order-1 @4xl:order-none',
-                  esReco ? 'border-brand bg-surface shadow-[0_20px_40px_-20px_rgb(29_78_216/0.5)]' : destacado ? 'border-brand/30 bg-gradient-to-b from-brand-soft/60 to-surface' : 'border-line bg-surface')}>
+                  esReco ? 'border-brand bg-surface' : destacado ? 'border-brand/30 bg-surface' : 'border-line bg-surface')}>
                 <div className="grid h-full grid-rows-[auto_1fr] gap-3 @lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @lg:grid-rows-1 @lg:gap-x-6">
                   <div className="grid content-start gap-2">
                     {esReco && <Chip tono="marca" className="justify-self-start">Recomendado para ti</Chip>}

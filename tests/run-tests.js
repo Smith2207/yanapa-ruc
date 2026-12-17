@@ -966,7 +966,7 @@ prueba('Memoria de la página: cambiar de pantalla o ir a «Cómo decide Yanapa�
   cierto(/<Link href="\/ia">/.test(leerTexto('components/App.jsx')) && /<Link href="\/"/.test(leerTexto('components/Inteligencia.jsx')), 'ida y vuelta con Link');
   const memoria = leerTexto('lib/memoria.js');
   cierto(!/localStorage|sessionStorage|indexedDB|cookie|fetch\(/.test(memoria), 'solo memoria');
-  [['App', 'wizard'], ['App', 'vista'], ['App', 'riesgo'], ['Asesor', 'negocios'], ['Preguntar', 'preguntas'], ['Contador', 'contador:chat'], ['Contador', 'contador:paso-']].forEach(([f, k]) =>
+  [['App', 'wizard'], ['App', 'vista'], ['App', 'riesgo'], ['Asesor', 'negocios'], ['Preguntar', 'preguntas'], ['Preguntar', 'contador:chat'], ['Declarar', 'contador:paso-'], ['Registro', 'contador:registra']].forEach(([f, k]) =>
     cierto(leerTexto('components/' + f + '.jsx').indexOf("useMemoria('" + k) >= 0, f + ' recuerda ' + k));
   const perfil = leerTexto('lib/perfil.js');
   cierto(/useMemoria\('perfil', vacio\)/.test(perfil), 'el perfil sin guardar sigue ahí');
@@ -1212,7 +1212,7 @@ prueba('Preguntar: ¿qué pasa si confirmo tarde el SIRE? responde con la resolu
 });
 
 prueba('El día del vencimiento: lo dice, y no ofrece un aviso de calendario que ya pasó', () => {
-  const f = leerTexto('components/Fechas.jsx'), k = leerTexto('components/Contador.jsx');
+  const f = leerTexto('components/Fechas.jsx'), k = leerTexto('lib/negocio.js');
   cierto(/p\.dias > 1 \?/.test(f), 'el aviso de un día antes solo sirve si falta más de un día');
   cierto(/'Mañana' : 'Hoy'\) \+ ' vence tu declaración'/.test(k), 'el encabezado dice que es hoy o mañana');
 });
@@ -1602,7 +1602,7 @@ prueba('Avisos y cuenta: solo entra lo que está en la lista', () => {
 prueba('Avisos y cuenta: nada se activa al abrir un enlace, y de códigos y sesiones solo se guarda la huella', () => {
   const pagina = leerTexto('components/ConfirmarAviso.jsx');
   cierto(/onClick=\{hacer\}/.test(pagina) && (pagina.match(/pedir\(/g) || []).length === 1, 'solo con el botón');
-  const sql = (leerTexto('db/migraciones/002_avisos_y_cuentas.sql') + leerTexto('db/migraciones/003_negocio_en_cuenta.sql')).replace(/--.*/g, '');
+  const sql = (leerTexto('db/migraciones/002_avisos_y_cuentas.sql') + leerTexto('db/migraciones/003_negocio_en_cuenta.sql') + leerTexto('db/migraciones/004_clave_de_cuenta.sql')).replace(/--.*/g, '');
   cierto(!/\b(ip|dni|ruc|clave_sol|contrasena|password)\b/i.test(sql), 'sin columnas de más');
   const s = leerTexto('lib/servidor.js');
   cierto(/httpOnly: true/.test(s) && /sameSite: 'strict'/.test(s) && /import 'server-only'/.test(s), 'sesión protegida');
@@ -1632,6 +1632,101 @@ prueba('Tema: lo que se pinta primero decide igual que la app, y al imprimir sie
   cierto(/@media screen \{\s+:root\[data-tema="oscuro"\]/.test(css), 'oscuro solo en pantalla');
 });
 
+const Contable = require('../lib/contable.js');
+const NEG = (x) => ({ reg: 'RER', cuentas: {}, totales: {}, saldos: {}, reducido: false, ...x });
+
+prueba('Contabilidad: el mes suma ventas, compras y gastos por tipo, y resta lo de SUNAT', () => {
+  const n = NEG({ cuentas: { '2026-11': [
+    { id: 1, tipo: 'venta', comprobante: 'boleta', monto: 11800 }, { id: 2, tipo: 'compra', comprobante: 'factura', monto: 5900, gasto: 'mercaderia' },
+    { id: 3, tipo: 'compra', comprobante: 'ninguno', monto: 300, gasto: 'transporte' }, { id: 4, tipo: 'compra', comprobante: 'boleta', monto: 100 }] } });
+  const m = Contable.mes(motor, n, '2026-11');
+  igual([m.ventas, m.compras, m.sunat, m.queda, m.sinFactura], [11800, 6300, 1050, 4450, 400]);
+  igual(m.gastos.map((g) => [g.nombre, g.monto]), [['Mercadería', 5900], ['Transporte', 300], ['Sin clasificar', 100]]);
+  igual(m.sunat, motor.mesCompleto(n, '2026-11').borrador.total, 'el mismo monto que la declaración');
+  igual(Contable.mes(motor, n, '2026-10'), null, 'un mes sin anotar no es un cero');
+  igual(Contable.serie(motor, n, '2027-01', 4).map((s) => s.clave), ['2026-10', '2026-11', '2026-12', '2027-01'], 'cruza el año');
+});
+
+prueba('Contabilidad: deudas de todos los meses; al cobrar, la venta sigue contando para SUNAT', () => {
+  const l = [{ id: 1, tipo: 'venta', comprobante: 'boleta', monto: 100, debe: true }, { id: 2, tipo: 'compra', comprobante: 'factura', monto: 40.5, debe: true }];
+  igual(Contable.deudas({ '2026-10': l, '2026-11': [l[0]] }), { porCobrar: 200, porPagar: 40.5, nCobrar: 2, nPagar: 1 });
+  igual(motor.totalesCuentas(l).ventas, 100);
+});
+
+prueba('Contabilidad: cómo va la declaración de cada mes', () => {
+  const n = NEG({ totales: { '2026-11': { ventas: 11800, compras: 5900 }, '2026-12': { ventas: 10, compras: 0 } } });
+  const e = (k, d) => Contable.estado(motor, n, k, { hoy: '2026-12-16', ...d }).tipo;
+  igual([e('2026-11'), e('2026-12'), e('2026-10'), e('2026-11', { atrasos: [{ clave: '2026-11' }] }), e('2026-11', { estados: { '2026-11': { declarado: true } }, atrasos: [{ clave: '2026-11' }] })], ['lista', 'curso', 'falta', 'vencida', 'pagada']);
+});
+
+prueba('Contabilidad: revisa como un contador, sin opinar cuando no hay datos', () => {
+  const ids = (n, d) => Contable.revisar(motor, n, { hoy: '2026-12-03', digito: 5, ...d }).map((a) => a.id);
+  igual(ids(NEG()), []);
+  igual(ids(NEG(), { digito: null }), ['digito']);
+  const n = NEG({ cuentas: { '2026-11': [{ tipo: 'venta', comprobante: 'boleta', monto: 100, debe: true }, { tipo: 'compra', comprobante: 'ninguno', monto: 1180 }] } });
+  igual(ids(n), ['factura', 'perdida', 'cobrar'], 'lo urgente primero');
+  cierto(/S\/\s180 bajarían/.test(Contable.revisar(motor, n, { hoy: '2026-12-03', digito: 5 })[0].texto), 'el IGV de 1 180 es 180');
+  cierto(ids({ ...NEG({ totales: { '2026-11': { ventas: 8100, compras: 0 } } }), reg: 'NRUS' }).includes('excedido'));
+});
+
+prueba('Contabilidad: los datos nuevos de una anotación se guardan solo si son de la lista', () => {
+  const x = { hechos: { tipo_persona: 'natural' }, cuentas: { '2026-11': [{ tipo: 'compra', monto: 5, gasto: 'local', debe: true }, { tipo: 'compra', monto: 5, gasto: '<b>', debe: 'si' }, { tipo: 'venta', monto: 5, gasto: 'local' }] } };
+  igual(Copia.limpiar(x).cuentas['2026-11'].map((e) => [e.gasto, e.debe]), [['local', true], [undefined, undefined], [undefined, undefined]]);
+});
+
+const Aprende = require('../lib/aprende.js');
+
+prueba('Aprende: con un solo ejemplo del negocio reconoce una palabra nueva, y si no conoce ninguna no adivina', () => {
+  igual(Aprende.clasificar({}, 'Feria de Ilave'), null);
+  const c = { '2026-11': [{ tipo: 'compra', monto: 20, nota: 'Ilave, feria', gasto: 'transporte' }] }, r = Aprende.clasificar(c, 'Feria de Ilave');
+  igual([r.gasto, r.seguro, r.propia], ['transporte', true, true]);
+  const b = Aprende.clasificar({}, 'alquiler del puesto');
+  igual([b.gasto, b.seguro, b.propia], ['local', true, false]);
+  cierto(Math.abs(r.lista.reduce((a, x) => a + x.p, 0) - 1) < 1e-9, 'las probabilidades suman 1');
+  const corregido = Aprende.clasificar({ '2026-11': [1, 2].map(() => ({ tipo: 'compra', monto: 5, nota: 'limpieza', gasto: 'personal' })) }, 'limpieza');
+  igual(corregido.gasto, 'personal', 'lo que la persona corrige le gana a lo que traía');
+  igual(Aprende.clasificar({ '2026-11': [{ tipo: 'venta', monto: 5, nota: 'feria', gasto: 'local' }] }, 'feria'), null, 'las ventas no enseñan gastos');
+});
+
+prueba('Aprende: entiende una frase de todos los días y no inventa lo que falta', () => {
+  const f = (t) => Aprende.frase(t, '2026-12-16');
+  igual(f('compré lana por 350 con factura'), { monto: 350, comprobante: 'factura', tipo: 'compra', nota: 'Lana' });
+  igual(f('Vendí 12 mantas al Hotel Qala por S/ 2 300 con factura, me debe'), { monto: 2300, comprobante: 'factura', debe: true, tipo: 'venta', nota: '12 mantas al Hotel Qala' });
+  igual(f('flete a Juliaca 180 ayer sin comprobante'), { fecha: '2026-12-15', monto: 180, comprobante: 'ninguno', nota: 'Flete a Juliaca', tipo: 'compra' });
+  igual([f('vendí 1,200.50 el 5 de diciembre').monto, f('vendí 99 el 28 de diciembre').fecha, f('gasté 40 el lunes').fecha], [1200.5, '2025-12-28', '2026-12-14']);
+  igual([f('hola').monto, f('').monto, f('vendí').monto], [undefined, undefined, undefined]);
+});
+
+prueba('Aprende: avisa un monto que se sale de lo de siempre, no uno normal ni sin datos', () => {
+  const c = { '2026-11': [80, 100, 120, 90, 150, 110, 100].map((monto, id) => ({ id, tipo: 'venta', monto })) };
+  igual([Aprende.raro(c, 'venta', 10000), Aprende.raro(c, 'venta', 300), Aprende.raro(c, 'compra', 10000)], [{ usual: 100 }, null, null]);
+  const pocas = { '2026-11': c['2026-11'].slice(0, 3) };
+  igual([Aprende.raro(pocas, 'venta', 900000), Aprende.raro(pocas, 'venta', 1500)], [{ usual: 100 }, null], 'con pocas, solo lo evidente');
+});
+
+prueba('Aprende: el pronóstico necesita tres meses y elige la memoria con menos error', () => {
+  igual([Aprende.pronostico([100, 200]), Aprende.pronostico([100, 0, 100])], [null, null]);
+  igual([Aprende.pronostico([500, 500, 500]).valor, Aprende.pronostico([500, 500, 500]).error], [500, 0]);
+  igual(Aprende.pronostico([1000, 2000, 4000, 8000]).alfa, 1, 'si crece, manda el último mes');
+  cierto(Aprende.pronostico([1000, 1500, 1000, 1500, 1000, 1500]).alfa < 0.7, 'si sube y baja, promedia');
+});
+
+prueba('Declaración: cada monto dice su casilla del Formulario 621, también con la tasa de restaurantes', () => {
+  const c = (t) => motor.borrador('RER', { ventas: 11800, comprasConFactura: 5900, saldoAnterior: 10, tasaIgv: t }).filas.map((f) => f.casilla);
+  igual(c(18), ['100 y 301', '101', '107', '108', '145', '184', '312']);
+  igual(c(10.5).slice(0, 2), ['154 y 301', '155']);
+  cierto(/sunat\.gob\.pe/.test(reglas.fuentes.f621_casillas.url), 'con su fuente');
+});
+
+prueba('Aviso por correo: lleva el monto ya calculado, y no sale si el mes está pagado', () => {
+  const g = { hechos: { tipo_persona: 'natural', ventas_mes: 7000, pide_factura: 'si', compras_mes: null, activos_fijos: null, trabajadores: null }, regPago: 'RER', cuentas: {}, saldos: {}, estados: {}, totales: { '2026-11': { ventas: 11800, compras: 5900 } } };
+  igual(Contable.paraAviso(motor, g, '2026-11'), { total: 1050 });
+  igual(Contable.paraAviso(motor, { ...g, estados: { '2026-11': { declarado: true } } }, '2026-11'), { pagado: true });
+  igual([Contable.paraAviso(motor, g, '2026-10'), Contable.paraAviso(motor, null, '2026-11')], [{ falta: true }, null]);
+  const t = { ...AV.toca(0, '2026-12-14'), digito: 0, hoy: '2026-12-14' }, m = AV.vence(t, false, 'https://x.pe', '', { total: 1050 });
+  cierto(/pagas S\/\s1 050/.test(m.texto.replace(/\u00a0/g, ' ')) && !/1.050/.test(m.asunto), 'el monto va dentro, no en el asunto');
+});
+
 prueba('Planes: lo que aún no existe se dice', () => {
   const p = leerTexto('components/Planes.jsx');
   igual(p.match(/luego: \[(.*)\]/)[1].split("', '").length, 3);
@@ -1655,6 +1750,14 @@ function zipDe(archivos) {
 const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => new Uint8Array(b).buffer });
 
 (async () => {
+  const Claves = require('../lib/claves.js');
+  const g = await Claves.guardar('mi bodega 2026'), g2 = await Claves.guardar('mi bodega 2026');
+  const vale = [await Claves.comprobar('mi bodega 2026', g), await Claves.comprobar('mi bodega 2027', g), await Claves.comprobar('', null), await Claves.comprobar(null, g)];
+  prueba('Contraseña: solo se guarda su huella, distinta en cada cuenta, y las muy fáciles no pasan', () => {
+    igual(vale, [true, false, false, false]);
+    cierto(g !== g2 && !g.includes('bodega') && g.length < 200, 'huella con sal');
+    igual(['corta', '12345678', 'aaaaaaaa', 'rosa@x.pe', 'mi bodega 2026'].map((c) => Claves.revisar(c, 'rosa@x.pe')), ['corta', 'facil', 'facil', 'facil', null]);
+  });
   let r = null, malo = null;
   try {
     r = await Lector.leerArchivos([archivo('a.zip', zipDe([['x/f.xml', xmlDe(), 8], ['b.xml', xmlDe({ num: 'F001-13' }), 0], ['f.pdf', 'x', 0], ['bomba.xml', ' '.repeat(3000000), 8]])), archivo('s.xml', Buffer.from(xmlDe({ num: 'F001-14' })))]);

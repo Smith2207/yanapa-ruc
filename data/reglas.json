@@ -11,6 +11,8 @@
   "fuentes": {
     "sire": { "texto": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)", "url": "https://sire.sunat.gob.pe/" },
     "sire_621": { "texto": "SUNAT: ayuda del Formulario Virtual 621, requisitos", "url": "https://e-plataformaunica.sunat.gob.pe/app/recaudacion/tributaria/internet/html/archivos-ayuda/ayuda_621_igv_renta_mensual.pdf" },
+    "f621": { "texto": "SUNAT: Declara Fácil (gob.pe)", "url": "https://www.gob.pe/8056-declara-facil-de-sunat" },
+    "f621_casillas": { "texto": "SUNAT: ayuda del Formulario Virtual 621, casillas", "url": "https://orientacion.sunat.gob.pe/sites/default/files/inline-files/ayuda_621_igv_renta_mensual_ccv.pdf" },
     "sire_plazo": { "texto": "SUNAT: R.S. 281-2022, Anexo II (plazo de los registros)", "url": "https://busquedas.elperuano.pe/dispositivo/NL/2136866-1" },
     "sire_tarde": { "texto": "SUNAT: Resolución 000041-2026-SUNAT/700000 (SIRE sin multa)", "url": "https://www.sunat.gob.pe/legislacion/superAdjunta/rsnati/2026/rsnati-000041-2026.pdf" },
     "igv_saldo": {

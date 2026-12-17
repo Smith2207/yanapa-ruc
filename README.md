@@ -9,7 +9,7 @@ Implementa la propuesta «Yanapa RUC» (v2) como aplicación web moderna: **Next
 
 ```bash
 npm install
-npm test            # 175 pruebas: deben salir todas en verde
+npm test            # 204 pruebas: deben salir todas en verde
 npm run dev         # abre http://localhost:3000
 npm run build       # páginas estáticas + la API /api/opinion
 npm run start       # sirve la versión compilada en http://localhost:3100
@@ -31,25 +31,39 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | Pestaña | Requerimiento | Qué hace |
 |---|---|---|
 | **Mi régimen** | RF-01, RF-02, RF-03 | Sistema experto con encadenamiento hacia atrás: pregunta solo lo necesario, recomienda régimen, explica con las reglas y la norma, y dice qué comprobantes emitir. Escalera de regímenes tocable y comparador RER/RMT. |
-| **Riesgo** | RF-04 | Lógica difusa (Mamdani) en vivo: medidor semicircular, gráfico de 12 meses y explicación de los grados. |
+| **Límite** | RF-04 | Lógica difusa (Mamdani) en vivo: medidor semicircular, gráfico de 12 meses y explicación de los grados. |
 | **Fechas** | RF-05 | Próximos vencimientos según el último dígito del RUC (cronograma oficial 2026) y archivo de calendario. |
 | **Preguntar** | RF-06 (opcional) | Respuestas solo con fragmentos de SUNAT y su fuente; lo que no sabe, lo dice. |
-| **Mi contador** | Servicio opcional | Tu declaración en tres pasos (Anota, Revisa, Paga), tareas del mes, agente con tus datos, historial, copia de seguridad y modo asesor. |
+| **Mi negocio** | Servicio opcional | Panel del negocio, ventas y compras, declaración del mes ya preparada, respuestas con tus números, copia de seguridad y modo asesor. Con el negocio guardado, el menú cambia a Inicio, Ventas y compras, Declarar, Fechas y Preguntar. |
 
 | Carpeta / archivo | Contenido |
 |---|---|
 | `lib/engine.js` | Motor: sistema experto, lógica difusa, cronograma, preguntas libres, agente, pago del mes, borrador de declaración, CSV y calendario (sin dependencias; corre en navegador y en Node). |
-| `lib/datos.js`, `lib/perfil.js`, `lib/util.js` | Instancias del motor, perfil de Mi contador (solo se guarda si la persona marca “Recordar”) y utilidades. |
+| `lib/datos.js`, `lib/perfil.js`, `lib/util.js` | Instancias del motor, perfil del negocio (solo se guarda si la persona marca “Recordar”) y utilidades. |
 | `lib/voz.js`, `lib/guiones.js` | Cómo habla la voz (frases, tonos y pausas) y qué cuenta: los cuentos de Rosa y Julio, y el relato con tus datos. |
+| `lib/contable.js`, `lib/negocio.js` | Las cuentas del negocio (mes, deudas, gastos, qué revisar) y qué mes toca declarar. |
+| `lib/aprende.js` | Lo que aprende de las anotaciones y cómo entiende una frase. |
 | `lib/papel.js`, `components/Impreso.jsx` | La hoja que se imprime, se guarda en PDF o se copia. |
 | `lib/copia.js`, `lib/memoria.js` | Copia de seguridad en un archivo, y lo que la página recuerda mientras está abierta. |
 | `app/` | Next.js: `layout.jsx` (tipografías y metadatos), `page.jsx`, `globals.css` (paleta y tema oscuro). |
-| `components/` | Pantallas en React con Motion: `App`, `Regimen`, `Riesgo`, `Fechas`, `Preguntar`, `Contador`, `Asesor`, `Planes`, `Escalera`, `Chat`, `Hojas` y piezas de `ui`. |
+| `components/` | Pantallas en React con Motion: `App`, `Regimen`, `Riesgo`, `Fechas`, `Preguntar`, `Panel`, `Registro`, `Declarar`, `Ajustes`, `Contador`, `Asesor`, `Planes`, `Escalera`, `Chat`, `Hojas` y piezas de `ui`. |
 | `data/*.json` | Reglas, cronograma, fragmentos, guía del RUC (con sus fuentes oficiales) y casos de prueba. |
 | `app/ia/`, `components/Ia*.jsx`, `lib/pruebas.js` | Pantalla que muestra el razonamiento y corre las pruebas en vivo. |
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 11.0: contraseña, panel y declaración preparada sola
+
+- **Correo y contraseña** (`#entrar`). Un código al correo confirma que es tuyo al crear la cuenta o si olvidas la contraseña. Solo se guarda la huella de la contraseña (scrypt con sal, `lib/claves.js`). Tras 10 intentos fallidos en un día, se entra con un código. Cambiarla cierra las otras sesiones. La cuenta sigue siendo opcional.
+- **Panel:** qué pagar y hasta cuándo, ventas, compras y lo que queda, seis meses en un gráfico, en qué se gasta y qué conviene revisar (compras sin factura, deudas, límite del régimen).
+- **Ventas y compras:** cada anotación con fecha, comprobante, tipo de gasto y si falta cobrar o pagar. Se corrige, se filtra y se descarga.
+- **La declaración se arma sola** con lo anotado y abre ya hecha. Cada monto dice su casilla del Formulario 621 y se copia con un toque. El aviso por correo lleva el monto.
+- **Lo que no hace:** presentar la declaración. SUNAT pide la Clave SOL del contribuyente, que es personal: el último paso lo da la persona.
+- **Aprende de cada negocio** (`lib/aprende.js`, todo en el dispositivo): reconoce en qué se gastó por las palabras (Bayes ingenuo, cada anotación es un ejemplo), recuerda el comprobante de cada cliente o proveedor, avisa montos fuera de lo común y calcula cómo cerrará el mes. Si la persona borra sus anotaciones, también lo olvida.
+- **Anotar con una frase:** «Compré lana por 350 con factura» llena el formulario.
+- **Diseño más sobrio:** sin degradados, destellos ni confeti; las animaciones se abren con un botón.
+- Base de datos: `db/migraciones/004_clave_de_cuenta.sql` (`npm run migrar`, antes de publicar).
 
 ## Versión 10.1: cuenta para todos y tema claro u oscuro
 

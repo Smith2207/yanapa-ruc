@@ -37,13 +37,13 @@ Como referencia de un contador, una [guía comercial](https://contabuzpro.com/bl
 
 ## La idea en una línea
 
-**Primero ayudar, gratis, a todos. Después, quien quiera más ayuda activa un servicio: "Mi contador".** La orientación (Mi régimen, Riesgo, Fechas, Preguntar) no cambia. "Mi contador" es un complemento opcional que acompaña al emprendedor cada mes; es lo que más adelante podría ser una suscripción.
+**Primero ayudar, gratis, a todos. Después, quien quiera más ayuda activa un servicio: "Mi negocio".** La orientación (Mi régimen, Riesgo, Fechas, Preguntar) no cambia. "Mi negocio" es un complemento opcional que acompaña al emprendedor cada mes; es lo que más adelante podría ser una suscripción.
 
 ## Niveles
 
 | Nivel | Para quién | Qué incluye | Precio |
 |---|---|---|---|
-| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi contador, el SIRE, la comparación con SUNAT, leer comprobantes electrónicos, el borrador de la renta anual, avisos por correo, la cuenta para abrirlo en otro celular y la copia en un archivo | **S/ 0.** La orientación, siempre |
+| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi negocio (panel, ventas y compras, declaración preparada), el SIRE, la comparación con SUNAT, leer comprobantes electrónicos, el borrador de la renta anual, avisos por correo, la cuenta para abrirlo en otro celular y la copia en un archivo | **S/ 0.** La orientación, siempre |
 | **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos automáticos por WhatsApp | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
 | **Con contador** | Quien tiene trabajadores, detracciones o una notificación | Todo lo de Plus y un contador colegiado de la zona que revisa y responde | Lo fija el contador. Yanapa cobraría una parte |
 | **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas, Excel, cartera guardada, mensaje listo para cada cliente y su logo | Por definir con 5 contadores |
@@ -76,7 +76,7 @@ Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
 - Pedir DNI o RUC completo (la propuesta lo prohíbe en RNF-05).
 - Cobrar por la orientación básica del emprendedor.
 
-## Cómo funciona "Mi contador" por dentro (y cómo crecería)
+## Cómo funciona "Mi negocio" por dentro (y cómo crecería)
 
 Hoy el agente es **determinista**: entiende la pregunta por palabras clave y usa las mismas herramientas de la app (sistema experto para el régimen, lógica difusa para el límite, cronograma oficial, cálculo del pago del mes con las tasas de gob.pe). Si la pregunta es general, responde con un fragmento de SUNAT con su fuente; si no sabe, lo dice. Por eso puede funcionar sin señal y no inventa.
 

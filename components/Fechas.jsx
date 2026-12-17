@@ -37,7 +37,7 @@ export default function Fechas() {
         {!r ? <Tarjeta titulo="Mi RUC termina en">{elegirDigito}</Tarjeta> : (
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={digito} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25 }} className="grid grid-cols-1 gap-3">
-              {atraso && <Enlace Icono={TriangleAlert} titulo={mayuscula(nombreMes(atraso.clave)) + ' venció ' + hace(atraso.dias)} detalle="Declara cuanto antes" onClick={() => ir('contador')} />}
+              {atraso && <Enlace Icono={TriangleAlert} titulo={mayuscula(nombreMes(atraso.clave)) + ' venció ' + hace(atraso.dias)} detalle="Declara cuanto antes" onClick={() => ir('declarar')} />}
               {r.sinDatos ? (
                 <Tarjeta>
                   <Alerta>Ya pasó la última fecha del cronograma 2026 ({fechaCorta(r.ultimaFecha)}). El cronograma del año siguiente aún no está cargado.</Alerta>
@@ -64,7 +64,7 @@ export default function Fechas() {
                       <Boton onClick={() => ics('yanapa-vencimiento-' + p.fecha + '.ics', [p])}>Agregar a mi calendario</Boton>
                       <p className="text-center text-sm text-ink-2">Te avisa un día antes.</p>
                     </div>
-                  ) : <Boton onClick={() => ir('contador')}>Preparar mi declaración</Boton>}
+                  ) : <Boton onClick={() => ir('declarar')}>Preparar mi declaración</Boton>}
                 </Tarjeta>
               )}
               <Avisos nrus={!conSire} />

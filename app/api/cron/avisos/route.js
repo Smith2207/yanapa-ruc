@@ -1,6 +1,7 @@
 // Una vez al día (vercel.json, 8 a. m. en Perú): manda los avisos que tocan y borra lo vencido.
 import { db } from '@/lib/db';
-import { A, conCuidado, configurado, enviar, fallo, firmar, iguales, inicioDe, responder } from '@/lib/servidor';
+import Contable from '@/lib/contable';
+import { A, motor, conCuidado, configurado, enviar, fallo, firmar, iguales, inicioDe, responder } from '@/lib/servidor';
 
 export const maxDuration = 300;
 const TOPE = 400; // Gmail permite 500 al día; el resto queda para códigos y confirmaciones
@@ -26,11 +27,13 @@ export const GET = conCuidado('cron', async (request) => {
 
   const digitos = Object.keys(porDigito).map(Number);
   if (digitos.length) {
-    const { rows } = await db().query('SELECT id, correo, digito, nrus FROM avisos WHERE digito = ANY($1) ORDER BY id', [digitos]);
+    const { rows } = await db().query('SELECT a.id, a.correo, a.digito, a.nrus, c.negocio FROM avisos a LEFT JOIN cuentas c ON c.correo = a.correo WHERE a.digito = ANY($1) ORDER BY a.id', [digitos]);
     for (const a of rows) {
-      const t = porDigito[a.digito], clave = ['a', a.id, t.clave, t.tipo].join(':');
+      const t = porDigito[a.digito], mio = a.negocio && Contable.paraAviso(motor, a.negocio, t.clave);
+      if (mio?.pagado) continue; // ya lo marcó como declarado y pagado
+      const clave = ['a', a.id, t.clave, t.tipo].join(':');
       if (!await apartar(clave)) continue;
-      await mandar([clave], a.correo, A.vence(t, a.nrus, inicio, inicio + '/avisos#baja=' + firmar('baja', { id: a.id })));
+      await mandar([clave], a.correo, A.vence(t, a.nrus, inicio, inicio + '/avisos#baja=' + firmar('baja', { id: a.id }), mio));
     }
     const cuentas = await db().query("SELECT id, correo, negocios FROM cuentas WHERE avisar AND negocios <> '[]'");
     for (const c of cuentas.rows) {

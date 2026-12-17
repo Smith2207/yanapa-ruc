@@ -100,15 +100,15 @@ export default function Asesor() {
   const altos = listos.filter((e) => e.riesgo && e.riesgo.nivel === 'alto').length;
 
   return (
-    <Pantalla hero={<Hero compacto previo="Mi contador" titulo="Modo asesor" texto={conCuenta ? 'Varios negocios a la vez. Tu cartera se guarda sola.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} />}>
+    <Pantalla hero={<Hero compacto titulo="Modo asesor" texto={conCuenta ? 'Varios negocios a la vez. Tu cartera se guarda sola.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} />}>
       <Lista className="grid gap-5">
-        <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver a Mi contador</Boton>
+        <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver</Boton>
         {conCuenta ? (
           <Tarjeta>
             <div className="flex flex-wrap items-center justify-between gap-2"><Guardado estado={guardado} /><Boton variante="fantasma" chico ancho={false} onClick={() => abrir('cuenta')}>Tu cuenta</Boton></div>
             <Casilla plana checked={conCuenta.avisar} onChange={(avisar) => setCuenta((c) => ({ ...c, avisar }))}>Avísame por correo cuando un cliente está por vencer</Casilla>
           </Tarjeta>
-        ) : conCuenta === null && <Acordeon Icono={KeyRound} titulo="Guardar mi cartera" detalle="Con tu correo, sin contraseña"><Entrar pre="as" /></Acordeon>}
+        ) : conCuenta === null && <Acordeon Icono={KeyRound} titulo="Guardar mi cartera" detalle="Con tu correo y contraseña"><Entrar pre="as" /></Acordeon>}
         {listos.length > 1 && (
           <Tarjeta titulo={listos.length + ' de ' + negocios.length + ' evaluados'}>
             {/* Solo los grupos que tienen alguno: una fila de ceros no dice nada */}
