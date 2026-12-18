@@ -79,7 +79,7 @@ function Esqueleto() {
 export default function App() {
   const [listo, setListo] = useMemoria('listo', false);
   const [vista, setVista] = useMemoria('vista', 'inicio');
-  const [voz, setVoz] = useMemoria('voz', true);
+  const [voz, setVoz] = useMemoria('voz', false); // callada al empezar: los videos se ven solos y hablan solo si la persona prende la voz
   const [tocado, setTocado] = useMemoria('tocado', false);
   const regresa = useRef(listo); // la app ya estaba abierta: vuelve de «Cómo decide Yanapa»
   const actual = useRef(vista);

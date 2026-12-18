@@ -14,7 +14,7 @@
   --surface-2: #eef2f6;
   --ink: #0f172a;
   --ink-2: #475467;
-  --line: #e2e8f0;
+  --line: #e6ebf1;
   --brand: #1d4ed8;
   --brand-2: #1e40af;
   --brand-ink: #ffffff;
@@ -35,7 +35,7 @@
   --hero-3: #0f766e;
   --serie-1: #1d4ed8; /* ventas */
   --serie-2: #d97706; /* compras */
-  --sombra: 0 1px 2px rgb(15 23 42 / 0.05);
+  --sombra: none;
 }
 
 @media screen {
@@ -97,6 +97,7 @@
   --font-display: var(--font-bricolage), var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
   --shadow-suave: var(--sombra);
   /* Esquinas sobrias: botones y campos 10 px, tarjetas 14 px */
+  --font-weight-extrabold: 700; /* títulos firmes pero sin cansar la vista */
   --radius-xl: 8px;
   --radius-2xl: 10px;
   --radius-3xl: 14px;

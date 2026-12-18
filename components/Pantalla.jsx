@@ -5,31 +5,33 @@ import { ArrowLeft, Play } from 'lucide-react';
 import { cx, suave } from './ui';
 import { Animacion } from './Animacion';
 
-// Panel de marca de cada pantalla (fijo a la izquierda en pantallas grandes).
-// La animación espera detrás de un botón: primero va lo que la persona vino a hacer
+// Cabecera de cada pantalla gratis: título claro sobre el fondo, sin bloque de color, y debajo el video corto
+// que muestra cómo funciona (se ve primero, como pidió el usuario; se puede ocultar). children: un dibujo que
+// necesita fondo oscuro (la escalera de regímenes), que va en su propio recuadro.
 export function Hero({ previo, titulo, texto, children, compacto, enfocar, animacion }) {
-  const [abierta, setAbierta] = useState(false);
+  const [oculta, setOculta] = useState(false);
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={suave}
-      className={cx('hero-fondo rounded-3xl', compacto ? 'p-5 sm:p-7' : 'p-6 sm:p-8')}>
-      {/* En tablet (md hasta lg) el texto va a la izquierda y la animación a la derecha, para no alargar la pantalla */}
-      <div className={cx(animacion && abierta && 'md:max-lg:grid md:max-lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:max-lg:items-center md:max-lg:gap-6')}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={suave} className="grid gap-4">
       <div>
-      {previo && <p className="mb-1 font-bold text-white/80">{previo}</p>}
-      <h1 tabIndex={enfocar ? -1 : undefined} data-foco={enfocar ? '1' : undefined}
-        className={cx('font-extrabold leading-[1.05] text-white outline-none', compacto ? 'text-[1.6rem] sm:text-4xl' : 'text-[2.1rem] sm:text-5xl', animacion && 'md:max-xl:text-4xl')}>
-        {titulo}
-      </h1>
-      {texto && <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...suave, delay: 0.2 }} className="mt-3 max-w-prose text-white/85">{texto}</motion.p>}
+        {previo && <p className="mb-1 font-semibold text-brand">{previo}</p>}
+        <h1 tabIndex={enfocar ? -1 : undefined} data-foco={enfocar ? '1' : undefined}
+          className={cx('font-bold leading-[1.1] outline-none', compacto ? 'text-[1.75rem] sm:text-4xl' : 'text-[2.1rem] sm:text-5xl')}>
+          {titulo}
+        </h1>
+        {texto && <p className="mt-2 max-w-prose text-lg text-ink-2">{texto}</p>}
       </div>
-      {animacion && abierta && <Animacion id={animacion} className="md:max-lg:mt-0" />}
-      {animacion && !abierta && (
-        <button type="button" onClick={() => setAbierta(true)} className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/30 px-4 text-sm font-bold text-white cursor-pointer hover:bg-white/10">
-          <Play className="size-4" fill="currentColor" aria-hidden="true" />Ver un ejemplo
+      {animacion && !oculta && (
+        <div className="grid gap-1">
+          <Animacion id={animacion} enHoja />
+          <button type="button" onClick={() => setOculta(true)} className="justify-self-center min-h-10 cursor-pointer px-3 text-sm font-semibold text-ink-2 underline underline-offset-4 hover:text-ink">Ocultar el video</button>
+        </div>
+      )}
+      {animacion && oculta && (
+        <button type="button" onClick={() => setOculta(false)} className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand cursor-pointer">
+          <Play className="size-4" fill="currentColor" aria-hidden="true" />Ver el video
         </button>
       )}
-      </div>
-      {children}
+      {children && <div className="hero-fondo rounded-3xl p-5 sm:p-6">{children}</div>}
     </motion.div>
   );
 }
