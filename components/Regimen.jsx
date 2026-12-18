@@ -10,6 +10,7 @@ import { ArrowLeft, BookOpen, Building2, CalendarCheck, ChartNoAxesColumnIncreas
 import Escalera from './Escalera';
 import Acordeon from './Acordeon';
 import { Opinion } from './Opinion';
+import { useMemoria } from '@/lib/memoria';
 import { Impreso } from './Impreso';
 
 const MAXIMO = Object.keys(reglas.preguntas).length; // según lo que contestes pueden ser menos
@@ -156,6 +157,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
 
 function Resultado({ r, movil, cambiar, reiniciar }) {
   const { wizard, ir, setRiesgo, perfil, llevarCuentas, aviso } = useApp();
+  const [situacion] = useMemoria('situacion', null); // vino desde «Mis ingresos»
   const final = r.explicacion[r.explicacion.length - 1];
   const motivos = r.explicacion.filter((e) => e.hecho !== 'regimen');
   useEffect(() => { document.getElementById('contenido')?.focus({ preventScroll: true }); }, []); // el lector de pantalla sigue en el resultado
@@ -227,6 +229,7 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
               <Boton variante="secundario" chico ancho={false} onClick={completar}>Completar</Boton>
             </div>
           )}
+          {situacion?.h?.fuentes?.length > 0 && <Boton variante="secundario" onClick={() => ir('situacion')}>Volver a mis ingresos</Boton>}
           <div className="grid gap-1">
             <Boton onClick={() => llevarCuentas(wizard.hechos)}>{perfil.activo && !perfil.demo ? 'Usar este régimen en mi negocio' : 'Llevar mis cuentas con Yanapa'}</Boton>
             <p className="text-center text-sm text-ink-2">{perfil.activo && !perfil.demo ? 'Tus cuentas pasan a este régimen.' : 'Te digo cuánto y cuándo pagas cada mes. Gratis.'}</p>

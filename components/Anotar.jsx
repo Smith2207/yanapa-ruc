@@ -69,7 +69,9 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
       id: f.id || Date.now() + Math.random(), tipo: f.tipo, comprobante: f.comprobante, monto: dosCifras(m), nota: f.nota.trim().slice(0, 40), fecha: f.fecha,
       ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
     };
-    perfil.actualizar((p) => guardarEn(p, e));
+    const fijo = !venta && !f.id && f.repite ? { id: Math.floor(Date.now() / 1000) * 1000, nota: e.nota || Contable.GASTOS[e.gasto] || 'Gasto fijo', monto: e.monto, comprobante: e.comprobante, dia: Number(e.fecha.slice(8)), desde: destino, ...(e.gasto ? { gasto: e.gasto } : {}) } : null;
+    perfil.actualizar((p) => ({ ...guardarEn(p, fijo ? { ...e, fijo: fijo.id } : e), ...(fijo ? { fijos: (p.fijos || []).concat(fijo) } : {}) }));
+    if (fijo) { aviso('Listo: lo anoto solo el ' + fijo.dia + ' de cada mes'); alGuardar(destino); return; }
     aviso((f.id ? 'Guardado: ' : venta ? 'Venta de ' : 'Compra de ') + exacto(e.monto) + (destino === claveMes(hoy) ? '' : ' en ' + nombreMes(destino)));
     alGuardar(destino);
   };
@@ -95,6 +97,7 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
           {f.producto && <Campo id="an-cant" etiqueta="Cuántos" inputMode="decimal" placeholder="0" value={f.cant} onChange={(e) => poner({ cant: e.target.value })} />}
         </div>
       )}
+      {!venta && !f.id && <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={!!f.repite} onChange={(e) => poner({ repite: e.target.checked })} className="size-6 accent-[var(--brand)]" />Se repite cada mes: anótalo solo</label>}
       <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={f.debe} onChange={(e) => poner({ debe: e.target.checked })} className="size-6 accent-[var(--brand)]" />{venta ? 'Todavía me lo deben' : 'Todavía lo debo'}</label>
       {error && <p className="font-bold text-danger" role="alert">{error}</p>}
       <div className={cx('grid gap-2', alCancelar && 'grid-cols-2')}>

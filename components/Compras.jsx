@@ -42,6 +42,11 @@ export default function Compras() {
           <Tarjeta titulo={f.id ? 'Corregir compra' : 'Anotar una compra'}>
             <Anotar key={f.id || 'nueva' + vez} inicial={f} alCancelar={f.id ? limpio : null} alGuardar={(k) => { limpio(); setMes(k); }} />
           </Tarjeta>
+          {perfil.fijos.length > 0 && (
+            <Tarjeta titulo="Se anotan solos">
+              <ul className="grid divide-y divide-line">{perfil.fijos.map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-2"><span className="min-w-0 leading-tight"><strong className="block truncate">{x.nota}</strong><span className="text-sm text-ink-2">{exacto(x.monto)} el {x.dia} de cada mes</span></span><Boton variante="suave" chico ancho={false} onClick={() => { if (window.confirm('¿Dejar de anotar «' + x.nota + '» cada mes? Lo ya anotado se queda.')) { perfil.actualizar((p) => ({ fijos: p.fijos.filter((y) => y.id !== x.id) })); aviso('Ya no se anota solo'); } }}>Dejar</Boton></li>)}</ul>
+            </Tarjeta>
+          )}
           <Comprobantes tipo="compra" nrus={nrus} onAgregar={(meses) => { if (!meses.includes(mes)) setMes(meses[meses.length - 1]); }} />
         </div>
         <Tarjeta>
@@ -50,7 +55,7 @@ export default function Compras() {
           <Segmentado etiqueta="Qué ver" valor={ver} onCambio={setVer} opciones={[['mes', 'Del mes'], ['debo', 'Lo que debo' + (deudas.nPagar ? ' (' + deudas.nPagar + ')' : '')]]} />
           {ver === 'mes' && perfil.estados[mes] && <Alerta tono="info">{mayuscula(nombreMes(mes))} ya está declarado. Si cambias algo, quizá debas corregirlo en SUNAT.</Alerta>}
           {ver === 'debo' && lista.length > 0 && <p>Debes en total <strong>{exacto(deudas.porPagar)}</strong></p>}
-          <Anotaciones lista={lista} vacio={ver === 'debo' ? 'No debes nada.' : 'Nada anotado en ' + nombreMes(mes) + '.'} detalle={(e) => (Contable.GASTOS[e.gasto] ? Contable.GASTOS[e.gasto] + ' · ' : '') + COMP[e.comprobante]}
+          <Anotaciones lista={lista} vacio={ver === 'debo' ? 'No debes nada.' : 'Nada anotado en ' + nombreMes(mes) + '.'} detalle={(e) => (e.fijo ? 'Se anotó solo · ' : '') + (Contable.GASTOS[e.gasto] ? Contable.GASTOS[e.gasto] + ' · ' : '') + COMP[e.comprobante]}
             onSaldar={saldar} onEditar={(e) => { setF(paraEditar(e)); window.scrollTo({ top: 0, behavior: 'smooth' }); }} onQuitar={quitar} />
           {ver === 'mes' && lista.length > 0 && <Boton variante="suave" chico ancho={false} className="min-h-11 justify-self-start" onClick={() => { bajarExcel('yanapa-compras-' + mes, [['fecha', 'Fecha'], ['comp', 'Comprobante'], ['detalle', 'Detalle'], ['gasto', 'Gasto'], ['monto', 'Total (S/)'], ['debe', 'Pendiente']], lista.slice().reverse().map((e) => ({ fecha: e.fecha, comp: e.resta ? 'Nota de crédito' : COMP[e.comprobante], detalle: e.nota, gasto: Contable.GASTOS[e.gasto] || '', monto: e.resta ? -e.monto : e.monto, debe: e.debe ? 'Por pagar' : '' }))); aviso('Archivo descargado'); }}><Download className="size-4" aria-hidden="true" />Descargar en Excel</Boton>}
         </Tarjeta>

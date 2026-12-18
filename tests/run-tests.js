@@ -453,7 +453,7 @@ RUC_PREGUNTAS.forEach((par, i) => {
 prueba('Interfaz: la página abierta y el sistema tienen cada uno su menú; guía y voz conectadas', () => {
   const app = leerTexto('components/App.jsx');
   const menu = (n) => [...app.slice(app.indexOf('const ' + n + ' = ['), app.indexOf('];', app.indexOf('const ' + n + ' = ['))).matchAll(/texto: '([^']+)'/g)].map((m) => m[1]);
-  igual([menu('PAGINA'), menu('SISTEMA')], [['Inicio', 'Mi régimen', 'Fechas', 'Preguntar'], ['Inicio', 'Ventas', 'Compras', 'Productos', 'Impuestos', 'Tu IA']]);
+  igual([menu('PAGINA'), menu('SISTEMA')], [['Inicio', 'Mis ingresos', 'Mi régimen', 'Fechas', 'Preguntar'], ['Inicio', 'Ventas', 'Compras', 'Productos', 'Impuestos', 'Tu IA']]);
   cierto((app.match(/BotonTema className/g) || []).length === 1 && !/BotonTema|ElegirTema/.test(UI.filter((x) => !/App|Tema|Inteligencia/.test(x.f)).map((x) => x.t).join('')), 'el tema se cambia en un solo lugar');
   cierto(/speechSynthesis/.test(todoUI) && /SpeechSynthesisUtterance/.test(todoUI), 'voz');
   cierto(/guia_ruc\.json/.test(leerTexto('lib/datos.js')), 'carga de la guía');
@@ -808,7 +808,7 @@ const PERFIL = {
 
 prueba('RNF-05: se guardan solo los datos del negocio; nunca preguntas, contraseñas ni Clave SOL', () => {
   const g = Copia.limpiar(PERFIL);
-  igual(Object.keys(g).sort(), ['caja', 'cuentas', 'desde', 'digito', 'docs', 'empresa', 'estados', 'hechos', 'productos', 'reducido', 'regPago', 'regimen', 'saldos', 'tareas', 'totales']);
+  igual(Object.keys(g).sort(), ['caja', 'cuentas', 'desde', 'digito', 'docs', 'empresa', 'estados', 'fijos', 'hechos', 'productos', 'reducido', 'regPago', 'regimen', 'saldos', 'tareas', 'totales']);
   cierto(!/cuánto pago|mensajes/.test(JSON.stringify(g)), 'sin preguntas');
   const con = Copia.limpiar({ ...PERFIL, claveSol: 'ABCDEF12', mensajes: ['hola'], empresa: { nombre: 'Bodega', clave: 'ABCDEF12' }, hechos: { ...PERFIL.hechos, dni: '45678912', nombre: 'Rosa' } });
   cierto(!/ABCDEF12|hola|45678912|Rosa/.test(JSON.stringify(con)), 'lo que no es del negocio se descarta');
@@ -1738,7 +1738,7 @@ prueba('Planes: son dos, y lo que aún no existe se dice', () => {
 
 console.log('\nEl sistema · vender, productos, libros y contador');
 
-const IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');
+const Ingresos = require('../lib/ingresos.js'), IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');
 const EMPRESA = { nombre: 'Tejidos Rosa', ruc: '10000000006' };
 const CHOMPA = { id: 1, nombre: 'Chompa de alpaca', precio: 118, costo: 60, stock: 10, minimo: 2 };
 const NUEVO = { cuentas: {}, docs: {}, productos: [CHOMPA, { id: 2, nombre: 'Bordado', precio: 50, stock: null }] };
@@ -1870,6 +1870,43 @@ prueba('Kárdex: cada salida y entrada del producto, con lo que quedaba después
 prueba('Copia: guarda el día en que se cobró lo fiado y con cuánto empezó la caja', () => {
   const g = Copia.limpiar({ ...PERFIL, caja: 1500, cuentas: { '2026-11': [{ id: 1, tipo: 'venta', monto: 5, comprobante: 'boleta', fecha: '2026-11-02', cobro: '2026-11-20' }, { id: 2, tipo: 'venta', monto: 5, comprobante: 'boleta', fecha: '2026-11-02', cobro: 'ayer' }] } });
   igual([g.caja, g.cuentas['2026-11'][0].cobro, g.cuentas['2026-11'][1].cobro], [1500, '2026-11-20', undefined]);
+});
+prueba('Mis ingresos: entiende la frase y reparte cada monto al ingreso que se nombró antes', () => {
+  igual(Ingresos.entender('Soy importador y también doy servicios por honorarios a una empresa, unos 3 500 al mes, y trabajo en planilla ganando 2500'), { fuentes: ['importa', 'honorarios', 'planilla'], honorarios_mes: 3500, planilla_mes: 2500, empresa_paga: true });
+  igual(Ingresos.entender('alquilo un cuarto en 600 soles'), { fuentes: ['alquiler'], alquiler_mes: 600 });
+  igual(Ingresos.entender('tengo una bodega en Desaguadero y traigo de Bolivia'), { fuentes: ['importa', 'negocio'], frontera: true });
+  igual(Ingresos.entender('hola').fuentes, []);
+});
+prueba('Mis ingresos: recibos y planilla se suman para la suspensión y el impuesto usa 7 UIT una sola vez', () => {
+  const D = require('../data/ingresos.json'), u = motor.constantes.uit, t = (r, txt) => r.conclusiones.some((c) => c.puntos.some((p) => p.replace(/\u00a0/g, ' ').includes(txt)));
+  const solo = Ingresos.evaluar({ fuentes: ['honorarios'], honorarios_mes: 3000, empresa_paga: true }, D, u);
+  cierto(t(solo, 'pide la suspensión') && t(solo, 'te retiene el 8 %'), 'solo recibos de 3 000: puede suspender');
+  const ambos = Ingresos.evaluar({ fuentes: ['honorarios', 'planilla'], honorarios_mes: 3000, planilla_mes: 2000, empresa_paga: true }, D, u);
+  cierto(t(ambos, 'Pasas el límite') && ambos.cruces.some((c) => /se suman/.test(c)), 'recibos más planilla pasan el límite');
+  cierto(t(ambos, 'S/ 1 144'), 'impuesto: (36 000 × 0,8 + 24 000 − 38 500) × 8 % = 1 144; con la escala: ' + JSON.stringify(ambos.conclusiones.find((c) => c.tipo === 'trabajo').puntos));
+  igual(Ingresos.escala(100000, u, D.trabajo.escala), 12350);
+  igual(Ingresos.escala(27500, u, D.trabajo.escala), 2200);
+});
+prueba('Mis ingresos: alquiler al 5 %, importaciones con RUC y sin Nuevo RUS, y pregunta lo que falta', () => {
+  const D = require('../data/ingresos.json'), u = motor.constantes.uit, txt = (r) => JSON.stringify(r).replace(/\\u00a0|\u00a0/g, ' ');
+  cierto(/pagas el 5 % de lo que cobras: S\/ 30 de S\/ 600/.test(txt(Ingresos.evaluar({ fuentes: ['alquiler'], alquiler_mes: 600 }, D, u))), 'alquiler');
+  igual(Ingresos.evaluar({ fuentes: [] }, D, u).pregunta.id, 'fuentes');
+  igual(Ingresos.evaluar({ fuentes: ['honorarios'] }, D, u).pregunta.id, 'honorarios_mes');
+  igual(Ingresos.evaluar({ fuentes: ['importa'] }, D, u).pregunta.id, 'importa_veces');
+  const imp = Ingresos.evaluar({ fuentes: ['importa'], importa_veces: 'seguido', frontera: false, negocio: { regimen: 'NRUS', nombre: 'Nuevo RUS' } }, D, u);
+  cierto(imp.cruces.some((c) => /no puedes estar en el Nuevo RUS/.test(c)) && /el Nuevo RUS no permite importar/.test(txt(imp)), 'importar saca del Nuevo RUS');
+  cierto(Ingresos.evaluar({ fuentes: ['importa'], importa_veces: 'seguido', frontera: true }, D, u).cruces.some((c) => /US\$ 500/.test(c)), 'en frontera, hasta US$ 500');
+  cierto(Ingresos.evaluar({ fuentes: ['importa'], importa_veces: 'pocas' }, D, u).pregunta === null, 'ocasional: no pide más');
+  cierto(Object.values(D.fuentes).every((f) => /^https:\/\/(www\.)?(sunat|gob|orientacion|personas\.sunat)/.test(f.url) || /sunat\.gob\.pe|gob\.pe/.test(f.url)), 'cada fuente es de SUNAT o gob.pe');
+});
+prueba('Contador automático: los gastos fijos se anotan solos el día que toca, una vez por mes', () => {
+  const f = { id: 9000, nota: 'Alquiler', monto: 450, gasto: 'local', comprobante: 'ninguno', dia: 31, desde: '2026-10' };
+  const l = Contable.fijosPendientes([f], { '2026-11': [{ id: 1, tipo: 'compra', monto: 450, fijo: 9000 }] }, '2026-12-16');
+  igual(l.map((x) => [x.mes, x.entrada.fecha, x.entrada.fijo]), [['2026-10', '2026-10-31', 9000]], 'noviembre ya estaba y el 31 de diciembre aún no llega');
+  igual(Contable.fijosPendientes([{ ...f, dia: 30, desde: '2027-02' }], {}, '2027-03-31').map((x) => x.entrada.fecha), ['2027-02-28', '2027-03-30'], 'en febrero va el último día');
+  const g = Copia.limpiar({ ...PERFIL, fijos: [f, { ...f, id: 'x' }, { ...f, dia: 40 }, { ...f, monto: 0 }], cuentas: { '2026-10': [l[0].entrada] } });
+  igual([g.fijos.length, g.cuentas['2026-10'][0].fijo], [1, 9000], 'se guarda y no se repite al volver a abrir');
+  igual(Contable.fijosPendientes(g.fijos, g.cuentas, '2026-10-31'), []);
 });
 prueba('Nada de prueba se confunde con algo de verdad', () => {
   const v = leerTexto('components/Vender.jsx'), e = leerTexto('components/EnvioSunat.jsx');

@@ -1,0 +1,19 @@
+{
+  "actualizado": "2026-12-17",
+  "cuarta": { "retencion_tasa": 8, "retencion_desde": 1500, "suspension_mes": 4010, "suspension_anio": 48125, "deduccion_pct": 20, "deduccion_tope_uit": 24, "form_suspension": "1609", "form_pago": "616" },
+  "trabajo": { "deduccion_uit": 7, "adicional_uit": 3, "escala": [[5, 8], [20, 14], [35, 17], [45, 20], [null, 30]] },
+  "primera": { "tasa": 5, "form": "1683" },
+  "importa": { "igv": 16, "ipm": 2, "sin_ruc_fob": 1000, "sin_ruc_veces": 3, "una_vez_fob": 3000, "nrus_frontera_mes": 500 },
+  "fuentes": {
+    "cuarta": { "texto": "SUNAT: trabajador independiente, declaración y pago", "url": "https://personas.sunat.gob.pe/trabajador-independiente/declaracion-pago" },
+    "suspension": { "texto": "SUNAT: Resolución de Superintendencia N.° 000390-2025/SUNAT", "url": "https://www.sunat.gob.pe/legislacion/superin/2025/000390-2025.pdf" },
+    "deducciones": { "texto": "Ley del Impuesto a la Renta, artículos 45 y 46 (SUNAT)", "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf" },
+    "escala": { "texto": "Ley del Impuesto a la Renta, artículo 53 (SUNAT)", "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capviii.pdf" },
+    "quinta": { "texto": "Ley del Impuesto a la Renta, artículo 75: retención de quinta categoría (SUNAT)", "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capx.pdf" },
+    "primera": { "texto": "gob.pe: declarar y pagar la renta de primera categoría", "url": "https://www.gob.pe/1161" },
+    "importa": { "texto": "gob.pe: importación para el consumo", "url": "https://www.gob.pe/1082-importacion-para-el-consumo" },
+    "importa_tributos": { "texto": "SUNAT: tributos de la importación", "url": "https://www.sunat.gob.pe/orientacionaduanera/despsimpimportacion/pagos.html" },
+    "importa_percepcion": { "texto": "SUNAT: régimen de percepciones en importaciones", "url": "https://orientacion.sunat.gob.pe/3465-01-regimen-de-percepciones-importaciones" },
+    "nrus_aduana": { "texto": "Nuevo RUS, artículo 3.2 c) (SUNAT)", "url": "https://www.sunat.gob.pe/legislacion/rus/rus.pdf" }
+  }
+}

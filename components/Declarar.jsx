@@ -15,7 +15,7 @@ import { Impreso } from './Impreso';
 import Anual from './Anual';
 import EnvioSunat from './EnvioSunat';
 import { Historial } from './Meses';
-import { CalendarDays, Check, Copy, ExternalLink, Gauge } from 'lucide-react';
+import { CalendarDays, Layers, Check, Copy, ExternalLink, Gauge } from 'lucide-react';
 
 const FUENTES_REG = { NRUS: ['nrus_pagina'], RER: ['rer_pago', 'tributos'], RMT: ['rmt_pago', 'tributo_rmt'], RG: ['rg', 'tributos'] };
 const fuentesDe = (reg, reducido) => FUENTES_REG[reg].concat(reducido && reg !== 'NRUS' ? ['igv_reducido'] : []).map((f) => reglas.fuentes[f]);
@@ -45,6 +45,7 @@ export default function Declarar() {
           <EnvioSunat negocio={x.negocio} mes={mes} periodo={periodo} hoy={x.hoy} />
           <Historial negocio={x.negocio} anio={x.hoy.slice(0, 4)} onElegir={(k) => { setPeriodo(k); irADeclaracion(); }} />
           <Anual negocio={x.negocio} />
+          <Enlace Icono={Layers} titulo="Mis otros ingresos" detalle="Recibos, planilla, alquiler o importaciones" onClick={() => ir('situacion')} />
           <Enlace Icono={CalendarDays} titulo="Mis fechas" detalle="Todo el año" onClick={() => ir('fechas')} />
           {x.negocio.reg !== 'RG' && <Enlace Icono={Gauge} titulo="Mi límite" detalle="Cuánto me falta para cambiar de régimen" onClick={() => ir('riesgo')} />}
         </div>

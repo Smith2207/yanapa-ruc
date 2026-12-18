@@ -98,6 +98,7 @@ export default function Panel() {
         </div>
 
         <div className="grid min-w-0 grid-cols-1 gap-5">
+          <Automatico negocio={negocio} este={este} mesToca={mesToca} e={e} />
           <Tarjeta titulo="Para revisar">
             {avisos.length ? (
               <ul className="grid divide-y divide-line">
@@ -136,6 +137,34 @@ export default function Panel() {
         </div>
       </Lista>
     </div>
+  );
+}
+
+// El piloto automático: lo que el contador hizo solo este mes, sin que la persona lo pida
+function Automatico({ negocio, este, mesToca, e }) {
+  const { perfil, nube, ir } = useApp();
+  const [, setDeclara] = useMemoria('contador:declara', null);
+  const l = perfil.cuentas[este] || [], docs = (perfil.docs[este] || []).filter((d) => !d.anulado);
+  const fijos = l.filter((x) => x.fijo), clasificadas = l.filter((x) => x.tipo === 'compra' && x.gasto && !x.fijo).length;
+  const hecho = [
+    e.total != null && e.tipo !== 'pagada' && ['Preparé tu declaración de ' + nombreMes(mesToca) + ': ' + soles(e.total) + '.', 'Revisar', () => { setDeclara(mesToca); ir('declarar'); }],
+    e.tipo === 'pagada' && [mayuscula(nombreMes(mesToca)) + ' ya está declarado. Sigo con ' + nombreMes(este) + '.'],
+    ...fijos.map((x) => ['Anoté solo «' + x.nota + '»: ' + soles(x.monto) + ', el ' + Number(x.fecha.slice(8)) + '.']),
+    docs.length > 0 && ['Numeré y anoté ' + (docs.length === 1 ? '1 boleta o factura' : docs.length + ' boletas y facturas') + ' de ' + nombreMes(este) + '.'],
+    clasificadas > 0 && ['Ordené ' + (clasificadas === 1 ? '1 compra' : clasificadas + ' compras') + ' por tipo de gasto.'],
+    nube.cuenta?.avisos ? ['Te escribo por correo antes de cada fecha.'] : nube.cuenta ? ['Puedo avisarte por correo antes de cada fecha.', 'Activar', () => ir('cuenta')] : null
+  ].filter(Boolean);
+  return (
+    <Tarjeta titulo="Tu contador hizo esto solo">
+      {hecho.length ? (
+        <ul className="grid gap-3">
+          {hecho.map(([t, accion, hacer]) => (
+            <li key={t} className="flex gap-3"><CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" /><span className="grid justify-items-start gap-1"><span>{t}</span>{accion && <button type="button" onClick={hacer} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">{accion}</button>}</span></li>
+          ))}
+        </ul>
+      ) : <p className="text-ink-2">Cuando vendas o anotes, aquí te cuento lo que hice solo: tu declaración, tus gastos fijos y tus comprobantes.</p>}
+      {!perfil.fijos.length && <button type="button" onClick={() => ir('compras')} className="min-h-9 justify-self-start cursor-pointer text-sm font-bold text-brand underline underline-offset-4">¿Pagas alquiler o luz cada mes? Lo anoto solo</button>}
+    </Tarjeta>
   );
 }
 

@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LayoutGroup, MotionConfig, motion } from 'motion/react';
-import { BrainCircuit, CalendarDays, FileCheck2, House, MessageCircle, MessageCircleQuestion, Package, ReceiptText, Scale, ShoppingBag, WifiOff } from 'lucide-react';
+import { BrainCircuit, CalendarDays, Layers, FileCheck2, House, MessageCircle, MessageCircleQuestion, Package, ReceiptText, Scale, ShoppingBag, WifiOff } from 'lucide-react';
 import { AppCtx, Avisos, Hoja, Saltar, cx, resorte } from './ui';
 import Portada from './Portada';
 import Regimen from './Regimen';
+import Situacion from './Situacion';
 import Riesgo from './Riesgo';
 import Fechas from './Fechas';
 import Preguntar from './Preguntar';
@@ -29,6 +30,7 @@ import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
 import { fechaCorta, hoyISO } from '@/lib/util';
 import { ejemplo } from '@/lib/ejemplo';
+import Contable from '@/lib/contable';
 import { usePerfil } from '@/lib/perfil';
 import { useMemoria } from '@/lib/memoria';
 import { useNube } from '@/lib/nube';
@@ -37,6 +39,7 @@ import Voz from '@/lib/voz';
 // La página abierta a todos y el sistema son dos lugares distintos, cada uno con su menú
 const PAGINA = [
   { id: 'inicio', texto: 'Inicio', Icono: House },
+  { id: 'situacion', texto: 'Mis ingresos', Icono: Layers },
   { id: 'regimen', texto: 'Mi régimen', Icono: Scale },
   { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
   { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion }
@@ -50,12 +53,13 @@ const SISTEMA = [
   { id: 'ia', texto: 'Tu IA', Icono: BrainCircuit }
 ];
 const DEL_NEGOCIO = { contador: Panel, ventas: Ventas, vender: Vender, compras: Compras, productos: Productos, declarar: Declarar, reportes: Reportes, ia: TuIA };
-const SUELTAS = { inicio: Portada, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiCuenta, asesor: Asesor };
+const SUELTAS = { inicio: Portada, situacion: Situacion, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiCuenta, asesor: Asesor };
 const VISTAS = Object.keys(SUELTAS).concat(Object.keys(DEL_NEGOCIO));
 // Qué botón del menú se marca en las pantallas que no están en él
 const PADRE = { riesgo: 'regimen', planes: 'inicio' };
-const PADRE_NEGOCIO = { vender: 'ventas', reportes: 'contador', fechas: 'declarar', riesgo: 'declarar', regimen: 'declarar' };
+const PADRE_NEGOCIO = { vender: 'ventas', reportes: 'contador', fechas: 'declarar', riesgo: 'declarar', regimen: 'declarar', situacion: 'declarar' };
 
+const PIE = 'justify-self-start cursor-pointer text-left font-semibold text-brand underline underline-offset-[3px]';
 const REDONDO = 'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink cursor-pointer hover:text-brand transition-colors';
 const VACIO = { hechos: {}, orden: [], dir: 1 }; // el cuestionario sin contestar
 
@@ -210,6 +214,15 @@ export default function App() {
   }, [anotar, mostrar, fijarWizard]);
   const alSalirCuenta = useCallback(() => { camino.pasos = [VACIO]; camino.paso = 0; respuestas.current = VACIO; fijarWizard(VACIO); }, [fijarWizard]);
   const nube = useNube(perfil, { alAbrir: alAbrirCuenta, alSalir: alSalirCuenta });
+  // El contador automático: al abrir la app, anota los gastos fijos que ya tocaron
+  const [, setAuto] = useMemoria('auto:fijos', []);
+  useEffect(() => {
+    if (!listo || !perfil.activo || !perfil.fijos?.length) return;
+    const l = Contable.fijosPendientes(perfil.fijos, perfil.cuentas, hoyISO());
+    if (!l.length) return;
+    perfil.actualizar((p) => { const c = { ...p.cuentas }; l.forEach((x) => { c[x.mes] = (c[x.mes] || []).concat(x.entrada); }); return { cuentas: c }; });
+    setAuto((a) => a.concat(l.map((x) => x.entrada)));
+  }, [listo, perfil.activo, perfil.fijos, perfil.cuentas]);
   useEffect(() => { if (nube.otro && !hojaAbierta.current) abrir('elegir'); }, [nube.otro, abrir]);
 
   // Del cuestionario al sistema: si ya tiene su negocio, cambia su régimen; si no, sigue con sus datos
@@ -271,20 +284,32 @@ export default function App() {
           )}
         </main>
 
-        <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
-          <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-          {!enNegocio && (
-            <>
-              <p className="text-sm">Nunca pedimos tu Clave SOL. Tus preguntas no se guardan; si votas «¿Te sirvió?», solo se guarda sí o no. Los datos de tu negocio salen de tu dispositivo solo si creas una cuenta.</p>
-              <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm"><button type="button" onClick={() => ir('planes')} className="cursor-pointer font-semibold text-brand underline underline-offset-[3px]">Planes</button><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
-              {listo && instalar.evento && (
-                <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
-                  onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>
-                  Instalar Yanapa RUC en este dispositivo
-                </button>
-              )}
-              {listo && instalar.ios && <p className="text-sm">En iPhone o iPad: toca Compartir y luego “Agregar a inicio” para instalarla.</p>}
-            </>
+        <footer className="no-imprimir mt-6 border-t border-line pb-32 lg:pb-10">
+          {enNegocio ? (
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-sm text-ink-2">
+              <p><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
+              <p className="flex flex-wrap gap-x-5"><Link href="/ia">Cómo decide Yanapa</Link><button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button></p>
+            </div>
+          ) : (
+            <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 text-sm text-ink-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)]">
+              <div className="grid content-start gap-3">
+                <p className="font-display text-lg font-extrabold text-ink">Yanapa <span className="text-brand">RUC</span></p>
+                <p><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
+                <p>Nunca pedimos tu Clave SOL. Tus preguntas no se guardan; si votas «¿Te sirvió?», solo se guarda sí o no. Los datos de tu negocio salen de tu dispositivo solo si creas una cuenta.</p>
+              </div>
+              <nav aria-label="Ayuda gratis" className="grid content-start gap-2">
+                <p className="font-bold text-ink">Ayuda gratis</p>
+                {[['situacion', 'Mis ingresos'], ['regimen', 'Qué régimen me toca'], ['fechas', 'Cuándo pago'], ['preguntar', 'Tengo una pregunta']].map(([v, t]) => <button key={v} type="button" onClick={() => ir(v)} className={PIE}>{t}</button>)}
+              </nav>
+              <nav aria-label="El sistema" className="grid content-start gap-2">
+                <p className="font-bold text-ink">Tu negocio</p>
+                <button type="button" onClick={() => ir(nube.cuenta ? 'empezar' : 'crear')} className={PIE}>{nube.cuenta ? 'Registrar mi negocio' : 'Crear mi cuenta'}</button>
+                <button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button>
+                <Link href="/ia" className="justify-self-start">Mira cómo decide Yanapa, paso a paso</Link>
+                {listo && instalar.evento && <button type="button" className={PIE} onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>Instalar Yanapa RUC en este dispositivo</button>}
+                {listo && instalar.ios && <p>En iPhone o iPad: toca Compartir y luego «Agregar a inicio» para instalarla.</p>}
+              </nav>
+            </div>
           )}
         </footer>
 

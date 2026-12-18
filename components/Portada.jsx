@@ -1,11 +1,12 @@
 'use client';
 // La página de entrada: en qué ayuda Yanapa, gratis y sin cuenta. Después, el sistema para quien quiera llevar sus cuentas.
 import Link from 'next/link';
-import { BrainCircuit, CalendarDays, ChevronRight, Dna, Gauge, GitBranch, Users, MessageCircleQuestion, Network, NotebookPen, Package, ReceiptText, Scale, TrendingUp } from 'lucide-react';
+import { BrainCircuit, CalendarDays, Layers, ChevronRight, Dna, Gauge, GitBranch, Users, MessageCircleQuestion, Network, NotebookPen, Package, ReceiptText, Scale, TrendingUp } from 'lucide-react';
 import { Boton, cx, useApp } from './ui';
 import { Tarjetas } from './Planes';
 
 const AYUDAS = [
+  ['situacion', Layers, 'Tengo varios ingresos', 'Negocio, recibos, planilla, alquiler o importaciones.'],
   ['regimen', Scale, '¿Qué régimen me toca?', 'Unas preguntas y te digo cuál, y por qué.'],
   ['fechas', CalendarDays, '¿Cuándo pago?', 'Con el último número de tu RUC.'],
   ['preguntar', MessageCircleQuestion, 'Tengo una pregunta', 'Te contesto con lo que dice SUNAT.']
@@ -53,7 +54,7 @@ export default function Portada() {
           <h1 id="po-titulo" className="text-[2.1rem] font-extrabold leading-[1.05] sm:text-5xl">SUNAT, explicada para tu negocio</h1>
           <p className="text-lg text-ink-2">Ayuda gratis para emprendedores de Puno. Sin cuenta y sin palabras difíciles.</p>
         </div>
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {AYUDAS.map(([vista, I, t, d], i) => (
             <li key={vista} className="grid">
               <button type="button" onClick={() => ir(vista)} className={cx('group flex min-h-24 cursor-pointer items-center gap-4 rounded-3xl border-2 p-5 text-left transition-colors md:grid md:content-start md:justify-items-start', i ? 'border-line bg-surface hover:border-brand/60' : 'border-brand bg-brand text-brand-ink hover:bg-brand-2')}>
