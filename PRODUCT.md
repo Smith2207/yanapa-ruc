@@ -20,14 +20,17 @@ Cada respuesta se puede seguir hasta la norma: un sistema experto y lógica difu
 - `/ia`: proyector o laptop en clase, y celular del que pregunta. Debe funcionar sin internet.
 
 ## Capabilities and Constraints
-- Nunca pide DNI ni RUC completo ni Clave SOL. No guarda preguntas.
-- El correo se guarda solo si la persona pide avisos (y lo confirma) o abre una cuenta. La cuenta es opcional: se entra con correo y contraseña, y guarda el negocio (datos y montos), la cartera y el logo del asesor. Sin cuenta, los montos no salen del dispositivo.
-- Prepara la declaración del mes, pero no la presenta: eso lo hace la persona en SUNAT con su Clave SOL.
-- El aviso por correo lleva el monto a pagar si la persona tiene cuenta y pidió avisos.
-- El perfil se guarda solo en el dispositivo y solo si la persona marca «Recordar».
-- La copia de seguridad es un archivo que la persona guarda donde quiera. Yanapa no la recibe.
+Dos lugares, cada uno con su menú:
+- **La página, gratis y sin cuenta:** Inicio, Mi régimen, Fechas y Preguntar. No pide RUC ni DNI: solo el último número, para las fechas.
+- **El sistema, con cuenta:** Inicio, Ventas, Compras, Productos e Impuestos, más «Tu contador» y «Tu cuenta» arriba. «Mirar un ejemplo» lo abre con datos inventados que nunca se guardan.
+
+- Nunca pide ni guarda la Clave SOL. No guarda preguntas.
+- La cuenta se crea confirmando el correo con un enlace, o con Google. Guarda nombre, correo, celular y foto (si los pone), y su negocio: RUC, clientes, productos, ventas, compras e impuestos.
+- Sin cuenta, los datos del negocio no salen del dispositivo, y ahí se guardan solo si la persona marca «Recordar».
+- Boletas y facturas: **de prueba**. Se ven, se imprimen y se anotan, pero no se envían a SUNAT. Siempre lo dicen, en pantalla, en papel y al compartir.
+- Prepara la declaración del mes, pero no la presenta. «Que se presente sola» es una simulación: no se conecta con SUNAT ni marca el mes como declarado.
+- «Tu contador» anota solo con un sí de la persona. Aprende de sus anotaciones, en su dispositivo. No es un modelo que redacta.
 - Los textos con datos de la persona solo los lee una voz instalada en el dispositivo.
-- Lo único que sale del dispositivo es el voto «¿Te sirvió?», al tocarlo: día, qué respuesta y sí o no.
 - Ningún monto, tasa ni fecha sin fuente oficial. Las reglas viven en `data/reglas.json` con su norma.
 - Términos: Nuevo RUS, RER, RMT, Régimen General, comprobante, período, UIT.
 - Pendiente: entrevistas a 5 emprendedores (RNF-03). No inventar sus resultados.
@@ -41,7 +44,7 @@ Nombre Yanapa RUC («yanapa» es ayuda en quechua y aimara). Logo de escalones. 
 - No hay testimonios ni cifras de usuarios: no mostrarlos hasta tenerlos.
 
 ## Product Principles
-1. La orientación básica es gratis y completa; Mi negocio es un complemento.
+1. La ayuda es gratis y completa; el contador virtual es aparte, para quien lo quiera.
 2. Mostrar la regla antes que pedir confianza.
 3. Decir «no sé» antes que adivinar.
 4. Menos texto: una idea por pantalla.

@@ -1,31 +1,11 @@
 'use client';
-// Las tareas del mes y la lista de meses declarados, cerradas hasta que se necesitan.
+// Los meses declarados y cuánto va del límite del año, cerrados hasta que se necesitan.
 import { motion } from 'motion/react';
-import { RELATOS, Y, cronograma, motor } from '@/lib/datos';
-import { descargar, fechaSinAnio, hoyISO, mayuscula, nombreMes, nombrePeriodo, soles } from '@/lib/util';
-import { Alerta, Boton, Casilla, Chip, Escuchar, Fuente, cx, suave, useApp } from './ui';
+import { Y, motor } from '@/lib/datos';
+import { descargar, hoyISO, mayuscula, nombrePeriodo, soles } from '@/lib/util';
+import { Alerta, Boton, Chip, cx, suave, useApp } from './ui';
 import Acordeon from './Acordeon';
-import { CalendarCheck, Check, ListChecks } from 'lucide-react';
-
-export function Tareas({ reg, mes, fecha }) {
-  const { perfil } = useApp();
-  const sire = motor.plazoSire(mes, fecha && reg !== 'NRUS' ? cronograma.fechaRegistros(perfil.digito, mes) : null, hoyISO());
-  const t = motor.tareas(reg, fecha ? fechaSinAnio(fecha) : null, sire.texto, motor.tasaIgv(perfil.reducido, mes));
-  const marcadas = perfil.tareas[mes] || [];
-  const cerrada = (i) => !!perfil.estados[mes] && t.cierre[i]; // al pagar el mes, las de declarar quedan hechas
-  const hecha = (i) => cerrada(i) || marcadas.includes(t.ids[i]);
-  const n = t.ids.filter((_, i) => hecha(i)).length;
-  return (
-    <Acordeon Icono={ListChecks} titulo={'Tareas de ' + nombreMes(mes)} detalle={n === t.ids.length ? 'Todas hechas' : n + ' de ' + t.ids.length + ' hechas'}>
-      <div className="grid gap-2">
-        {t.items.map((x, i) => (
-          <Casilla key={t.ids[i]} checked={hecha(i)} disabled={cerrada(i)} onChange={(v) => perfil.delMes('tareas', mes, (l) => { const s = (l || []).filter((k) => k !== t.ids[i]).concat(v ? [t.ids[i]] : []); return s.length ? s : null; })}>{x}</Casilla>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-2"><Fuente fuente={t.fuente} /><Escuchar texto={() => RELATOS.tareas({ mes: nombreMes(mes), pendientes: t.items.filter((_, i) => !hecha(i)) })} /></div>
-    </Acordeon>
-  );
-}
+import { CalendarCheck, Check } from 'lucide-react';
 
 const COLUMNAS = [
   { clave: 'mes', titulo: 'Mes' }, { clave: 'ventas', titulo: 'Ventas (S/)' }, { clave: 'compras', titulo: 'Compras (S/)' },

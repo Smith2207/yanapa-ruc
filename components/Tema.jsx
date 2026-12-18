@@ -3,7 +3,6 @@
 import { useEffect } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { ANTES_DE_PINTAR, aplicar, elegirTema, useTema } from '@/lib/tema';
-import { Segmentado } from './ui';
 
 export function Tema() {
   useEffect(() => {
@@ -21,8 +20,4 @@ export function BotonTema({ className }) {
   const oscuro = useTema().visible === 'oscuro', Icono = oscuro ? Sun : Moon;
   const texto = oscuro ? 'Usar tema claro' : 'Usar tema oscuro';
   return <button type="button" onClick={() => elegirTema(oscuro ? 'claro' : 'oscuro')} aria-label={texto} title={texto} className={className}><Icono className="size-5" aria-hidden="true" /></button>;
-}
-
-export function ElegirTema() {
-  return <Segmentado etiqueta="Tema" valor={useTema().elegido} onCambio={elegirTema} opciones={[['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Automático']]} />;
 }

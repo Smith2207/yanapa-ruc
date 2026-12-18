@@ -5,10 +5,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AVISOS, PAPEL, Y, cronograma, motor } from '@/lib/datos';
 import { cuando, descargar, fechaLarga, hoyISO, numero } from '@/lib/util';
 import { useMemoria } from '@/lib/memoria';
-import { Boton, Campo, Casilla, Chip, Lista, Segmentado, Selector, Tarjeta, resorte, useApp } from './ui';
+import { Boton, Campo, Casilla, Chip, Enlace, Lista, Segmentado, Selector, Tarjeta, resorte, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
 import { Impreso } from './Impreso';
-import { Entrar, Guardado } from './Cuenta';
+import { Guardado } from './Cuenta';
 import Acordeon from './Acordeon';
 import { useCartera } from '@/lib/nube';
 import { ArrowLeft, KeyRound } from 'lucide-react';
@@ -105,10 +105,10 @@ export default function Asesor() {
         <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver</Boton>
         {conCuenta ? (
           <Tarjeta>
-            <div className="flex flex-wrap items-center justify-between gap-2"><Guardado estado={guardado} /><Boton variante="fantasma" chico ancho={false} onClick={() => abrir('cuenta')}>Tu cuenta</Boton></div>
+            <div className="flex flex-wrap items-center justify-between gap-2"><Guardado estado={guardado} /><Boton variante="fantasma" chico ancho={false} onClick={() => ir('cuenta')}>Tu cuenta</Boton></div>
             <Casilla plana checked={conCuenta.avisar} onChange={(avisar) => setCuenta((c) => ({ ...c, avisar }))}>Avísame por correo cuando un cliente está por vencer</Casilla>
           </Tarjeta>
-        ) : conCuenta === null && <Acordeon Icono={KeyRound} titulo="Guardar mi cartera" detalle="Con tu correo y contraseña"><Entrar pre="as" /></Acordeon>}
+        ) : conCuenta === null && <Enlace Icono={KeyRound} titulo="Guardar mi cartera" detalle="Crea tu cuenta gratis" onClick={() => ir('crear')} />}
         {listos.length > 1 && (
           <Tarjeta titulo={listos.length + ' de ' + negocios.length + ' evaluados'}>
             {/* Solo los grupos que tienen alguno: una fila de ceros no dice nada */}

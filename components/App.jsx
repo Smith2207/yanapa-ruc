@@ -3,50 +3,58 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LayoutGroup, MotionConfig, motion } from 'motion/react';
-import { CalendarDays, ChartNoAxesColumnIncreasing, FileCheck2, Gauge, House, MessageCircleQuestion, NotebookPen, Store, WifiOff } from 'lucide-react';
+import { BrainCircuit, CalendarDays, FileCheck2, House, MessageCircle, MessageCircleQuestion, Package, ReceiptText, Scale, ShoppingBag, WifiOff } from 'lucide-react';
 import { AppCtx, Avisos, Hoja, Saltar, cx, resorte } from './ui';
+import Portada from './Portada';
 import Regimen from './Regimen';
 import Riesgo from './Riesgo';
 import Fechas from './Fechas';
 import Preguntar from './Preguntar';
-import Contador from './Contador';
+import Planes from './Planes';
+import Acceso from './Entrar';
+import Empezar from './Empezar';
+import MiCuenta, { Elegir, Retrato } from './Cuenta';
 import Panel from './Panel';
-import Registro from './Registro';
+import Ventas from './Ventas';
+import Vender, { Comprobante } from './Vender';
+import Compras from './Compras';
+import Productos, { Kardex } from './Productos';
 import Declarar from './Declarar';
-import Ajustes from './Ajustes';
+import Reportes from './Reportes';
+import TuIA from './TuIA';
 import Asesor from './Asesor';
-import { PlanesContenido } from './Planes';
-import { Acceso, HojaCuenta } from './Cuenta';
 import { BotonTema } from './Tema';
 import { Logo } from './Logo';
 import { DetalleRegimen, Guia } from './Hojas';
 import { motor, reglas } from '@/lib/datos';
-import { fechaCorta } from '@/lib/util';
+import { fechaCorta, hoyISO } from '@/lib/util';
+import { ejemplo } from '@/lib/ejemplo';
 import { usePerfil } from '@/lib/perfil';
 import { useMemoria } from '@/lib/memoria';
 import { useNube } from '@/lib/nube';
 import Voz from '@/lib/voz';
 
-// Dos menús: para quien recién averigua qué le toca, y para quien ya lleva su negocio aquí
-const PESTANAS = [
-  { id: 'regimen', texto: 'Mi régimen', Icono: ChartNoAxesColumnIncreasing },
-  { id: 'riesgo', texto: 'Límite', Icono: Gauge },
-  { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
-  { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion },
-  { id: 'contador', texto: 'Mi negocio', Icono: Store }
-];
-const DEL_NEGOCIO = [
-  { id: 'contador', texto: 'Inicio', Icono: House },
-  { id: 'registro', texto: 'Ventas', largo: 'Ventas y compras', Icono: NotebookPen },
-  { id: 'declarar', texto: 'Declarar', Icono: FileCheck2 },
+// La página abierta a todos y el sistema son dos lugares distintos, cada uno con su menú
+const PAGINA = [
+  { id: 'inicio', texto: 'Inicio', Icono: House },
+  { id: 'regimen', texto: 'Mi régimen', Icono: Scale },
   { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
   { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion }
 ];
-const NECESITA_NEGOCIO = { contador: Panel, registro: Registro, declarar: Declarar, ajustes: Ajustes };
-const SUELTAS = { regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, entrar: Acceso };
-const VISTAS = Object.keys(SUELTAS).concat(Object.keys(NECESITA_NEGOCIO)).concat(['asesor']);
-const PADRE = { asesor: 'contador', ajustes: 'contador', registro: 'contador', declarar: 'contador' };
-const PADRE_NEGOCIO = { asesor: 'contador', ajustes: 'contador', regimen: 'contador', riesgo: 'contador' };
+const SISTEMA = [
+  { id: 'contador', texto: 'Inicio', Icono: House },
+  { id: 'ventas', texto: 'Ventas', Icono: ReceiptText },
+  { id: 'compras', texto: 'Compras', Icono: ShoppingBag },
+  { id: 'productos', texto: 'Productos', Icono: Package },
+  { id: 'declarar', texto: 'Impuestos', Icono: FileCheck2 },
+  { id: 'ia', texto: 'Tu IA', Icono: BrainCircuit }
+];
+const DEL_NEGOCIO = { contador: Panel, ventas: Ventas, vender: Vender, compras: Compras, productos: Productos, declarar: Declarar, reportes: Reportes, ia: TuIA };
+const SUELTAS = { inicio: Portada, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiCuenta, asesor: Asesor };
+const VISTAS = Object.keys(SUELTAS).concat(Object.keys(DEL_NEGOCIO));
+// Qué botón del menú se marca en las pantallas que no están en él
+const PADRE = { riesgo: 'regimen', planes: 'inicio' };
+const PADRE_NEGOCIO = { vender: 'ventas', reportes: 'contador', fechas: 'declarar', riesgo: 'declarar', regimen: 'declarar' };
 
 const REDONDO = 'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink cursor-pointer hover:text-brand transition-colors';
 const VACIO = { hechos: {}, orden: [], dir: 1 }; // el cuestionario sin contestar
@@ -66,7 +74,7 @@ function Esqueleto() {
 
 export default function App() {
   const [listo, setListo] = useMemoria('listo', false);
-  const [vista, setVista] = useMemoria('vista', 'regimen');
+  const [vista, setVista] = useMemoria('vista', 'inicio');
   const [voz, setVoz] = useMemoria('voz', true);
   const [tocado, setTocado] = useMemoria('tocado', false);
   const regresa = useRef(listo); // la app ya estaba abierta: vuelve de «Cómo decide Yanapa»
@@ -109,7 +117,7 @@ export default function App() {
 
   // Muestra lo que dice el historial: la hoja abierta se cierra, y vuelven la pregunta y la pantalla de ese paso
   const volver = useCallback(() => {
-    const v = location.hash.slice(1) || 'regimen', n = history.state?.paso ?? 0;
+    const v = location.hash.slice(1) || 'inicio', n = history.state?.paso ?? 0;
     hojaAbierta.current = false;
     setHoja(null);
     if (n !== camino.paso && camino.pasos[n]) { camino.paso = n; respuestas.current = camino.pasos[n]; fijarWizard({ ...camino.pasos[n], dir: -1 }); }
@@ -194,35 +202,31 @@ export default function App() {
       camino.pasos[camino.paso] = respuestas.current = w;
       fijarWizard(w);
     }
-    if (actual.current === 'entrar') return; // esa pantalla ya sabe a dónde seguir
-    if (manual ? hojaAbierta.current : sinEmpezar && actual.current === 'regimen' && !location.hash) {
+    if (['entrar', 'crear', 'cuenta'].includes(actual.current)) return; // esas pantallas ya saben a dónde seguir
+    if (manual ? hojaAbierta.current : sinEmpezar && actual.current === 'inicio' && !location.hash) {
       anotar('replaceState', 'contador');
       mostrar('contador');
     }
   }, [anotar, mostrar, fijarWizard]);
   const alSalirCuenta = useCallback(() => { camino.pasos = [VACIO]; camino.paso = 0; respuestas.current = VACIO; fijarWizard(VACIO); }, [fijarWizard]);
   const nube = useNube(perfil, { alAbrir: alAbrirCuenta, alSalir: alSalirCuenta });
-  useEffect(() => { if (nube.otro && !hojaAbierta.current) abrir('cuenta'); }, [nube.otro, abrir]);
+  useEffect(() => { if (nube.otro && !hojaAbierta.current) abrir('elegir'); }, [nube.otro, abrir]);
 
-  const activarContador = useCallback((hechos) => {
-    const r = motor.evaluar(hechos);
-    if (r.estado !== 'completo') { ir('regimen'); return; }
-    perfil.activar(hechos, r);
-    ir('contador');
-  }, [perfil, ir]);
+  // Del cuestionario al sistema: si ya tiene su negocio, cambia su régimen; si no, sigue con sus datos
+  const llevarCuentas = useCallback((hechos) => {
+    if (perfil.activo && !perfil.demo) { perfil.activar({ hechos, regimen: null }); aviso('Tu régimen cambió'); ir('contador'); } else ir(nube.cuenta ? 'empezar' : 'crear');
+  }, [perfil, nube.cuenta, aviso, ir]);
+  const probarEjemplo = useCallback(() => { perfil.probar(ejemplo(hoyISO(), motor)); ir('contador'); }, [perfil, ir]);
+  const dejarEjemplo = useCallback((a) => { perfil.desactivar(); alSalirCuenta(); ir(a); }, [perfil, alSalirCuenta, ir]);
 
-  // Con cuenta, sus datos; sin cuenta, la pantalla para entrar
-  const cuenta = useCallback(() => { if (nube.cuenta) abrir('cuenta'); else ir('entrar'); }, [nube.cuenta, abrir, ir]);
+  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, setRiesgo, perfil, llevarCuentas, probarEjemplo, nube, voz, setVoz, tocado }),
+    [ir, aviso, abrir, cerrar, wizard, setWizard, riesgo, perfil, nube, llevarCuentas, probarEjemplo, voz, tocado]);
 
-  const ctx = useMemo(() => ({ ir, aviso, abrir, cerrar, cuenta, wizard, setWizard, riesgo, setRiesgo, perfil, activarContador, nube, voz, setVoz, tocado }),
-    [ir, aviso, abrir, cerrar, cuenta, wizard, setWizard, riesgo, perfil, nube, activarContador, voz, tocado]);
-
-  const enNegocio = perfil.activo && !perfil.configurando;
-  const pestanas = enNegocio ? DEL_NEGOCIO : PESTANAS;
+  const enNegocio = perfil.activo;
+  const pestanas = enNegocio ? SISTEMA : PAGINA;
   const pestana = (enNegocio ? PADRE_NEGOCIO : PADRE)[vista] || vista;
-  const Pantalla = vista === 'asesor' ? Asesor : NECESITA_NEGOCIO[vista] ? (enNegocio ? NECESITA_NEGOCIO[vista] : Contador) : SUELTAS[vista];
-
-  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', planes: 'Elige cómo te ayudamos', cuenta: 'Tu cuenta' };
+  const Pantalla = SUELTAS[vista] || (enNegocio ? DEL_NEGOCIO[vista] : nube.cuenta ? Empezar : Acceso);
+  const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', elegir: 'Tienes dos registros distintos', comprobante: hoja?.datos?.recien ? 'Listo' : 'Comprobante', kardex: hoja?.datos?.nombre };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -230,31 +234,38 @@ export default function App() {
         <Saltar />
         <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl no-imprimir">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
-            <Logo alTocar={(e) => { e.preventDefault(); ir(enNegocio ? 'contador' : 'regimen'); }} />
+            <Logo alTocar={(e) => { e.preventDefault(); ir(enNegocio ? 'contador' : 'inicio'); }} corto={enNegocio} />
             <LayoutGroup id="nav-alto">
               <nav aria-label="Secciones" className="mx-auto hidden lg:flex gap-1 rounded-2xl bg-surface-2 p-1 border border-line">
                 {pestanas.map((p) => (
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={pestana === p.id ? 'page' : undefined}
-                    className={cx('relative rounded-xl px-4 py-2 font-bold cursor-pointer transition-colors', pestana === p.id ? 'text-brand-ink' : 'text-ink-2 hover:text-ink')}>
+                    className={cx('relative rounded-xl px-3 xl:px-4 py-2 font-bold cursor-pointer transition-colors', pestana === p.id ? 'text-brand-ink' : 'text-ink-2 hover:text-ink')}>
                     {pestana === p.id && <motion.span layoutId="pildora-alta" transition={resorte} className="absolute inset-0 rounded-xl bg-brand" />}
-                    <span className="relative">{p.largo || p.texto}</span>
+                    <span className="relative">{p.texto}</span>
                   </button>
                 ))}
               </nav>
             </LayoutGroup>
             <div className="ml-auto lg:ml-0 flex items-center gap-2">
               {sinSenal && <span className="inline-flex items-center rounded-full bg-warn-soft p-2 text-sm font-bold text-warn sm:px-3 sm:py-1" role="status"><WifiOff className="size-5 sm:hidden" aria-hidden="true" /><span className="max-sm:sr-only">Sin señal</span></span>}
+              {enNegocio && <button type="button" onClick={() => ir('preguntar')} aria-current={vista === 'preguntar' ? 'page' : undefined} aria-label="Tu contador" title="Tu contador" className={cx(REDONDO, 'lg:flex lg:w-auto lg:gap-2 lg:px-4 lg:font-bold', vista === 'preguntar' && 'bg-brand-soft! text-brand!')}><MessageCircle className="size-5" aria-hidden="true" /><span className="max-lg:hidden">Tu contador</span></button>}
               <BotonTema className={REDONDO} />
-              {nube.cuenta ? (
-                <button type="button" onClick={cuenta} aria-label={'Tu cuenta: ' + nube.cuenta.correo} title="Tu cuenta" className={cx(REDONDO, 'bg-brand! text-lg font-bold uppercase text-brand-ink!')}>{nube.cuenta.correo[0]}</button>
-              ) : <button type="button" onClick={cuenta} className="min-h-11 cursor-pointer rounded-2xl bg-brand px-4 font-bold text-brand-ink hover:bg-brand-2">Entrar</button>}
+              {nube.cuenta || perfil.activo ? (
+                <button type="button" onClick={() => ir('cuenta')} aria-current={vista === 'cuenta' ? 'page' : undefined} aria-label="Tu cuenta" title="Tu cuenta" className="cursor-pointer rounded-full"><Retrato cuenta={nube.cuenta || { correo: perfil.empresa.nombre || 'Yo' }} className="size-11 text-lg" /></button>
+              ) : <button type="button" onClick={() => ir('entrar')} className="min-h-11 cursor-pointer rounded-2xl bg-brand px-4 font-bold text-brand-ink hover:bg-brand-2">Entrar</button>}
             </div>
           </div>
         </header>
+        {perfil.demo && (
+          <div className="no-imprimir bg-warn-soft text-warn"><p className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 px-4 py-1 text-sm font-semibold">
+            <span>Es un ejemplo: no se guarda.</span>
+            <span className="flex gap-4"><button type="button" onClick={() => dejarEjemplo('crear')} className="min-h-11 cursor-pointer font-bold underline underline-offset-4">Usar el mío</button><button type="button" onClick={() => dejarEjemplo('inicio')} className="min-h-11 cursor-pointer font-bold underline underline-offset-4">Salir</button></span>
+          </p></div>
+        )}
 
         <main id="contenido" tabIndex={-1} className="mx-auto max-w-6xl px-4 pb-8 pt-5 lg:pb-16 lg:pt-8 outline-none">
           {!listo ? <Esqueleto /> : (
-            <motion.div key={vista + (NECESITA_NEGOCIO[vista] ? enNegocio : '')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+            <motion.div key={vista + (DEL_NEGOCIO[vista] ? enNegocio : '')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
               <Pantalla />
             </motion.div>
           )}
@@ -262,26 +273,30 @@ export default function App() {
 
         <footer className="mx-auto grid max-w-6xl gap-1.5 px-4 pb-32 lg:pb-10 text-ink-2">
           <p className="text-sm"><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-          <p className="text-sm">No pedimos DNI, RUC completo ni Clave SOL, y tus preguntas no se guardan. Si votas «¿Te sirvió?», solo se guarda sí o no. Tus montos salen de tu dispositivo solo si creas una cuenta.</p>
-          <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm"><button type="button" onClick={() => abrir('planes')} className="cursor-pointer font-semibold text-brand underline underline-offset-[3px]">Planes</button><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
-          {listo && instalar.evento && (
-            <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
-              onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>
-              Instalar Yanapa RUC en este dispositivo
-            </button>
+          {!enNegocio && (
+            <>
+              <p className="text-sm">Nunca pedimos tu Clave SOL. Tus preguntas no se guardan; si votas «¿Te sirvió?», solo se guarda sí o no. Los datos de tu negocio salen de tu dispositivo solo si creas una cuenta.</p>
+              <p className="flex flex-wrap gap-x-5 gap-y-1 text-sm"><button type="button" onClick={() => ir('planes')} className="cursor-pointer font-semibold text-brand underline underline-offset-[3px]">Planes</button><Link href="/ia">Mira cómo decide Yanapa, paso a paso</Link></p>
+              {listo && instalar.evento && (
+                <button type="button" className="mt-2 justify-self-start rounded-full bg-brand-soft px-4 py-2 font-bold text-brand cursor-pointer"
+                  onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>
+                  Instalar Yanapa RUC en este dispositivo
+                </button>
+              )}
+              {listo && instalar.ios && <p className="text-sm">En iPhone o iPad: toca Compartir y luego “Agregar a inicio” para instalarla.</p>}
+            </>
           )}
-          {listo && instalar.ios && <p className="text-sm">En iPhone o iPad: toca Compartir y luego “Agregar a inicio” para instalarla.</p>}
         </footer>
 
         {/* Barra de pestañas del celular con indicador que se desliza */}
         <LayoutGroup id="nav-bajo">
           <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-line/70 bg-bg/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] no-imprimir">
-            <div className="mx-auto grid max-w-xl grid-cols-5 px-1">
+            <div className="mx-auto grid max-w-xl auto-cols-fr grid-flow-col px-1">
               {pestanas.map((p) => {
                 const activo = pestana === p.id;
                 return (
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={activo ? 'page' : undefined}
-                    className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 py-2 text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
+                    className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 py-2 text-[0.68rem] min-[400px]:text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
                     {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-0 inset-y-1.5 rounded-2xl bg-brand-soft sm:inset-x-2" />}
                     <motion.span className="relative" ><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
                     <span className="relative whitespace-nowrap">{p.texto}</span>
@@ -292,11 +307,12 @@ export default function App() {
           </nav>
         </LayoutGroup>
 
-        <Hoja abierta={!!hoja} onCerrar={cerrar} titulo={hoja ? titulosHoja[hoja.tipo] : ''} ancha={hoja?.tipo === 'planes'}>
+        <Hoja abierta={!!hoja} onCerrar={cerrar} titulo={hoja ? titulosHoja[hoja.tipo] : ''}>
           {hoja?.tipo === 'detalle' && <DetalleRegimen {...hoja.datos} />}
           {hoja?.tipo === 'guia' && <Guia />}
-          {hoja?.tipo === 'planes' && <PlanesContenido />}
-          {hoja?.tipo === 'cuenta' && <HojaCuenta />}
+          {hoja?.tipo === 'elegir' && <Elegir />}
+          {hoja?.tipo === 'comprobante' && <Comprobante {...hoja.datos} />}
+          {hoja?.tipo === 'kardex' && <Kardex id={hoja.datos.id} />}
         </Hoja>
         <Avisos lista={avisos} />
         <p ref={vivo} className="sr-only" role="status" aria-live="polite" />

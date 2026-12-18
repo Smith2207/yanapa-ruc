@@ -1,6 +1,6 @@
 {
   "name": "yanapa-ruc",
-  "version": "11.0.0",
+  "version": "12.0.0",
   "private": true,
   "description": "Asistente tributario para emprendedores y MYPES de Puno",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3100",
     "test": "node tests/run-tests.js",
+    "local": "node tools/local.mjs",
     "migrar": "node --env-file=.env.local tools/migrar.mjs"
   },
   "dependencies": {
@@ -23,6 +24,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-socket": "^0.3.4",
     "@tailwindcss/postcss": "4.3.5",
     "tailwindcss": "4.3.5"
   }

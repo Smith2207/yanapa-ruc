@@ -450,9 +450,11 @@ RUC_PREGUNTAS.forEach((par, i) => {
   });
 });
 
-prueba('Interfaz: Mi contador como pestaña, Asesor dentro del servicio, guía y voz conectadas', () => {
+prueba('Interfaz: la página abierta y el sistema tienen cada uno su menú; guía y voz conectadas', () => {
   const app = leerTexto('components/App.jsx');
-  cierto(/id: 'contador'/.test(app) && /concat\(\['asesor'\]\)/.test(app) && /asesor: 'contador'/.test(app), 'asesor vive dentro de Mi contador');
+  const menu = (n) => [...app.slice(app.indexOf('const ' + n + ' = ['), app.indexOf('];', app.indexOf('const ' + n + ' = ['))).matchAll(/texto: '([^']+)'/g)].map((m) => m[1]);
+  igual([menu('PAGINA'), menu('SISTEMA')], [['Inicio', 'Mi régimen', 'Fechas', 'Preguntar'], ['Inicio', 'Ventas', 'Compras', 'Productos', 'Impuestos', 'Tu IA']]);
+  cierto((app.match(/BotonTema className/g) || []).length === 1 && !/BotonTema|ElegirTema/.test(UI.filter((x) => !/App|Tema|Inteligencia/.test(x.f)).map((x) => x.t).join('')), 'el tema se cambia en un solo lugar');
   cierto(/speechSynthesis/.test(todoUI) && /SpeechSynthesisUtterance/.test(todoUI), 'voz');
   cierto(/guia_ruc\.json/.test(leerTexto('lib/datos.js')), 'carga de la guía');
   cierto(!/localStorage/.test(leerTexto('components/Asesor.jsx')), 'los negocios del asesor no se guardan en el navegador');
@@ -804,12 +806,12 @@ const PERFIL = {
   saldos: { '2026-11': 300 }, tareas: { '2026-11': ['emite-factura-o'] }
 };
 
-prueba('RNF-05: se guardan solo los datos del negocio; nunca preguntas, nombre, DNI ni RUC', () => {
+prueba('RNF-05: se guardan solo los datos del negocio; nunca preguntas, contraseñas ni Clave SOL', () => {
   const g = Copia.limpiar(PERFIL);
-  igual(Object.keys(g).sort(), ['cuentas', 'desde', 'digito', 'estados', 'hechos', 'reducido', 'regPago', 'saldos', 'tareas', 'totales']);
+  igual(Object.keys(g).sort(), ['caja', 'cuentas', 'desde', 'digito', 'docs', 'empresa', 'estados', 'hechos', 'productos', 'reducido', 'regPago', 'regimen', 'saldos', 'tareas', 'totales']);
   cierto(!/cuánto pago|mensajes/.test(JSON.stringify(g)), 'sin preguntas');
-  const con = Copia.limpiar({ ...PERFIL, ruc: '10456789127', hechos: { ...PERFIL.hechos, dni: '45678912', nombre: 'Rosa' } });
-  cierto(!/10456789127|45678912|Rosa/.test(JSON.stringify(con)), 'lo que no es del negocio se descarta');
+  const con = Copia.limpiar({ ...PERFIL, claveSol: 'ABCDEF12', mensajes: ['hola'], empresa: { nombre: 'Bodega', clave: 'ABCDEF12' }, hechos: { ...PERFIL.hechos, dni: '45678912', nombre: 'Rosa' } });
+  cierto(!/ABCDEF12|hola|45678912|Rosa/.test(JSON.stringify(con)), 'lo que no es del negocio se descarta');
 });
 
 prueba('Copia: conoce todas las preguntas de las reglas (una pregunta nueva no se perdería al guardar)', () => {
@@ -871,11 +873,10 @@ prueba('RNF-04: toda regla con texto de límite oficial cita su norma', () => {
   reglas.reglas.filter((r) => r.texto && r.id !== 'G1' && r.id !== 'G2').forEach((r) => cierto(r.norma, 'sin norma: ' + r.id));
 });
 
-prueba('RNF-05: ningún campo pide DNI ni RUC completo', () => {
-  UI.forEach(({ f, t: x }) => {
-    cierto(!/<input[^>]*id=["'{][^"'}]*(dni|ruc)/i.test(x), 'campo DNI/RUC en ' + f);
-    cierto(!/inputMode="numeric"[^>]*maxLength=\{(8|11)\}/.test(x), 'campo con largo de DNI (8) o RUC (11) en ' + f);
-  });
+prueba('RNF-05: la ayuda gratis no pide RUC ni DNI, y ninguna pantalla pide la Clave SOL', () => {
+  ['Portada', 'Regimen', 'Riesgo', 'Fechas', 'Preguntar'].forEach((f) => cierto(!/maxLength=\{[^}]*\b(8|11)\b/.test(leerTexto('components/' + f + '.jsx')), 'campo con largo de DNI o RUC en ' + f));
+  UI.forEach(({ f, t: x }) => (x.match(/<(?:Campo|input)\b[^>]*>/g) || []).forEach((c) => cierto(!/(etiqueta|placeholder|id)=["{'][^"}]*clave.?sol/i.test(c), 'campo de Clave SOL en ' + f)));
+  cierto(/Nunca pedimos tu Clave SOL/.test(leerTexto('components/App.jsx')), 'lo dice el pie');
 });
 
 prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la persona lo pide', () => {
@@ -889,7 +890,8 @@ prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la pe
   const guardar = js.slice(js.indexOf('function guardarPerfil'), js.indexOf('function borrarPerfilGuardado'));
   cierto(/if \(!perfil\.recordar/.test(guardar), 'solo guarda si la persona marcó Recordar');
   cierto(/JSON\.stringify\(\{ version: 3, \.\.\.Copia\.limpiar\(perfil\), nube: perfil\.nube, guardado: hoyISO\(\) \}\)/.test(guardar), 'guarda solo lo que deja pasar Copia.limpiar (ver las pruebas de la copia)');
-  cierto(/montos que registres \(ventas, compras y saldo de IGV\)/.test(leerTexto('components/Contador.jsx')), 'el aviso dice todo lo que se guarda');
+  cierto(/Tu negocio, tus clientes, productos, ventas, compras e impuestos\. Nunca tus preguntas/.test(leerTexto('components/Cuenta.jsx')), 'el aviso dice todo lo que se guarda');
+  cierto(/perfil\.demo\) return/.test(guardar), 'los datos de ejemplo no se guardan');
   cierto(!/mensajes|chat/i.test(guardar), 'nunca guarda preguntas');
   cierto(/solo en memoria/.test(leerTexto('components/Preguntar.jsx')), 'el chat vive solo en memoria');
 });
@@ -966,7 +968,7 @@ prueba('Memoria de la página: cambiar de pantalla o ir a «Cómo decide Yanapa�
   cierto(/<Link href="\/ia">/.test(leerTexto('components/App.jsx')) && /<Link href="\/"/.test(leerTexto('components/Inteligencia.jsx')), 'ida y vuelta con Link');
   const memoria = leerTexto('lib/memoria.js');
   cierto(!/localStorage|sessionStorage|indexedDB|cookie|fetch\(/.test(memoria), 'solo memoria');
-  [['App', 'wizard'], ['App', 'vista'], ['App', 'riesgo'], ['Asesor', 'negocios'], ['Preguntar', 'preguntas'], ['Preguntar', 'contador:chat'], ['Declarar', 'contador:paso-'], ['Registro', 'contador:registra']].forEach(([f, k]) =>
+  [['App', 'wizard'], ['App', 'vista'], ['App', 'riesgo'], ['Asesor', 'negocios'], ['Preguntar', 'preguntas'], ['Preguntar', 'contador:chat'], ['Declarar', 'contador:paso-'], ['Ventas', 'contador:mes'], ['Vender', 'contador:venta']].forEach(([f, k]) =>
     cierto(leerTexto('components/' + f + '.jsx').indexOf("useMemoria('" + k) >= 0, f + ' recuerda ' + k));
   const perfil = leerTexto('lib/perfil.js');
   cierto(/useMemoria\('perfil', vacio\)/.test(perfil), 'el perfil sin guardar sigue ahí');
@@ -1087,7 +1089,7 @@ prueba('Animaciones: pasan solas en cada pantalla, sin play ni tiempo, sin archi
   cierto(/useInView/.test(anim) && /visibilitychange/.test(anim), 'se detiene sola fuera de la vista');
   cierto(/aria-pressed=\{pausa\}/.test(anim), 'un toque la pausa y otro la sigue');
   cierto(/narradas/.test(anim), 'la voz narra una sola vez por visita');
-  [['Regimen', 'regimen'], ['Riesgo', 'riesgo'], ['Fechas', 'fechas'], ['Preguntar', 'preguntar'], ['Contador', 'contador']].forEach(([f, id]) =>
+  [['Regimen', 'regimen'], ['Riesgo', 'riesgo'], ['Fechas', 'fechas'], ['Preguntar', 'preguntar'], ['Planes', 'contador']].forEach(([f, id]) =>
     cierto(new RegExp("animacion=\\{?[^>]*'?" + id).test(leerTexto('components/' + f + '.jsx')), 'falta la animación en ' + f));
 });
 
@@ -1727,10 +1729,152 @@ prueba('Aviso por correo: lleva el monto ya calculado, y no sale si el mes está
   cierto(/pagas S\/\s1 050/.test(m.texto.replace(/\u00a0/g, ' ')) && !/1.050/.test(m.asunto), 'el monto va dentro, no en el asunto');
 });
 
-prueba('Planes: lo que aún no existe se dice', () => {
+prueba('Planes: son dos, y lo que aún no existe se dice', () => {
   const p = leerTexto('components/Planes.jsx');
+  igual([...p.matchAll(/\{ id: '(\w+)'/g)].map((m) => m[1]), ['ayuda', 'contador']);
   igual(p.match(/luego: \[(.*)\]/)[1].split("', '").length, 3);
-  ['Avisos automáticos por WhatsApp', 'Presentar la declaración por ti', 'Un contador humano'].forEach((x) => cierto(p.includes(x), x));
+  ['con valor en SUNAT', 'Presentar la declaración por ti', 'Avisos por WhatsApp', 'en prueba'].forEach((x) => cierto(p.includes(x), x));
+});
+
+console.log('\nEl sistema · vender, productos, libros y contador');
+
+const IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');
+const EMPRESA = { nombre: 'Tejidos Rosa', ruc: '10000000006' };
+const CHOMPA = { id: 1, nombre: 'Chompa de alpaca', precio: 118, costo: 60, stock: 10, minimo: 2 };
+const NUEVO = { cuentas: {}, docs: {}, productos: [CHOMPA, { id: 2, nombre: 'Bordado', precio: 50, stock: null }] };
+const VENTA = (x) => ({ tipo: 'boleta', items: [{ producto: 1, nombre: 'Chompa de alpaca', cant: 2, precio: 118 }], cliente: { nombre: '', doc: '' }, ...x });
+
+prueba('RUC: el último número se comprueba con los otros diez', () => {
+  igual(['10000000006', '20000000001', '20131312955', '20131312956', '10000000007', '2013131295', 'x', null].map(Ventas.rucValido), [true, true, true, false, false, false, false, false]);
+});
+prueba('Venta: separa el IGV del total, y en el Nuevo RUS no hay IGV que separar', () => {
+  igual(Ventas.cuenta([{ cant: 2, precio: 118 }], 18), { total: 236, base: 200, igv: 36 });
+  igual(Ventas.cuenta([{ cant: 3, precio: 0.1 }], 18), { total: 0.3, base: 0.25, igv: 0.05 });
+  igual(Ventas.cuenta([{ cant: 2, precio: 118 }], null), { total: 236, base: 236, igv: 0 });
+});
+prueba('Venta: dice qué falta antes de hacer el comprobante', () => {
+  const v = (x, n) => (Ventas.revisar(VENTA(x), EMPRESA, n) || {}).campo || null;
+  igual([v({}), v({ items: [] }), v({ tipo: 'factura' }), v({ tipo: 'factura', cliente: { doc: '20000000001', nombre: '' } }), v({ tipo: 'factura', cliente: { doc: '20000000001', nombre: 'Hotel' } }), v({ tipo: 'factura' }, true)], [null, 'items', 'doc', 'nombre', null, 'tipo']);
+  const caro = { items: [{ nombre: 'Manta', cant: 1, precio: 700.01 }] };
+  igual([v({ items: [{ nombre: 'Manta', cant: 1, precio: 700 }] }), v(caro), v({ ...caro, cliente: { doc: '12345678', nombre: 'Ana' } })], [null, 'doc', null]);
+  igual(Ventas.revisar(VENTA(), { nombre: 'X', ruc: '' }, false).campo, 'empresa');
+});
+prueba('Venta: se numera, se anota y descuenta el producto; al anular vuelve todo y el número no se repite', () => {
+  const a = Ventas.emitir(NUEVO, { borrador: VENTA(), fecha: '2026-12-16', tasa: 18, id: 11 }), p = { ...NUEVO, ...a.cambios };
+  igual([a.doc.serie, a.doc.numero, a.doc.prueba, a.doc.total, p.productos[0].stock, p.productos[1].stock], ['B001', 1, true, 236, 8, null]);
+  igual(p.cuentas['2026-12'], [{ id: 11, tipo: 'venta', comprobante: 'boleta', monto: 236, nota: 'Chompa de alpaca', fecha: '2026-12-16', doc: true }]);
+  igual([NUEVO.productos[0].stock, Object.keys(NUEVO.docs).length], [10, 0], 'no toca lo anterior');
+  const q = { ...p, ...Ventas.anular(p, 11) };
+  igual([q.productos[0].stock, q.cuentas, q.docs['2026-12'][0].anulado, Ventas.anular(q, 11)], [10, {}, true, null]);
+  igual([Ventas.siguiente(q.docs, 'boleta').numero, Ventas.siguiente(q.docs, 'factura')], [2, { serie: 'F001', numero: 1 }]);
+  igual(Copia.limpiar({ ...PERFIL, ...p, empresa: EMPRESA }).docs['2026-12'][0], a.doc, 'se guarda igual');
+});
+prueba('Copia: un comprobante o un producto dañado no entra', () => {
+  const d = Ventas.emitir(NUEVO, { borrador: VENTA(), fecha: '2026-12-16', tasa: 18, id: 11 }).doc;
+  const l = Copia.limpiar({ ...PERFIL, docs: { '2026-12': [d, { ...d, numero: 0 }, { ...d, serie: '<b>' }, { ...d, items: [] }, { ...d, total: 'x' }, null] }, productos: [CHOMPA, { id: 'x', nombre: 'A', precio: 1 }, { id: 3, nombre: '', precio: 1 }, { id: 4, nombre: 'B<script>', precio: 2 }], empresa: { nombre: '<b>Rosa', ruc: '1', rubro: 'banco' } });
+  igual([l.docs['2026-12'].length, l.productos.map((q) => q.nombre), l.empresa], [1, ['Chompa de alpaca', 'Bscript'], { nombre: 'bRosa', ruc: '', rubro: '', ciudad: '', direccion: '' }]);
+});
+prueba('Productos: calcula para cuántos días alcanza y qué reponer; con un solo día de ventas no adivina', () => {
+  const uno = Ventas.emitir(NUEVO, { borrador: VENTA(), fecha: '2026-12-13', tasa: 18, id: 11 }), p = { ...NUEVO, ...uno.cambios };
+  igual(Ventas.dura(p.productos[0], p.docs, '2026-12-16'), null);
+  const dos = Ventas.emitir(p, { borrador: VENTA(), fecha: '2026-12-15', tasa: 18, id: 12 }), q = { ...p, ...dos.cambios };
+  igual(Ventas.dura(q.productos[0], q.docs, '2026-12-16'), 6); // vendió 4 en 4 días y quedan 6
+  igual(Ventas.reponer(q.productos, q.docs, '2026-12-16').map((x) => [x.producto.id, x.dias]), [[1, 6]]);
+  igual(Ventas.reponer([CHOMPA], {}, '2026-12-16'), []);
+});
+prueba('Libro diario: cada asiento cuadra, con IGV, sin factura, por cobrar y con nota de crédito', () => {
+  const l = [{ tipo: 'venta', comprobante: 'factura', monto: 1180, debe: true }, { tipo: 'compra', comprobante: 'factura', gasto: 'mercaderia', monto: 590.55 }, { tipo: 'compra', comprobante: 'ninguno', gasto: 'local', monto: 450 }, { tipo: 'venta', comprobante: 'boleta', monto: 99.99, resta: true }];
+  ['RER', 'NRUS'].forEach((reg) => Libros.diario(l, reg, { venta: 18, compra: 18 }).forEach((a) => { const s = (k) => Math.round(a.lineas.reduce((t, x) => t + x[k], 0) * 100); igual(s('debe'), s('haber'), reg); }));
+  igual(Libros.diario([l[0]], 'RER', { venta: 18, compra: 18 })[0].lineas.map((x) => [x.cuenta, x.debe, x.haber]), [[12, 1180, 0], [40, 0, 180], [70, 0, 1000]]);
+  cierto(!Libros.diario(l, 'NRUS', { venta: 18, compra: 18 }).some((a) => a.lineas.some((x) => x.cuenta === 40)), 'el Nuevo RUS no separa IGV');
+});
+prueba('Ganancia: ventas sin IGV menos mercadería, gastos y renta', () => {
+  const n = { reg: 'RER', cuentas: { '2026-11': [{ id: 1, tipo: 'venta', comprobante: 'factura', monto: 11800 }, { id: 2, tipo: 'compra', comprobante: 'factura', gasto: 'mercaderia', monto: 5900 }, { id: 3, tipo: 'compra', comprobante: 'ninguno', gasto: 'local', monto: 450 }] }, totales: {}, saldos: {} };
+  const r = Libros.delMes(motor, n, '2026-11');
+  igual([r.ventas, r.mercaderia, r.gastos, r.renta, r.ganancia], [10000, 5000, 450, 150, 4400]);
+  igual(Libros.delMes(motor, n, '2026-10'), null);
+});
+prueba('Contador: contesta con los números del negocio y deja lo de SUNAT para SUNAT', () => {
+  const a = Ventas.emitir(NUEVO, { borrador: VENTA({ debe: true, cliente: { nombre: 'Ana', doc: '' } }), fecha: '2026-12-16', tasa: 18, id: 11 }), p = { ...NUEVO, ...a.cambios };
+  p.cuentas = { ...p.cuentas, '2026-11': [{ id: 1, tipo: 'compra', comprobante: 'factura', gasto: 'mercaderia', monto: 500, fecha: '2026-11-03' }] };
+  const x = { motor, negocio: { reg: 'RER', cuentas: p.cuentas, totales: {}, saldos: {} }, docs: p.docs, productos: p.productos, hoy: '2026-12-16', soles: Y.soles };
+  const q = (t) => { const r = Contador.responder(t, x); return r && r.texto.replace(/\u00a0/g, ' '); };
+  igual(q('¿Quién me debe?'), 'Te deben S/ 236. Ana: S/ 236.');
+  igual(q('¿Cuántas chompas me quedan?'), 'Te quedan 8 de «Chompa de alpaca».');
+  igual(q('cuanto vendi hoy'), 'Hoy vendiste S/ 236.');
+  igual(q('¿Cuánto gasté en noviembre?'), 'En noviembre compraste S/ 500. Lo más alto fue mercadería: S/ 500.');
+  cierto(/ganaste cerca de S\/ 197/.test(q('¿Cuánto gané este mes?')), q('¿Cuánto gané este mes?'));
+  cierto(/Chompa/.test(q('¿Qué vendo más?')) && /Ana/.test(q('¿Quién es mi mejor cliente?')), 'más vendido y mejor cliente');
+  ['¿Qué es el SIRE?', '¿Cuánto pago a SUNAT?', '¿Cuándo vence mi declaración?', '¿Qué pasa si declaro tarde?', '¿Qué comprobantes puedo dar?', ''].forEach((t) => igual(q(t), null, t));
+  igual([Contador.porCada('Vendí 3 chompas a 160'), Contador.porCada('Compré lana a 350'), Contador.porCada('vendí 2 mantas a S/ 12.50 cada una')], [{ cant: 3, precio: 160 }, null, { cant: 2, precio: 12.5 }]);
+});
+prueba('Régimen: vale el que la persona dice y, si no lo sabe, el que sale de sus respuestas', () => {
+  const h = { tipo_persona: 'natural' };
+  igual(['NRUS', 'RER', 'RMT', 'RG'].map((r) => { const x = Contable.regimenDe(motor, { hechos: h, regimen: r }); return [x.regimen, x.nombre, x.comprobantes.nunca.length > 0]; }), [['NRUS', 'Nuevo RUS', true], ['RER_RMT', 'RER', false], ['RMT', 'RMT', false], ['RG', 'Régimen General', false]]);
+  igual([Contable.regimenDe(motor, { hechos: h }), Contable.regimenDe(motor, null)], [null, null]);
+  igual(Contable.paraAviso(motor, { hechos: h, regimen: 'RER', regPago: 'RER', totales: { '2026-11': { ventas: 11800, compras: 5900 } }, cuentas: {}, saldos: {} }, '2026-11'), { total: 1050 });
+});
+prueba('Regresión: con meses en línea recta da la recta exacta; con menos de 3 meses no opina', () => {
+  igual(IA.regresion([100, 120, 140, 160]), { a: 100, b: 20, r2: 1, siguiente: 180, linea: [100, 120, 140, 160] });
+  const r = IA.regresion([7200, 8100, 8800, 9900, 10200, 11800]);
+  cierto(r.b > 800 && r.b < 900 && r.r2 > 0.95 && r.siguiente > 11800, 'sube con las ventas');
+  igual([IA.regresion([1, 2]), IA.regresion([5, 5, 5]).b], [null, 0]);
+});
+prueba('Red neuronal: aprende (su error baja), da lo mismo cada vez y pide 6 meses', () => {
+  const y = [7200, 8100, 8800, 9900, 10200, 11800], a = IA.red(y), b = IA.red(y);
+  igual(a, b, 'repetible');
+  cierto(a.perdidas[a.perdidas.length - 1] < a.perdidas[0] / 50, 'el error baja: ' + a.perdidas[0] + ' → ' + a.perdidas[a.perdidas.length - 1]);
+  cierto(a.siguiente > 9000 && a.siguiente < 14000 && a.error < 25, 'pronóstico razonable: ' + a.siguiente + ', error ' + a.error + ' %');
+  igual([IA.red(y.slice(1)), a.ejemplos, a.entradas, a.ocultas], [null, 3, 3, 4]);
+});
+prueba('Algoritmo genético: no pasa el presupuesto, gana al menos lo del método directo y es repetible', () => {
+  const P = [{ id: 1, nombre: 'Chompa', precio: 160, costo: 95, stock: 13, ritmo: 1.5 }, { id: 2, nombre: 'Manta', precio: 220, costo: 130, stock: 17, ritmo: 1 }, { id: 3, nombre: 'Gorro', precio: 35, costo: 16, stock: 4, ritmo: 2.5 }, { id: 4, nombre: 'Bordado', precio: 50, costo: null, stock: null, ritmo: 2 }];
+  // El método directo: primero lo que más gana por sol invertido
+  const directo = (presu) => { let s = 0, g = 0; P.filter((p) => p.costo).map((p) => ({ ...p, falta: Math.ceil(p.ritmo * 30 - p.stock) })).sort((a, b) => (b.precio - b.costo) / b.costo - (a.precio - a.costo) / a.costo).forEach((p) => { const q = Math.min(p.falta, Math.floor((presu - s) / p.costo)); s += q * p.costo; g += q * (p.precio - p.costo); }); return g; };
+  [500, 3000, 50000].forEach((presu) => {
+    const r = IA.genetico(P, presu);
+    cierto(r.costo <= presu, 'se pasa: ' + r.costo + ' de ' + presu);
+    cierto(r.ganancia >= directo(presu) * 0.97, presu + ': ' + r.ganancia + ' contra ' + directo(presu));
+    cierto(r.generaciones.every((v, i) => !i || v >= r.generaciones[i - 1]), 'el mejor nunca empeora');
+    cierto(!r.plan.some((x) => x.id === 4), 'sin costo no entra');
+  });
+  igual(IA.genetico(P, 3000), IA.genetico(P, 3000));
+  igual([IA.genetico(P, 0), IA.genetico([], 100)], [null, null]);
+});
+prueba('k-means: separa a quien compra mucho de quien compra poco, y es repetible', () => {
+  const P = [{ id: 1, x: 8, y: 9000 }, { id: 2, x: 7, y: 8000 }, { id: 3, x: 1, y: 200 }, { id: 4, x: 2, y: 300 }, { id: 5, x: 1, y: 150 }, { id: 6, x: 4, y: 2000 }, { id: 7, x: 5, y: 2500 }];
+  const k = IA.kmeans(P, 3);
+  igual(k.grupos.map((g) => g.miembros.map((m) => m.id)), [[1, 2], [6, 7], [3, 4, 5]]);
+  igual(IA.kmeans(P, 3), k);
+  igual([IA.kmeans(P.slice(0, 2), 3), IA.kmeans(P, 1)], [null, null]);
+});
+prueba('Árbol de decisión: elige la pregunta que más ordena y clasifica una venta nueva', () => {
+  const F = [['factura', 'alto', 'fiado'], ['factura', 'alto', 'fiado'], ['factura', 'bajo', 'contado'], ['boleta', 'alto', 'contado'], ['boleta', 'bajo', 'contado'], ['boleta', 'bajo', 'contado'], ['factura', 'alto', 'fiado'], ['boleta', 'bajo', 'contado']].map(([comp, monto, clase]) => ({ comp, monto, clase }));
+  const t = IA.arbol(F, ['comp', 'monto'], 1);
+  igual([t.pregunta, t.ramas.find((r) => r.valor === 'factura').hijo.pregunta], ['comp', 'monto']);
+  igual([IA.clasificar(t, { comp: 'factura', monto: 'alto' }), IA.clasificar(t, { comp: 'boleta', monto: 'alto' }), IA.clasificar(t, { comp: 'factura', monto: 'bajo' })], ['fiado', 'contado', 'contado']);
+  igual([IA.entropia([{ clase: 'a' }, { clase: 'b' }]), IA.entropia([{ clase: 'a' }])], [1, 0]);
+  igual(IA.arbol(F.filter((f) => f.clase === 'contado'), ['comp', 'monto']).pregunta, undefined, 'si todas son iguales, no pregunta');
+});
+prueba('Caja: entra lo cobrado y sale lo pagado; lo fiado entra el día que pagan', () => {
+  const c = Libros.caja({ '2026-11': [{ tipo: 'venta', monto: 100, fecha: '2026-11-02' }, { tipo: 'venta', monto: 50, fecha: '2026-11-03', debe: true }, { tipo: 'venta', monto: 80, fecha: '2026-11-04', cobro: '2026-12-01' }, { tipo: 'compra', monto: 30, fecha: '2026-11-05' }, { tipo: 'venta', monto: 10, fecha: '2026-11-06', resta: true }] }, 200);
+  igual([c.saldo, c.meses], [340, [{ mes: '2026-11', entra: 100, sale: 40 }, { mes: '2026-12', entra: 80, sale: 0 }]]);
+  igual(Libros.caja({}, null).saldo, null);
+});
+prueba('Kárdex: cada salida y entrada del producto, con lo que quedaba después', () => {
+  const a = Ventas.emitir(NUEVO, { borrador: VENTA(), fecha: '2026-12-10', tasa: 18, id: 11 }), p = { ...NUEVO, ...a.cambios };
+  p.cuentas['2026-12'] = p.cuentas['2026-12'].concat({ id: 12, tipo: 'compra', monto: 300, comprobante: 'factura', fecha: '2026-12-12', producto: 1, cant: 5, nota: 'Lana' });
+  p.productos = Ventas.mover(p.productos, [{ producto: 1, cant: 5 }], 1);
+  igual(Ventas.kardex(p.productos[0], p.docs, p.cuentas).map((m) => [m.fecha, m.cant, m.queda]), [['2026-12-12', 5, 13], ['2026-12-10', -2, 8]]);
+});
+prueba('Copia: guarda el día en que se cobró lo fiado y con cuánto empezó la caja', () => {
+  const g = Copia.limpiar({ ...PERFIL, caja: 1500, cuentas: { '2026-11': [{ id: 1, tipo: 'venta', monto: 5, comprobante: 'boleta', fecha: '2026-11-02', cobro: '2026-11-20' }, { id: 2, tipo: 'venta', monto: 5, comprobante: 'boleta', fecha: '2026-11-02', cobro: 'ayer' }] } });
+  igual([g.caja, g.cuentas['2026-11'][0].cobro, g.cuentas['2026-11'][1].cobro], [1500, '2026-11-20', undefined]);
+});
+prueba('Nada de prueba se confunde con algo de verdad', () => {
+  const v = leerTexto('components/Vender.jsx'), e = leerTexto('components/EnvioSunat.jsx');
+  cierto(/DE PRUEBA, SIN VALOR/.test(v) && /no se envía a SUNAT ni tiene valor/.test(v) && /de prueba, sin valor/.test(v), 'en pantalla, en papel y al compartir');
+  cierto(/no se envió nada a SUNAT/.test(e) && !/delMes|actualizar|pedir|fetch/.test(e), 'probar el envío no marca el mes ni llama a nadie');
 });
 
 // Un .zip con dos archivos: uno comprimido y otro sin comprimir

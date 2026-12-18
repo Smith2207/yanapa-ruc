@@ -12,6 +12,7 @@ export const GET = conCuidado('cron', async (request) => {
   const hoy = A.hoyEnPeru(), inicio = inicioDe(request), limite = Date.now() + 270000;
   await db().query("DELETE FROM limites WHERE dia < current_date - 2");
   await db().query('DELETE FROM codigos WHERE vence < now()');
+  await db().query('DELETE FROM enlaces WHERE vence < now()');
   await db().query('DELETE FROM sesiones WHERE vence < now()');
   await db().query("DELETE FROM enviados WHERE dia < current_date - 60");
 

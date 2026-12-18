@@ -8,13 +8,14 @@ import { claveMes, copiar, cuando, diasEntre, fechaSinAnio, hace, hoyISO, mayusc
 import { useMemoria } from '@/lib/memoria';
 import { useNegocio } from '@/lib/negocio';
 import Contable from '@/lib/contable';
-import { Alerta, Boton, Campo, Escuchar, Fuente, Fuentes, Monto, Segmentado, Tarjeta, cx, suave, useApp } from './ui';
+import { Alerta, Boton, Campo, Enlace, Escuchar, Fuente, Fuentes, Monto, Segmentado, Tarjeta, cx, suave, useApp } from './ui';
 import { Encabezado } from './Pantalla';
 import Acordeon from './Acordeon';
 import { Impreso } from './Impreso';
 import Anual from './Anual';
-import { Historial, Tareas } from './Meses';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import EnvioSunat from './EnvioSunat';
+import { Historial } from './Meses';
+import { CalendarDays, Check, Copy, ExternalLink, Gauge } from 'lucide-react';
 
 const FUENTES_REG = { NRUS: ['nrus_pagina'], RER: ['rer_pago', 'tributos'], RMT: ['rmt_pago', 'tributo_rmt'], RG: ['rg', 'tributos'] };
 const fuentesDe = (reg, reducido) => FUENTES_REG[reg].concat(reducido && reg !== 'NRUS' ? ['igv_reducido'] : []).map((f) => reglas.fuentes[f]);
@@ -22,7 +23,7 @@ const ENLACE = 'justify-self-start px-0!';
 const irADeclaracion = () => document.getElementById('mi-declaracion')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
 export default function Declarar() {
-  const { perfil } = useApp();
+  const { perfil, ir } = useApp();
   const x = useNegocio();
   const [elegido, setPeriodo] = useMemoria('contador:declara', null);
   const periodo = elegido || x.mesToca, mes = motor.mesCompleto(x.negocio, periodo);
@@ -41,9 +42,11 @@ export default function Declarar() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <Cuerpo negocio={x.negocio} mes={mes} periodo={periodo} setPeriodo={setPeriodo} mesToca={x.mesToca} atrasos={x.atrasos} hoy={x.hoy} />
         <div className="grid grid-cols-1 gap-3">
-          <Tareas reg={perfil.resultado.regimen} mes={x.mesToca} fecha={x.toca && x.toca.fecha} />
+          <EnvioSunat negocio={x.negocio} mes={mes} periodo={periodo} hoy={x.hoy} />
           <Historial negocio={x.negocio} anio={x.hoy.slice(0, 4)} onElegir={(k) => { setPeriodo(k); irADeclaracion(); }} />
           <Anual negocio={x.negocio} />
+          <Enlace Icono={CalendarDays} titulo="Mis fechas" detalle="Todo el año" onClick={() => ir('fechas')} />
+          {x.negocio.reg !== 'RG' && <Enlace Icono={Gauge} titulo="Mi límite" detalle="Cuánto me falta para cambiar de régimen" onClick={() => ir('riesgo')} />}
         </div>
       </div>
     </div>
@@ -153,11 +156,11 @@ function Cobro(props) {
 /* ---------- Paso 1: los datos del mes ---------- */
 
 function Anota({ negocio, mes, b, periodo, ver }) {
-  const { perfil, ir, nube, cuenta } = useApp();
-  const [, setRegistro] = useMemoria('contador:registra', null);
+  const { perfil, ir, nube } = useApp();
+  const [, setMes] = useMemoria('contador:mes', null);
   const nrus = negocio.reg === 'NRUS';
   const n = (perfil.cuentas[periodo] || []).length;
-  const anotar = () => { setRegistro(periodo); ir('registro'); };
+  const anotar = () => { setMes(periodo); ir('ventas'); };
   return (
     <>
       {n ? (
@@ -181,12 +184,12 @@ function Anota({ negocio, mes, b, periodo, ver }) {
               </div>
             )}
       </div>
-      {mes && !perfil.recordar && nube.cuenta === null && (
+      {mes && !perfil.recordar && !perfil.demo && nube.cuenta === null && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
           <span className="font-semibold">Si cierras la página, esto se borra.</span>
           <span className="flex flex-wrap gap-2">
             <Boton variante="secundario" chico ancho={false} onClick={() => perfil.setRecordar(true)}>Guardar aquí</Boton>
-            <Boton variante="secundario" chico ancho={false} onClick={cuenta}>Crear mi cuenta</Boton>
+            <Boton variante="secundario" chico ancho={false} onClick={() => ir('crear')}>Crear mi cuenta</Boton>
           </span>
         </div>
       )}
@@ -252,7 +255,7 @@ function Revisa({ negocio, b, periodo, declarado, ver }) {
   const { perfil } = useApp();
   return (
     <>
-      {perfil.resultado.regimen === 'RER_RMT' && <Segmentado etiqueta="¿En cuál régimen estás inscrito?" valor={perfil.regPago} onCambio={(v) => perfil.actualizar({ regPago: v })} opciones={[['RER', 'Estoy en el RER'], ['RMT', 'Estoy en el RMT']]} />}
+      {perfil.resultado.regimen === 'RER_RMT' && !perfil.resultado.dicho && <Segmentado etiqueta="¿En cuál régimen estás inscrito?" valor={perfil.regPago} onCambio={(v) => perfil.actualizar({ regPago: v })} opciones={[['RER', 'Estoy en el RER'], ['RMT', 'Estoy en el RMT']]} />}
       <Filas b={b} />
       {declarado && declarado.total != null && declarado.total !== b.total && <Alerta>Cuando marcaste {nombreMes(periodo)} como pagado eran {soles(declarado.total)}. Si ya declaraste, quizá debas rectificar en SUNAT.</Alerta>}
       {b.saldoFavor > 0 && <Alerta tono="info">Te quedan {soles(b.saldoFavor)} de IGV a favor. Pasan solos al próximo mes.</Alerta>}
@@ -324,10 +327,12 @@ function Casillas({ b }) {
     <>
       <ul className="grid divide-y divide-line rounded-2xl border border-line">
         {b.filas.map((x) => (
-          <li key={x.concepto} className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto_auto] items-center gap-2 px-3 py-2">
+          <li key={x.concepto} className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2">
             <span className="rounded-lg bg-surface-2 px-1.5 py-1 text-center text-sm font-bold leading-tight">{x.casilla}</span>
-            <span className={cx('text-sm leading-tight', x.fuerte && 'font-bold')}>{x.concepto}</span>
-            <b className="text-right whitespace-nowrap">{soles(x.valor)}</b>
+            <div className="grid gap-0.5 sm:flex sm:items-center sm:justify-between sm:gap-3">
+              <span className={cx('text-sm leading-tight', x.fuerte && 'font-bold')}>{x.concepto}</span>
+              <b className="whitespace-nowrap">{soles(x.valor)}</b>
+            </div>
             <button type="button" aria-label={'Copiar ' + x.concepto} title="Copiar" onClick={async () => aviso((await copiar(String(x.valor))) ? 'Copiado: ' + x.valor : 'No se pudo copiar')} className="grid size-11 place-items-center rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink cursor-pointer"><Copy className="size-4" aria-hidden="true" /></button>
           </li>
         ))}

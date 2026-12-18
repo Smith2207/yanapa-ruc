@@ -9,6 +9,7 @@
     "RG": "3031"
   },
   "fuentes": {
+    "boleta_datos": { "texto": "SUNAT: boleta de venta electrónica", "url": "https://cpe.sunat.gob.pe/tipos_de_comprobantes/boleta" },
     "sire": { "texto": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)", "url": "https://sire.sunat.gob.pe/" },
     "sire_621": { "texto": "SUNAT: ayuda del Formulario Virtual 621, requisitos", "url": "https://e-plataformaunica.sunat.gob.pe/app/recaudacion/tributaria/internet/html/archivos-ayuda/ayuda_621_igv_renta_mensual.pdf" },
     "f621": { "texto": "SUNAT: Declara Fácil (gob.pe)", "url": "https://www.gob.pe/8056-declara-facil-de-sunat" },

@@ -155,7 +155,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
 }
 
 function Resultado({ r, movil, cambiar, reiniciar }) {
-  const { wizard, ir, setRiesgo, perfil, activarContador, aviso } = useApp();
+  const { wizard, ir, setRiesgo, perfil, llevarCuentas, aviso } = useApp();
   const final = r.explicacion[r.explicacion.length - 1];
   const motivos = r.explicacion.filter((e) => e.hecho !== 'regimen');
   useEffect(() => { document.getElementById('contenido')?.focus({ preventScroll: true }); }, []); // el lector de pantalla sigue en el resultado
@@ -228,8 +228,8 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
             </div>
           )}
           <div className="grid gap-1">
-            <Boton onClick={() => activarContador(wizard.hechos)}>{perfil.activo ? 'Usar esto en mi negocio' : 'Ver cuándo y cuánto pago'}</Boton>
-            <p className="text-center text-sm text-ink-2">{perfil.activo ? 'Tus cuentas pasan a este régimen.' : 'Gratis. Solo falta tu número de RUC.'}</p>
+            <Boton onClick={() => llevarCuentas(wizard.hechos)}>{perfil.activo && !perfil.demo ? 'Usar este régimen en mi negocio' : 'Llevar mis cuentas con Yanapa'}</Boton>
+            <p className="text-center text-sm text-ink-2">{perfil.activo && !perfil.demo ? 'Tus cuentas pasan a este régimen.' : 'Te digo cuánto y cuándo pagas cada mes. Gratis.'}</p>
           </div>
         </Tarjeta>
 

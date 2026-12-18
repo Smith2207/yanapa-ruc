@@ -5,15 +5,14 @@ import { FileText } from 'lucide-react';
 import Lector from '@/lib/comprobantes';
 import { motor } from '@/lib/datos';
 import { hoyISO, mayuscula, nombrePeriodo, soles } from '@/lib/util';
-import { Alerta, Boton, Segmentado, useApp } from './ui';
+import { Alerta, Boton, useApp } from './ui';
 import Acordeon from './Acordeon';
 
 const cuantos = (n, uno, varios) => n + ' ' + (n === 1 ? uno : varios);
 
-export default function Comprobantes({ nrus, onAgregar }) {
+export default function Comprobantes({ tipo, nrus, onAgregar }) {
   const { perfil, aviso } = useApp();
   const entrada = useRef(null);
-  const [tipo, setTipo] = useState('venta');
   const [leidos, setLeidos] = useState(null);
   const [leyendo, setLeyendo] = useState(false);
 
@@ -33,8 +32,7 @@ export default function Comprobantes({ nrus, onAgregar }) {
     onAgregar(r.meses);
   };
   return (
-    <Acordeon Icono={FileText} titulo="Leer mis facturas y boletas" detalle="Electrónicas, en XML o ZIP">
-      <Segmentado etiqueta="Qué son estos comprobantes" valor={tipo} onCambio={setTipo} opciones={[['venta', 'Mis ventas'], ['compra', 'Mis compras']]} />
+    <Acordeon Icono={FileText} titulo={tipo === 'venta' ? 'Traer ventas de otro sistema' : 'Leer facturas de mis compras'} detalle="Archivos XML o ZIP">
       <input ref={entrada} type="file" multiple accept=".xml,.zip,text/xml,application/xml,application/zip" onChange={leer} className="sr-only" tabIndex={-1} aria-hidden="true" />
       <Boton variante={r ? 'fantasma' : 'secundario'} disabled={leyendo} onClick={() => entrada.current?.click()}>{leyendo ? 'Leyendo…' : r ? 'Elegir otros archivos' : 'Elegir archivos'}</Boton>
       <div className="grid gap-3" aria-live="polite">

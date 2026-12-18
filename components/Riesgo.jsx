@@ -99,7 +99,7 @@ export default function Riesgo() {
   useEffect(() => {
     const hechos = wizard.hechos.ventas_mes != null ? wizard.hechos : perfil.hechos;
     if (riesgo.ventas !== '' || hechos?.ventas_mes == null) return;
-    const r = motor.evaluar(hechos).regimen;
+    const r = (hechos === perfil.hechos ? perfil.resultado : motor.evaluar(hechos)).regimen;
     const regimen = r === 'RER_RMT' ? (perfil.activo ? perfil.regPago : 'RER') : r;
     if (['NRUS', 'RER', 'RMT'].includes(regimen)) setRiesgo({ regimen, ventas: String(hechos.ventas_mes), crec: '' });
   }, []);

@@ -2,7 +2,8 @@
 import Link from 'next/link';
 
 // alTocar: dentro de la app el logo solo cambia de pantalla; desde otra página, abre la app
-export function Logo({ alTocar }) {
+// corto: en un celular angosto queda solo el dibujo
+export function Logo({ alTocar, corto }) {
   return (
     <Link href="/" prefetch={false} onNavigate={alTocar} className="flex items-center gap-2.5 no-underline text-ink" aria-label="Yanapa RUC, ir al inicio">
       <svg viewBox="0 0 64 64" className="size-9 rounded-xl" aria-hidden="true">
@@ -12,7 +13,7 @@ export function Logo({ alTocar }) {
         <path d="M32 50V32h10v18z" fill="#fff" fillOpacity=".8" />
         <path d="M22 50v-9h10v9z" fill="#fff" fillOpacity=".5" />
       </svg>
-      <span className="font-display text-xl font-extrabold tracking-tight">Yanapa <span className="text-brand">RUC</span></span>
+      <span className={'font-display text-xl font-extrabold tracking-tight' + (corto ? ' max-[389px]:sr-only' : '')}>Yanapa <span className="text-brand">RUC</span></span>
     </Link>
   );
 }

@@ -16,12 +16,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Skills de este proyecto
+## Antes de dar algo por terminado
 
-Las tres están instaladas en la cuenta (`~/.claude/skills` y la configuración de MCP), así que sirven aquí sin copiar archivos:
-
-- **impeccable**: auditar y pulir pantallas. Lee `PRODUCT.md` y `DESIGN.md`. Revisión rápida: `~/.claude/skills/impeccable/scripts/impeccable detect --json components app`.
-- **design-taste-frontend** (Taste Skill): páginas de presentación y textos de interfaz. Revisión: `node ~/.claude/skills/design-taste-frontend/scripts/copy-lint.mjs <html> --kind software`.
-- **playwright**: probar en un navegador real a 375, 768, 1024 y 1440 px, en claro y oscuro, y sin internet.
-
-Antes de dar algo por terminado: `npm test`, `npm run build` y una vuelta con Playwright. Borrar primero los `._*` que crea el disco.
+Borrar los `._*` que crea el disco, correr `npm test` y `npm run build`, y revisar las pantallas en un navegador a 320, 390, 768, 1024 y 1440 px, en claro y oscuro, y sin internet. Para probar con cuentas y correos sin tocar Neon ni Gmail: `npm run local`.

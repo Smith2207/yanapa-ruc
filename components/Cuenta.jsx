@@ -1,93 +1,156 @@
 'use client';
-/* Tu cuenta: se entra con correo y contraseña. Un código al correo confirma que es tuyo al crearla o si olvidas la contraseña. Guarda «Mi contador» y la cartera del asesor.
- * Aquí solo está lo que se ve; cómo se guarda está en lib/nube.js */
-import { useState } from 'react';
-import { Check, CloudOff, Eye, EyeOff, LoaderCircle } from 'lucide-react';
+/* Tu cuenta: todo lo que se cambia rara vez, en una sola pantalla. Tú, tu negocio, los avisos y tus datos.
+ * Cómo se guarda en internet está en lib/nube.js */
+import { useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { Check, CloudOff, LoaderCircle, LogOut } from 'lucide-react';
+import { motor } from '@/lib/datos';
+import Copia from '@/lib/copia';
+import Ventas from '@/lib/ventas';
+import { cuadrada } from '@/lib/imagen';
+import { useNegocio } from '@/lib/negocio';
 import { pedir } from '@/lib/pedir';
-import { nombreMes } from '@/lib/util';
-import { Boton, Alerta, Campo, CampoCorreo, Segmentado, Tarjeta, cx, useApp } from './ui';
-import { ElegirTema } from './Tema';
-
-const BOTON = { entrar: 'Entrar', crear: 'Crear cuenta', olvide: 'Enviarme un código', codigo: 'Entrar' };
-
-// pre: para que los campos no repitan su nombre si el formulario sale en otra pantalla · alEntrar(): ya está dentro
-export function Entrar({ pre = 'cu', inicial = 'entrar', alEntrar }) {
-  const { nube, aviso } = useApp();
-  const [modo, setModo] = useState(inicial); // entrar | crear | olvide
-  const [paso, setPaso] = useState('datos'); // datos | codigo
-  const [correo, setCorreo] = useState('');
-  const [clave, setClave] = useState('');
-  const [ver, setVer] = useState(false);
-  const [codigo, setCodigo] = useState('');
-  const [error, setError] = useState({});
-  const [enviando, setEnviando] = useState(false);
-  const ir = (m) => { setModo(m); setPaso('datos'); setCodigo(''); setClave(''); setError({}); };
-  const alEnviar = async (e) => {
-    e.preventDefault();
-    if (enviando) return;
-    if (!correo.includes('@')) { setError({ correo: 'Escribe tu correo.' }); return; }
-    if (clave.length < (modo === 'entrar' ? 1 : 8)) { setError({ clave: modo === 'entrar' ? 'Escribe tu contraseña.' : 'Usa 8 letras o números, o más.' }); return; }
-    setEnviando(true); setError({});
-    const r = await pedir('/api/cuenta', modo === 'entrar' ? { accion: 'entrar', correo, clave } : paso === 'datos' ? { accion: 'codigo', correo } : { accion: 'nueva', correo, clave, codigo: codigo.replace(/\s/g, '') });
-    setEnviando(false);
-    if (!r.ok) { if (r.error === 'facil') setPaso('datos'); setError(r.error === 'datos' ? { correo: 'Revisa tu correo.' } : r.error === 'facil' ? { clave: r.texto } : { todo: r.texto }); }
-    else if (modo !== 'entrar' && paso === 'datos') setPaso('codigo');
-    else { setClave(''); nube.abrir(r.cuenta, true); aviso('Ya entraste'); alEntrar?.(); }
-  };
-  const ENLACE = 'min-h-11 cursor-pointer font-bold text-brand underline underline-offset-4';
-  return (
-    <form onSubmit={alEnviar} noValidate className="grid gap-4">
-      {paso === 'codigo' ? (
-        <>
-          <p>Enviamos un código a <strong className="break-all">{correo.trim()}</strong>.</p>
-          <Campo key="codigo" id={pre + '-codigo'} etiqueta="Código de 6 números" ayuda="Si no llega en un minuto, mira en «Spam»." autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={7} placeholder="000000" value={codigo} onChange={(e) => { setCodigo(e.target.value); setError({}); }} />
-        </>
-      ) : (
-        <>
-          {modo !== 'olvide' && <Segmentado etiqueta="Entrar o crear cuenta" valor={modo} onCambio={ir} opciones={[['entrar', 'Entrar'], ['crear', 'Crear cuenta']]} />}
-          {modo === 'olvide' && <p>Elige una contraseña nueva. Te enviamos un código para confirmar que eres tú.</p>}
-          <CampoCorreo id={pre + '-correo'} etiqueta="Correo" autoComplete="username" value={correo} error={error.correo} onChange={(v) => { setCorreo(v); setError({}); }} />
-          <div className="relative">
-            <Campo id={pre + '-clave'} etiqueta={modo === 'entrar' ? 'Contraseña' : 'Contraseña nueva'} type={ver ? 'text' : 'password'} autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} autoCapitalize="none" spellCheck={false} maxLength={128}
-              ayuda={modo === 'entrar' || error.clave ? null : '8 letras o números, o más.'} sufijo={<span className="block w-8" />} value={clave} error={error.clave} onChange={(e) => { setClave(e.target.value); setError({}); }} />
-            <button type="button" onClick={() => setVer(!ver)} aria-label={ver ? 'Ocultar la contraseña' : 'Ver la contraseña'} className="absolute right-2 top-[2.35rem] grid size-11 cursor-pointer place-items-center rounded-lg text-ink-2 hover:text-ink">{ver ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}</button>
-          </div>
-        </>
-      )}
-      {error.todo && <p className="font-bold text-danger" role="alert">{error.todo}</p>}
-      <Boton type="submit" disabled={enviando || (paso === 'codigo' && !codigo.trim())}>{enviando ? 'Un momento…' : BOTON[paso === 'codigo' ? 'codigo' : modo]}</Boton>
-      {paso === 'codigo' ? <button type="button" className={ENLACE} onClick={() => { setPaso('datos'); setCodigo(''); setError({}); }}>Cambiar el correo o pedir otro código</button>
-        : modo === 'entrar' ? <button type="button" className={ENLACE} onClick={() => ir('olvide')}>Olvidé mi contraseña</button>
-          : modo === 'olvide' ? <button type="button" className={ENLACE} onClick={() => ir('entrar')}>Volver a entrar</button>
-            : <p className="text-sm text-ink-2">En tu cuenta guardamos tu correo, los datos de tu negocio y tus montos. Nunca tus preguntas. La borras cuando quieras.</p>}
-    </form>
-  );
-}
-
-// La pantalla para entrar: #entrar
-export function Acceso() {
-  const { ir, nube, perfil } = useApp();
-  if (nube.cuenta) return <div className="mx-auto grid max-w-md gap-4 py-8"><Tarjeta titulo="Ya entraste"><p className="break-all">{nube.cuenta.correo}</p><Boton onClick={() => ir('contador')}>Ir a mi negocio</Boton></Tarjeta></div>;
-  return (
-    <div className="mx-auto grid max-w-md grid-cols-1 gap-5 py-2 sm:py-8">
-      <div className="text-center">
-        <h1 className="text-3xl font-extrabold">Entra a tu negocio</h1>
-        <p className="mt-1 text-ink-2">Tus cuentas, en cualquier celular. Es gratis.</p>
-      </div>
-      <Tarjeta>
-        {nube.cuenta === null ? <Entrar inicial={perfil.activo ? 'crear' : 'entrar'} alEntrar={() => ir('contador')} />
-          : nube.estado === 'error' ? <><Alerta tono="aviso">No hay conexión. Para entrar necesitas señal.</Alerta><Boton variante="secundario" onClick={nube.revisar}>Probar otra vez</Boton></>
-            : <div className="brillo h-64 rounded-2xl" aria-busy="true" aria-label="Cargando" />}
-      </Tarjeta>
-      <Boton variante="fantasma" onClick={() => ir(perfil.activo ? 'contador' : 'regimen')}>Seguir sin cuenta</Boton>
-    </div>
-  );
-}
+import { descargar, hoyISO, miles, nombreMes } from '@/lib/util';
+import { Alerta, Boton, Campo, Digitos, Lista, Selector, Tarjeta, cx, resorte, useApp } from './ui';
+import { Encabezado } from './Pantalla';
+import { REGIMENES, RUBROS } from './Empezar';
+import Avisos from './Avisos';
 
 const ESTADOS = { listo: ['Todo guardado', Check, 'bg-ok-soft text-ok'], guardando: ['Guardando…', LoaderCircle, 'bg-surface-2 text-ink-2'], error: ['Sin guardar. Se intenta al volver la señal', CloudOff, 'bg-warn-soft text-warn'] };
 export function Guardado({ estado }) {
   const [texto, Icono, color] = ESTADOS[estado];
   return <span role="status" className={cx('inline-flex items-center gap-2 justify-self-start rounded-full px-3 py-1 text-sm font-bold', color)}><Icono className={cx('size-4', estado === 'guardando' && 'animate-spin')} strokeWidth={2.5} aria-hidden="true" />{texto}</span>;
+}
+
+// La foto o, si no hay, la primera letra
+export function Retrato({ cuenta, className }) {
+  return <span className={cx('grid shrink-0 place-items-center overflow-hidden rounded-full bg-brand font-bold uppercase text-brand-ink', className)} aria-hidden="true">{cuenta.foto ? <img src={cuenta.foto} alt="" className="size-full object-cover" /> : (cuenta.nombre || cuenta.correo)[0]}</span>;
+}
+
+export function Interruptor({ id, checked, onChange, children }) {
+  return (
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-4 rounded-2xl bg-surface-2 p-4">
+      <span className="relative mt-0.5 inline-flex rounded-full has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+        <input id={id} type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+        <span className={cx('h-8 w-14 rounded-full transition-colors', checked ? 'bg-ok-solid' : 'bg-line')} />
+        <motion.span className="absolute top-1 size-6 rounded-full bg-white shadow" initial={false} animate={{ left: checked ? 28 : 4 }} transition={resorte} />
+      </span>
+      <span>{children}</span>
+    </label>
+  );
+}
+
+// Abre una copia de seguridad guardada antes. El archivo se lee en el dispositivo y se revisa antes de usarlo
+function AbrirCopia({ children, ...p }) {
+  const { perfil, aviso } = useApp();
+  const entrada = useRef(null);
+  const leer = async (e) => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    const r = f.size > Copia.MAX_TEXTO ? Copia.abrir('') : Copia.abrir(await f.text());
+    if (!r.ok) { window.alert(r.error); return; }
+    if (perfil.activo && !window.confirm('La copia reemplaza los datos de tu negocio. ¿Continuar?')) return;
+    aviso(perfil.restaurar(r.datos) ? 'Copia abierta' : 'A esa copia le faltan datos');
+  };
+  return (
+    <>
+      <input ref={entrada} type="file" accept=".json,application/json" onChange={leer} className="sr-only" tabIndex={-1} aria-hidden="true" />
+      <Boton {...p} onClick={() => entrada.current?.click()}>{children}</Boton>
+    </>
+  );
+}
+
+// Tú: nombre, celular y foto
+function Tu() {
+  const { nube, aviso } = useApp();
+  const c = nube.cuenta, archivo = useRef(null);
+  const [f, setF] = useState({ nombre: c.nombre, celular: c.celular });
+  const [error, setError] = useState('');
+  const [ocupado, setOcupado] = useState(false);
+  const guardar = async (cambio) => {
+    const x = { ...f, foto: c.foto, ...cambio };
+    if (!x.nombre.trim()) { setError('Escribe tu nombre.'); return; }
+    if (x.celular.trim() && !/^(\+?51)?9\d{8}$/.test(x.celular.replace(/[\s-]/g, ''))) { setError('El celular son 9 números y empieza con 9.'); return; }
+    setOcupado(true); setError('');
+    const r = await pedir('/api/cuenta', x, 'PUT');
+    setOcupado(false);
+    if (!r.ok) { setError(r.texto); return; }
+    setF({ nombre: r.nombre, celular: r.celular });
+    nube.setCuenta((v) => v && { ...v, nombre: r.nombre, celular: r.celular, foto: r.foto });
+    aviso('Guardado');
+  };
+  const elegir = async (e) => {
+    const x = e.target.files?.[0];
+    e.target.value = '';
+    if (!x) return;
+    const foto = await cuadrada(x);
+    if (foto) guardar({ foto }); else setError('No pude leer esa imagen. Prueba con un PNG o JPG.');
+  };
+  const cambio = f.nombre !== c.nombre || f.celular !== c.celular;
+  return (
+    <Tarjeta titulo="Tus datos">
+      <div className="flex items-center gap-4">
+        <Retrato cuenta={c} className="size-16 text-2xl" />
+        <div className="min-w-0"><p className="break-all font-semibold">{c.correo}</p><p className="text-sm text-ink-2">{c.google ? (c.conClave ? 'Entras con Google o con tu contraseña.' : 'Entras con Google.') : 'Entras con tu contraseña.'}</p></div>
+      </div>
+      <input ref={archivo} type="file" accept="image/*" onChange={elegir} className="sr-only" tabIndex={-1} aria-hidden="true" />
+      <div className="flex flex-wrap gap-2">
+        <Boton variante="suave" chico ancho={false} disabled={ocupado} onClick={() => archivo.current?.click()}>{c.foto ? 'Cambiar foto' : 'Poner una foto'}</Boton>
+        {c.foto && <Boton variante="fantasma" chico ancho={false} disabled={ocupado} onClick={() => guardar({ foto: null })}>Quitarla</Boton>}
+      </div>
+      <form onSubmit={(e) => { e.preventDefault(); guardar(); }} noValidate className="grid gap-4">
+        <Campo id="tu-nombre" etiqueta="Nombre" autoComplete="name" maxLength={60} value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} />
+        <Campo id="tu-celular" etiqueta="Celular" type="tel" inputMode="tel" autoComplete="tel-national" maxLength={15} value={f.celular} onChange={(e) => setF({ ...f, celular: e.target.value })} />
+        {error && <p className="font-bold text-danger" role="alert">{error}</p>}
+        <Boton type="submit" disabled={!cambio || ocupado}>Guardar</Boton>
+      </form>
+    </Tarjeta>
+  );
+}
+
+// Lo que sale en sus boletas y facturas, y lo que decide cuánto y cuándo paga
+export function DatosNegocio({ alGuardar }) {
+  const { perfil, aviso, ir, setWizard } = useApp();
+  const { negocio } = useNegocio();
+  const [e, setE] = useState(perfil.empresa);
+  const [digito, setDigito] = useState(perfil.digito);
+  const [reg, setReg] = useState(negocio.reg);
+  const [reducido, setReducido] = useState(perfil.reducido);
+  const [error, setError] = useState('');
+  const poner = (c) => { setE((v) => ({ ...v, ...c })); setError(''); };
+  const tasa = motor.tasaIgv(true, hoyISO());
+  const guardar = (ev) => {
+    ev.preventDefault();
+    if (!e.nombre.trim()) { setError('Escribe el nombre de tu negocio.'); return; }
+    if (e.ruc && !Ventas.rucValido(e.ruc)) { setError('Ese RUC no es correcto. Revisa los 11 números.'); return; }
+    if (reg === 'NRUS' && /^20/.test(e.ruc)) { setError('Una empresa (RUC 20) no puede estar en el Nuevo RUS.'); return; }
+    perfil.activar({ empresa: { ...e, nombre: e.nombre.trim(), direccion: e.direccion.trim(), ciudad: e.ciudad.trim() }, digito: e.ruc ? Number(e.ruc[10]) : digito, reducido: reg !== 'NRUS' && reducido, ...(reg === negocio.reg ? {} : { regimen: reg, regPago: reg === 'RMT' ? 'RMT' : 'RER' }) });
+    aviso('Guardado');
+    alGuardar?.();
+  };
+  return (
+    <form onSubmit={guardar} noValidate className="grid gap-4">
+      <Campo id="ne-nombre" etiqueta="Nombre del negocio" maxLength={80} value={e.nombre} onChange={(x) => poner({ nombre: x.target.value })} />
+      <Campo id="ne-ruc" etiqueta="RUC" inputMode="numeric" maxLength={11} value={e.ruc} onChange={(x) => poner({ ruc: x.target.value.replace(/\D/g, '') })} ayuda={e.ruc ? null : 'Con él puedes hacer boletas y facturas.'} />
+      {!e.ruc && <div className="grid gap-1.5"><p className="font-bold">O solo en qué número termina</p><Digitos valor={digito} onElegir={setDigito} /></div>}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Selector id="ne-rubro" etiqueta="¿A qué se dedica?" value={e.rubro} onChange={(rubro) => poner({ rubro })} opciones={[['', 'Elige']].concat(RUBROS)} />
+        <Selector id="ne-reg" etiqueta="Régimen" value={reg} onChange={(v) => { setReg(v); setError(''); }} opciones={REGIMENES.map(([id, t]) => [id, t])} />
+        <Campo id="ne-ciudad" etiqueta="Ciudad" maxLength={40} value={e.ciudad} onChange={(x) => poner({ ciudad: x.target.value })} />
+        <Campo id="ne-dir" etiqueta="Dirección" maxLength={100} value={e.direccion} onChange={(x) => poner({ direccion: x.target.value })} />
+      </div>
+      {reg !== 'NRUS' && tasa !== motor.constantes.igv && (
+        <Interruptor id="ne-reducido" checked={reducido} onChange={setReducido}>
+          <strong className="block">Es un restaurante, hotel u hospedaje</strong>
+          <span className="text-sm text-ink-2">Si es micro o pequeña empresa, este año su IGV es {miles(tasa)}&nbsp;% y no {motor.constantes.igv}&nbsp;%.</span>
+        </Interruptor>
+      )}
+      {error && <p className="font-bold text-danger" role="alert">{error}</p>}
+      <Boton type="submit">Guardar</Boton>
+      <Boton variante="fantasma" chico ancho={false} className="justify-self-start px-0!" onClick={() => { setWizard({ hechos: {}, orden: [], dir: 1 }); ir('regimen'); }}>¿No estás seguro de tu régimen? Averígualo</Boton>
+    </form>
+  );
 }
 
 // «3 meses anotados, el último noviembre»: ayuda a reconocer cuál es cuál
@@ -96,13 +159,15 @@ function resumen(x) {
   return !meses.length ? 'Sin meses anotados' : (meses.length === 1 ? '1 mes anotado, ' : meses.length + ' meses anotados, el último ') + nombreMes(meses[meses.length - 1]);
 }
 
-function Elegir() {
+// Hay un registro en la cuenta y otro distinto aquí: la persona dice con cuál sigue
+export function Elegir() {
   const { nube, perfil, cerrar, aviso } = useApp();
   const [cual, setCual] = useState('');
+  if (!nube.otro) return null;
   const opciones = [['cuenta', 'El de mi cuenta', nube.otro.datos], ['aqui', 'El de este dispositivo', perfil]];
   return (
-    <div className="grid gap-3 rounded-2xl border-2 border-brand p-4">
-      <p><strong className="block">Tienes dos registros distintos</strong><span className="text-sm text-ink-2">Elige con cuál sigues. El otro se borra.</span></p>
+    <div className="grid gap-4">
+      <p>Uno está en tu cuenta y otro en este dispositivo. Elige con cuál sigues: el otro se borra.</p>
       <div role="group" aria-label="Con cuál sigues" className="grid gap-2">
         {opciones.map(([id, titulo, datos]) => (
           <button key={id} type="button" aria-pressed={cual === id} onClick={() => setCual(id)}
@@ -116,10 +181,12 @@ function Elegir() {
   );
 }
 
-function Abierta() {
+export default function MiCuenta() {
   const { nube, perfil, ir, aviso } = useApp();
+  const x = useNegocio();
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
+  const c = nube.cuenta, real = perfil.activo && !perfil.demo;
   const salir = async (accion) => {
     const guardado = nube.estado === 'listo' && !nube.otro;
     if (accion === 'borrar' && !window.confirm('¿Borrar tu cuenta, todo lo guardado en ella y tus avisos por correo? No se puede deshacer.')) return;
@@ -127,38 +194,52 @@ function Abierta() {
     setOcupado(true); setError('');
     const r = await nube.salir(accion, accion === 'salir' && guardado);
     setOcupado(false);
-    if (r.ok) aviso(accion === 'borrar' ? 'Cuenta borrada' : 'Cerraste tu sesión'); else setError(r.texto);
+    if (r.ok) { aviso(accion === 'borrar' ? 'Cuenta borrada' : 'Cerraste tu sesión'); ir('inicio'); } else setError(r.texto);
   };
+  const borrarNegocio = () => { if (window.confirm('¿Borrar tu negocio y todos sus montos de este dispositivo' + (c ? ' y de tu cuenta' : '') + '? No se puede deshacer.')) { perfil.desactivar(); aviso('Negocio borrado'); ir('inicio'); } };
   return (
-    <>
-      <p className="grid gap-2"><strong className="truncate text-lg">{nube.cuenta.correo}</strong>{!nube.otro && <Guardado estado={nube.estado} />}</p>
-      {nube.otro ? <Elegir /> : perfil.activo
-        ? <p className="text-ink-2">Entra con este correo en otro celular o computadora y sigues donde te quedaste.</p>
-        : <div className="grid gap-3"><p className="text-ink-2">Todavía no tienes un negocio guardado.</p><Boton onClick={() => ir('contador')}>Empezar</Boton></div>}
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Boton variante="suave" chico className="min-h-12" disabled={ocupado || (nube.estado === 'guardando' && !nube.otro)} onClick={() => salir('salir')}>Cerrar sesión</Boton>
-        <Boton variante="suave" chico className="min-h-12" disabled={ocupado} onClick={() => salir('borrar')}>Borrar mi cuenta</Boton>
-      </div>
-      <p className="text-sm text-ink-2">Al cerrar sesión, tu negocio se quita de este dispositivo y sigue en tu cuenta.</p>
-      {error && <p className="text-sm font-bold text-danger" role="alert">{error}</p>}
-    </>
-  );
-}
-
-// La hoja del botón de la persona, arriba a la derecha
-export function HojaCuenta() {
-  const { nube, abrir, ir } = useApp();
-  return (
-    <div className="grid gap-5">
-      <div className="grid gap-3">
-        {nube.cuenta ? <Abierta /> : <Boton onClick={() => ir('entrar')}>Entrar o crear cuenta</Boton>}
-      </div>
-      <div className="grid gap-2 border-t border-line pt-4">
-        <p className="font-bold">Tema</p>
-        <ElegirTema />
-        <p className="text-sm text-ink-2">Automático usa el de tu dispositivo.</p>
-      </div>
-      <Boton variante="fantasma" chico ancho={false} className="justify-self-start px-0!" onClick={() => abrir('planes')}>Ver planes</Boton>
+    <div className="grid grid-cols-1 gap-5">
+      <Encabezado titulo="Tu cuenta">
+        {c && <div className="flex flex-wrap items-center gap-3"><Guardado estado={nube.estado} /><Boton variante="suave" chico ancho={false} className="min-h-11" disabled={ocupado || (nube.estado === 'guardando' && !nube.otro)} onClick={() => salir('salir')}><LogOut className="size-4" aria-hidden="true" />Cerrar sesión</Boton></div>}
+      </Encabezado>
+      {error && <Alerta tono="peligro">{error}</Alerta>}
+      <Lista className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="grid min-w-0 grid-cols-1 gap-5">
+          {c ? <Tu key={c.correo} /> : (
+            <Tarjeta titulo="Todavía no tienes cuenta">
+              <p className="text-ink-2">Con una cuenta no pierdes tus datos si cambias de celular.</p>
+              <Boton onClick={() => ir('crear')}>Crear mi cuenta</Boton>
+              <Boton variante="secundario" onClick={() => ir('entrar')}>Ya tengo una</Boton>
+            </Tarjeta>
+          )}
+          {x && <Avisos nrus={x.negocio.reg === 'NRUS'} />}
+        </div>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
+          <Tarjeta titulo="Tu negocio">
+            {x ? <DatosNegocio key={perfil.empresa.ruc + perfil.resultado.nombre + perfil.digito} /> : <><p className="text-ink-2">Todavía no lo registras.</p><Boton onClick={() => ir('empezar')}>Registrar mi negocio</Boton></>}
+          </Tarjeta>
+          {!perfil.demo && (
+            <Tarjeta titulo="Tus datos guardados">
+              {real && (
+                <Interruptor id="aj-recordar" checked={perfil.recordar} onChange={(v) => { perfil.setRecordar(v); aviso(v ? 'Se guarda en este dispositivo' : 'Ya no se guarda en este dispositivo'); }}>
+                  <strong className="block">Recordar en este dispositivo</strong>
+                  <span className="text-sm text-ink-2">Tu negocio, tus clientes, productos, ventas, compras e impuestos. Nunca tus preguntas.{c ? ' Así los ves también sin señal.' : ''}</span>
+                </Interruptor>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {real && <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={() => { descargar('yanapa-copia-' + hoyISO() + '.json', Copia.crear(perfil, hoyISO()), 'application/json'); aviso('Copia descargada'); }}>Descargar una copia</Boton>}
+                <AbrirCopia variante="suave" chico ancho={false} className="min-h-11">Abrir una copia</AbrirCopia>
+              </div>
+              {(real || c) && (
+                <div className="flex flex-wrap gap-x-5 border-t border-line pt-3">
+                  {real && <Boton variante="fantasma" chico ancho={false} className="px-0!" onClick={borrarNegocio}>Borrar mi negocio</Boton>}
+                  {c && <Boton variante="fantasma" chico ancho={false} className="px-0!" disabled={ocupado} onClick={() => salir('borrar')}>Borrar mi cuenta</Boton>}
+                </div>
+              )}
+            </Tarjeta>
+          )}
+        </div>
+      </Lista>
     </div>
   );
 }

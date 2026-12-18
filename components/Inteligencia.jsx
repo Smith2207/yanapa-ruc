@@ -1,5 +1,5 @@
 'use client';
-// Pantalla /ia: muestra cómo razona Yanapa (sistema experto, lógica difusa, buscador, aprendizaje) y corre sus pruebas en vivo.
+// Pantalla /ia: muestra cómo razona Yanapa (sistema experto, lógica difusa, red neuronal, regresión, algoritmo genético, buscador y Bayes) y corre sus pruebas en vivo.
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
@@ -12,8 +12,9 @@ import IaDifusa from './IaDifusa';
 import IaBuscador from './IaBuscador';
 import IaAprende from './IaAprende';
 import IaPruebas from './IaPruebas';
+import IaNegocio from './IaNegocio';
 
-const PARTES = [['experto', 'Reglas'], ['difusa', 'Difusa'], ['buscador', 'Preguntas'], ['aprende', 'Aprende'], ['pruebas', 'Pruebas']];
+const PARTES = [['experto', 'Reglas'], ['difusa', 'Difusa'], ['red', 'Red'], ['genetico', 'Genético'], ['grupos', 'Grupos'], ['buscador', 'Preguntas'], ['aprende', 'Aprende'], ['pruebas', 'Pruebas']];
 
 export default function Inteligencia() {
   useEffect(() => {
@@ -27,7 +28,7 @@ export default function Inteligencia() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 pt-2.5 md:pb-2.5">
           <Logo />
           <Link href="/" className="ml-auto inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-brand-ink no-underline hover:bg-brand-2 md:order-3 md:ml-0">Abrir la app</Link>
-          <nav aria-label="Partes" className="-mx-2 flex w-[calc(100%+1rem)] justify-between md:order-2 md:mx-auto md:w-auto">
+          <nav aria-label="Partes" className="sin-barra -mx-2 flex w-[calc(100%+1rem)] justify-between overflow-x-auto md:order-2 md:mx-auto md:w-auto">
             {PARTES.map(([id, t]) => <Link key={id} href={'#' + id} prefetch={false} className="inline-flex min-h-11 shrink-0 items-center px-1 text-[0.95rem] min-[360px]:px-2 text-ink-2 no-underline hover:text-brand hover:underline sm:px-3">{t}</Link>)}
           </nav>
         </div>
@@ -35,6 +36,7 @@ export default function Inteligencia() {
       <main id="contenido" tabIndex={-1} className="mx-auto grid max-w-6xl grid-cols-1 outline-none gap-20 px-4 pb-20 pt-8 lg:gap-28 lg:pt-12">
         <IaExperto />
         <IaDifusa />
+        <IaNegocio />
         <IaBuscador />
         <IaAprende />
         <IaPruebas />

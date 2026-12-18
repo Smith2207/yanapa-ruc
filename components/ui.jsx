@@ -245,7 +245,7 @@ export function Monto({ valor, className }) {
 // Botón "Escuchar": cuenta el resultado con entonación. El texto puede tener tus datos, así que solo lo lee
 // una voz instalada en el dispositivo; si no hay ninguna en español, el botón no aparece.
 // texto: una cadena, o una lista de [tono, frase] (ver lib/voz.js), o una función que devuelva una de las dos.
-export function Escuchar({ texto, chico = true, variante = 'suave', ...p }) {
+export function Escuchar({ texto, soloIcono, chico = true, variante = 'suave', ...p }) {
   const [hablando, setHablando] = useState(false);
   const [hay, setHay] = useState(false);
   const parar = useRef(null);
@@ -266,7 +266,7 @@ export function Escuchar({ texto, chico = true, variante = 'suave', ...p }) {
   };
   return (
     <Boton variante={variante} chico={chico} ancho={false} onClick={clic} aria-pressed={hablando} {...p}>
-      {hablando ? <Square className="size-4" fill="currentColor" aria-hidden="true" /> : <Volume2 className="size-[1.1rem]" aria-hidden="true" />} {hablando ? 'Detener' : 'Escuchar'}
+      {hablando ? <Square className="size-4" fill="currentColor" aria-hidden="true" /> : <Volume2 className="size-[1.1rem]" aria-hidden="true" />} <span className={soloIcono ? 'sr-only' : undefined}>{hablando ? 'Detener' : 'Escuchar'}</span>
     </Boton>
   );
 }

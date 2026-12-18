@@ -82,7 +82,7 @@ export default function Fechas() {
                 )}
                 <p className="text-sm text-ink-2">Los buenos contribuyentes y las entidades del sector público tienen otras fechas.</p>
               </Acordeon>
-              <Acordeon titulo={'Mi RUC termina en ' + digito} detalle="Cambiar el número">{elegirDigito}</Acordeon>
+              {!perfil.empresa.ruc && <Acordeon titulo={'Mi RUC termina en ' + digito} detalle="Cambiar el número">{elegirDigito}</Acordeon>}
               <Fuentes lista={fuentes} />
               {p && <Impreso hoja={PAPEL.fechas({ digito, fuentes, lista: r.proximos.map((f) => ({ ...f, registros: conSire ? cronograma.fechaRegistros(digito, f.clave) : null })) })} />}
             </motion.div>

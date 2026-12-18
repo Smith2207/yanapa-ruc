@@ -1,10 +1,10 @@
-// Guarda «Mi contador» en la cuenta abierta. null lo borra.
+// Guarda el negocio en la cuenta abierta. null lo borra.
 import { db } from '@/lib/db';
 import Copia from '@/lib/copia';
 import { conCuidado, cuentaActual, fallo, leerCuenta, leerCuerpo, responder } from '@/lib/servidor';
 
 export const PUT = conCuidado('negocio', async (request) => {
-  const x = await leerCuerpo(request, 1000000);
+  const x = await leerCuerpo(request, 4000000);
   const negocio = x && x.negocio !== null ? Copia.paraCuenta(x.negocio) : null;
   if (!x || !Number.isInteger(x.rev) || (x.negocio !== null && !negocio)) return fallo('datos', 400);
   const c = await cuentaActual();

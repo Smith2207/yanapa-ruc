@@ -34,7 +34,7 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | **Límite** | RF-04 | Lógica difusa (Mamdani) en vivo: medidor semicircular, gráfico de 12 meses y explicación de los grados. |
 | **Fechas** | RF-05 | Próximos vencimientos según el último dígito del RUC (cronograma oficial 2026) y archivo de calendario. |
 | **Preguntar** | RF-06 (opcional) | Respuestas solo con fragmentos de SUNAT y su fuente; lo que no sabe, lo dice. |
-| **Mi negocio** | Servicio opcional | Panel del negocio, ventas y compras, declaración del mes ya preparada, respuestas con tus números, copia de seguridad y modo asesor. Con el negocio guardado, el menú cambia a Inicio, Ventas y compras, Declarar, Fechas y Preguntar. |
+| **El sistema** | Con cuenta | Ventas con boleta o factura de prueba, compras, productos, declaración del mes ya preparada, reportes y un contador que anota y contesta. Tiene su propio menú: Inicio, Ventas, Compras, Productos e Impuestos. |
 
 | Carpeta / archivo | Contenido |
 |---|---|
@@ -52,6 +52,19 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
+
+## Versión 12.0: la ayuda por un lado, el sistema por otro
+
+Todavía **solo en local** (rama `v12`). Para abrirla: `npm run local`. Usa su propia base de datos y muestra los correos en `http://localhost:3101`; no toca Neon ni Gmail.
+
+- **Página de inicio** (`Portada.jsx`): en qué ayuda Yanapa, gratis y sin cuenta, y la puerta al sistema. «Mirar un ejemplo» abre un negocio inventado que no se guarda (`lib/ejemplo.js`).
+- **Cuenta completa** (`Entrar.jsx`, `Cuenta.jsx`): nombre, celular, foto y negocio en una sola pantalla. El correo se confirma con un enlace de un solo uso. Con Google, si se pone `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (`lib/google.js` comprueba la firma). Al publicarla hay que aplicar la migración 005.
+- **Vender** (`Vender.jsx`, `lib/ventas.js`): boleta o factura numerada, que se anota sola, descuenta productos y se puede anular. **Es de prueba: no se envía a SUNAT.**
+- **Productos:** cuánto queda y para cuántos días alcanza, al ritmo de los últimos 30 días.
+- **Tu contador** (`Preguntar.jsx`, `lib/contador.js`): «Compré lana por 350» se anota con un sí. Contesta quién debe, cuánto se ganó y qué se vende más.
+- **Reportes** (`lib/libros.js`): ganancia del mes y libro diario con las cuentas del PCGE, en borrador.
+- **Que se presente sola** (`EnvioSunat.jsx`): revisa si todo está listo y simula los pasos. No se conecta con SUNAT ni pide la Clave SOL.
+- **Dos planes**, sin cobro. Se quitó lo repetido: el tema se cambia solo arriba, y la lista de tareas que duplicaba los pasos de la declaración.
 
 ## Versión 11.0: contraseña, panel y declaración preparada sola
 

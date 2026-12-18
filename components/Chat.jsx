@@ -1,11 +1,11 @@
 'use client';
-// Conversación reutilizable: Preguntar (SUNAT con fuente) y Mi contador (agente con tus datos).
+// Conversación reutilizable: Preguntar (SUNAT con fuente) y Tu contador (con los números del negocio).
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Boton, Escuchar, Fuente, cx, resorte } from './ui';
 import { Opinion } from './Opinion';
 
-export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, accion }) {
+export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, accion, saludo }) {
   const [texto, setTexto] = useState('');
   const [pensando, setPensando] = useState(false);
   const fin = useRef(null);
@@ -24,6 +24,7 @@ export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <div className="grid min-w-0 grid-cols-1 gap-3" aria-live="polite">
+        {saludo && <div className="grid max-w-[94%] gap-2 rounded-3xl rounded-bl-lg border border-line bg-surface px-4 py-3">{saludo}</div>}
         <AnimatePresence initial={false}>
           {mensajes.map((m) => (
             <motion.div key={m.id} layout initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={resorte} className="grid gap-2">
@@ -33,7 +34,7 @@ export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, 
                 {m.resp.fuente && <Fuente fuente={m.resp.fuente} />}
                 <div className="flex flex-wrap gap-2">
                   {(m.resp.acciones || []).map((a, i) => accion(a, m, i))}
-                  <Escuchar texto={m.resp.texto} />
+                  <Escuchar soloIcono variante="fantasma" texto={m.resp.texto} className="min-w-11 px-2!" />
                 </div>
                 {m.resp.parecidas?.length > 0 && (
                   <div className="flex flex-wrap items-center gap-2">
@@ -60,7 +61,7 @@ export default function Chat({ mensajes, onPreguntar, sugerencias, placeholder, 
         <label htmlFor="chat-texto" className="sr-only">Tu pregunta</label>
         <input id="chat-texto" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={placeholder} autoComplete="off"
           className="min-h-14 w-0 min-w-0 flex-1 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
-        <Boton type="submit" ancho={false} disabled={pensando}>Preguntar</Boton>
+        <Boton type="submit" ancho={false} disabled={pensando}>Enviar</Boton>
       </form>
       {/* Al empezar se ven todas; ya en la conversación pasan a una sola fila para no alejar la respuesta */}
       <div className={cx('flex gap-2', mensajes.length ? 'sin-barra -mx-5 overflow-x-auto px-5 py-1' : 'flex-wrap')}>
