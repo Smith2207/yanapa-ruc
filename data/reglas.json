@@ -9,6 +9,10 @@
     "RG": "3031"
   },
   "fuentes": {
+    "bancarizacion": { "texto": "SUNAT: bancarización (uso de medios de pago)", "url": "https://emprender.sunat.gob.pe/comprobantes-libros/comprobantes-pago/bancarizacion" },
+    "detracciones": { "texto": "SUNAT: detracciones en la prestación de servicios", "url": "https://orientacion.sunat.gob.pe/node/1099" },
+    "sin_comprobante": { "texto": "Ley del Impuesto a la Renta, artículo 44, inciso j (SUNAT)", "url": "https://www.sunat.gob.pe/legislacion/renta/ley/capvi.pdf" },
+    "libros": { "texto": "SUNAT: libros y registros contables obligatorios", "url": "https://emprender.sunat.gob.pe/comprobantes-libros/registros-libros-electronicos/libros-registros-contables-obligatorios" },
     "boleta_datos": { "texto": "SUNAT: boleta de venta electrónica", "url": "https://cpe.sunat.gob.pe/tipos_de_comprobantes/boleta" },
     "sire": { "texto": "SUNAT: Sistema Integrado de Registros Electrónicos (SIRE)", "url": "https://sire.sunat.gob.pe/" },
     "sire_621": { "texto": "SUNAT: ayuda del Formulario Virtual 621, requisitos", "url": "https://e-plataformaunica.sunat.gob.pe/app/recaudacion/tributaria/internet/html/archivos-ayuda/ayuda_621_igv_renta_mensual.pdf" },
@@ -97,7 +101,10 @@
     "rmt_tramo_uit": 15,
     "rmt_renta_t1": 10,
     "rmt_renta_t2": 29.5,
-    "rg_renta": 29.5
+    "rg_renta": 29.5,
+    "bancarizacion": 2000,
+    "detraccion_desde": 700,
+    "detraccion_tasa": 12
   },
   "sire_sin_multa": {
     "_nota": "SUNAT no sanciona (Código Tributario, art. 175, numerales 2 y 10) si los registros de estos períodos se generan o corrigen en el SIRE hasta el plazo.",
@@ -584,7 +591,7 @@
         },
         {
           "titulo": "Libros",
-          "texto": "Llevas libros contables según tus ingresos."
+          "texto": "Hasta {rmt_cuenta_uit} UIT al año (S/ {rmt_cuenta_anio}): Registro de Ventas, Registro de Compras y Libro Diario de Formato Simplificado. Si ganas más, te toca llevar más libros."
         },
         {
           "titulo": "Límites",

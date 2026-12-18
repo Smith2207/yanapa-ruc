@@ -119,6 +119,12 @@ export default function Vender() {
               {!nrus && <><div className="flex justify-between text-ink-2"><dt>Sin IGV</dt><dd>{exacto(k.base)}</dd></div><div className="flex justify-between text-ink-2"><dt>IGV ({cantidad(tasa)}&nbsp;%)</dt><dd>{exacto(k.igv)}</dd></div></>}
               <div className="flex items-baseline justify-between"><dt className="font-bold">Total</dt><dd className="font-display text-3xl font-extrabold">{exacto(k.total)}</dd></div>
             </dl>
+            {factura && k.total > reglas.constantes.detraccion_desde && (
+              <div className="grid gap-1 rounded-2xl bg-surface-2 p-4 text-sm">
+                <p><b>Si es un servicio</b>, pasa de S/ {reglas.constantes.detraccion_desde}: tu cliente deposita el {reglas.constantes.detraccion_tasa} % (unos {exacto(k.total * reglas.constantes.detraccion_tasa / 100)}) en tu cuenta de detracciones del Banco de la Nación y te paga el resto.</p>
+                <Fuente fuente={reglas.fuentes.detracciones} />
+              </div>
+            )}
             {falla && falla.campo !== 'otro' && <div className="grid gap-1" role="alert"><p className="font-bold text-danger">{falla.texto}</p>{falla.campo === 'doc' && !factura && /700/.test(falla.texto) && <Fuente fuente={reglas.fuentes.boleta_datos} />}</div>}
             <Boton onClick={emitir} disabled={!b.items.length}>Hacer la {factura ? 'factura' : 'boleta'}</Boton>
             <p className="text-sm text-ink-2">Es de prueba: no se envía a SUNAT ni tiene valor.</p>

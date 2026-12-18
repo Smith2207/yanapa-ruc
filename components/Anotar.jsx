@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { BrainCircuit } from 'lucide-react';
 import { claveMes, fechaCorta, nombreMes, numero } from '@/lib/util';
 import Contable from '@/lib/contable';
+import { motor } from '@/lib/datos';
 import Aprende from '@/lib/aprende';
 import Ventas from '@/lib/ventas';
 import { useNegocio } from '@/lib/negocio';
@@ -12,6 +13,7 @@ import { Boton, Campo, Selector, cx, useApp } from './ui';
 import { CAMPO, COMP, dosCifras, exacto, primerDia } from './Cuaderno';
 
 const GASTOS = Object.entries(Contable.GASTOS);
+const BANCA = motor.constantes.bancarizacion; // desde aquí, pagar en efectivo quita el crédito fiscal
 export const nueva = (tipo, fecha) => ({ id: null, tipo, monto: '', comprobante: tipo === 'venta' ? 'boleta' : 'factura', gasto: 'mercaderia', nota: '', fecha, debe: false, producto: '', cant: '' });
 
 // Lo que ya aprendió de las anotaciones llena el tipo de gasto y el comprobante de siempre
@@ -57,7 +59,7 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
 
   const guardar = (ev) => {
     ev.preventDefault();
-    const m = numero(f.monto), cant = f.producto ? numero(f.cant) : null, primero = primerDia(hoy);
+    const m = numero(f.monto), cant = f.producto ? numero(f.cant) : null, primero = primerDia(hoy), banca = m >= BANCA && f.comprobante === 'factura';
     if (m === null || m <= 0) { setError('Escribe el monto, por ejemplo 350.'); return; }
     if (!f.fecha || f.fecha > hoy || f.fecha < primero) { setError('Elige una fecha entre ' + fechaCorta(primero) + ' y hoy.'); return; }
     if (f.producto && !(cant > 0)) { setError('Escribe cuántos compraste.'); return; }
@@ -67,7 +69,7 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
     if (l.length >= 500 && !l.some((y) => y.id === f.id)) { setError('Llegaste al máximo de 500 anotaciones este mes.'); return; }
     const e = {
       id: f.id || Date.now() + Math.random(), tipo: f.tipo, comprobante: f.comprobante, monto: dosCifras(m), nota: f.nota.trim().slice(0, 40), fecha: f.fecha,
-      ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
+      ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(!venta && f.efectivo && banca ? { efectivo: true } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
     };
     const fijo = !venta && !f.id && f.repite ? { id: Math.floor(Date.now() / 1000) * 1000, nota: e.nota || Contable.GASTOS[e.gasto] || 'Gasto fijo', monto: e.monto, comprobante: e.comprobante, dia: Number(e.fecha.slice(8)), desde: destino, ...(e.gasto ? { gasto: e.gasto } : {}) } : null;
     perfil.actualizar((p) => ({ ...guardarEn(p, fijo ? { ...e, fijo: fijo.id } : e), ...(fijo ? { fijos: (p.fijos || []).concat(fijo) } : {}) }));
@@ -95,6 +97,12 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
         <div className="grid grid-cols-[minmax(0,1fr)_6.5rem] gap-2 sm:gap-3">
           <Selector id="an-prod" etiqueta="Sumar a mis productos" value={String(f.producto || '')} onChange={(v) => poner({ producto: v })} opciones={[['', 'No']].concat(contados.map((q) => [String(q.id), q.nombre]))} />
           {f.producto && <Campo id="an-cant" etiqueta="Cuántos" inputMode="decimal" placeholder="0" value={f.cant} onChange={(e) => poner({ cant: e.target.value })} />}
+        </div>
+      )}
+      {!venta && f.comprobante === 'factura' && numero(f.monto) >= BANCA && (
+        <div className="grid gap-1 rounded-2xl bg-warn-soft p-4">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={!!f.efectivo} onChange={(e) => poner({ efectivo: e.target.checked })} className="size-6 accent-[var(--brand)]" />La pagué en efectivo</label>
+          <p className="text-sm text-warn">Desde S/ 2 000, paga por banco, transferencia o tarjeta. En efectivo, su IGV no baja tu impuesto.</p>
         </div>
       )}
       {!venta && !f.id && <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={!!f.repite} onChange={(e) => poner({ repite: e.target.checked })} className="size-6 accent-[var(--brand)]" />Se repite cada mes: anótalo solo</label>}

@@ -1,7 +1,7 @@
 'use client';
 // Reportes: cuánto ganó el negocio, qué se vende más y el libro del mes para su contador (lib/libros.js).
 import { Download } from 'lucide-react';
-import { motor } from '@/lib/datos';
+import { motor, reglas } from '@/lib/datos';
 import { MESES_CORTOS, claveMes, fechaCorta, mayuscula, nombreMes, nombrePeriodo, numero, soles } from '@/lib/util';
 import Contable from '@/lib/contable';
 import Libros from '@/lib/libros';
@@ -9,7 +9,7 @@ import Logica from '@/lib/ventas';
 import { useMemoria } from '@/lib/memoria';
 import { useNegocio } from '@/lib/negocio';
 import { useState } from 'react';
-import { Boton, Campo, Lista, Segmentado, Tarjeta, cx, useApp } from './ui';
+import { Boton, Campo, Fuente, Lista, Segmentado, Tarjeta, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
 import Acordeon from './Acordeon';
 import { ElegirMes, bajarExcel, exacto } from './Cuaderno';
@@ -113,6 +113,12 @@ export default function Reportes() {
               {[[negocio.reg === 'NRUS' ? 'Vendiste' : 'Vendiste, sin IGV', r.ventas], ['Mercadería', -r.mercaderia], ['Otros gastos', -r.gastos], [negocio.reg === 'NRUS' ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta', -r.renta]].map(([t, v]) => <div key={t} className="flex justify-between gap-3 py-2"><dt>{t}</dt><dd className="font-bold whitespace-nowrap">{con(v)}</dd></div>)}
             </dl>
             <p className="text-sm text-ink-2">Es un cálculo aproximado: cuenta la mercadería cuando la compras, aunque todavía no la vendas.</p>
+            {negocio.reg !== 'NRUS' && r.sinComprobante > 0 && (
+              <div className="grid gap-1 rounded-2xl bg-warn-soft p-4 text-sm">
+                <p className="text-warn"><b>{exacto(r.sinComprobante)} de gastos no tienen comprobante.</b> Sin boleta o factura, SUNAT no los acepta como gasto de tu negocio: pide siempre tu comprobante.</p>
+                <Fuente fuente={reglas.fuentes.sin_comprobante} />
+              </div>
+            )}
           </Tarjeta>
           <div className="grid min-w-0 grid-cols-1 gap-5">
             <Tarjeta titulo="Lo que más vendiste">

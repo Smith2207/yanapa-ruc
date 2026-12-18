@@ -1908,6 +1908,14 @@ prueba('Contador automático: los gastos fijos se anotan solos el día que toca,
   igual([g.fijos.length, g.cuentas['2026-10'][0].fijo], [1, 9000], 'se guarda y no se repite al volver a abrir');
   igual(Contable.fijosPendientes(g.fijos, g.cuentas, '2026-10-31'), []);
 });
+prueba('Contador: una factura de S/ 2 000 o más pagada en efectivo no baja el IGV (bancarización)', () => {
+  const c = (efectivo, monto) => motor.totalesCuentas([{ tipo: 'venta', comprobante: 'boleta', monto: 5000 }, { tipo: 'compra', comprobante: 'factura', monto, ...(efectivo ? { efectivo: true } : {}) }]).comprasConFactura;
+  igual([c(false, 2360), c(true, 2360), c(true, 1999)], [2360, 0, 1999], 'en efectivo solo pierde el crédito desde S/ 2 000');
+  const g = Copia.limpiar({ ...PERFIL, cuentas: { '2026-12': [{ id: 1, tipo: 'compra', comprobante: 'factura', monto: 2360, fecha: '2026-12-10', efectivo: true }] } });
+  cierto(g.cuentas['2026-12'][0].efectivo === true, 'se guarda');
+  cierto(Contable.revisar(motor, { reg: 'RER', cuentas: g.cuentas }, { hoy: '2026-12-16', digito: 5 }).some((x) => x.id === 'efectivo'), 'el contador lo avisa');
+  cierto(reglas.fuentes.bancarizacion && reglas.fuentes.detracciones && reglas.fuentes.libros, 'con su fuente oficial');
+});
 prueba('Nada de prueba se confunde con algo de verdad', () => {
   const v = leerTexto('components/Vender.jsx'), e = leerTexto('components/EnvioSunat.jsx');
   cierto(/DE PRUEBA, SIN VALOR/.test(v) && /no se envía a SUNAT ni tiene valor/.test(v) && /de prueba, sin valor/.test(v), 'en pantalla, en papel y al compartir');

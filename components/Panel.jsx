@@ -12,7 +12,6 @@ import { useMemoria } from '@/lib/memoria';
 import { useNegocio } from '@/lib/negocio';
 import { Boton, Enlace, Lista, Tarjeta, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
-import { CAMPO } from './Cuaderno';
 import { MarcaIA, datosIA } from './TuIA';
 
 const ICONO = { peligro: [TriangleAlert, 'text-danger'], aviso: [CircleAlert, 'text-warn'], info: [Info, 'text-brand'], ok: [CircleCheck, 'text-ok'] };
@@ -24,8 +23,6 @@ export default function Panel() {
   const [, setMes] = useMemoria('contador:mes', null);
   const [, setVentas] = useMemoria('contador:ventas', 'mes');
   const [, setCompras] = useMemoria('contador:compras', 'mes');
-  const [, setDicho] = useMemoria('contador:dicho', '');
-  const [dicho, escribir] = useState('');
   const [, setDeclara] = useMemoria('contador:declara', null);
   const este = claveMes(hoy);
   const [elegido, setElegido] = useState(null);
@@ -50,41 +47,35 @@ export default function Panel() {
     if (vista === 'compras') { setCompras(parte || 'mes'); setMes(a.id === 'factura' && !(perfil.cuentas[este] || []).some((y) => y.tipo === 'compra' && y.comprobante !== 'factura') ? Contable.moverMes(este, -1) : null); }
     ir(vista);
   };
-  const decir = (ev) => { ev.preventDefault(); if (dicho.trim()) { setDicho(dicho.trim()); ir('preguntar'); } };
 
   return (
     <div className="grid grid-cols-1 gap-5">
       <Encabezado titulo={perfil.empresa.nombre || 'Tu negocio'} texto={x.nombre + (perfil.empresa.ruc ? ' · RUC ' + perfil.empresa.ruc : perfil.digito != null ? ' · RUC terminado en ' + perfil.digito : '')}>
         <Boton ancho={false} onClick={() => ir('vender')}><Plus className="size-5" aria-hidden="true" />Nueva venta</Boton>
       </Encabezado>
-      <form onSubmit={decir} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-1.5">
-        <label htmlFor="pa-dicho" className="col-span-2 font-bold">Dile a tu contador</label>
-        <input id="pa-dicho" value={dicho} maxLength={120} autoComplete="off" enterKeyHint="send" placeholder="Compré lana por 350" onChange={(ev) => escribir(ev.target.value)} className={CAMPO} />
-        <Boton type="submit" variante="suave" ancho={false} disabled={!dicho.trim()}>Enviar</Boton>
-      </form>
+      <Tarjeta className={cx(frase.tono === 'peligro' && 'border-danger/50')}>
+        <div className="grid gap-1">
+          <h2 className={cx('text-xl font-bold leading-tight', frase.tono === 'peligro' && 'text-danger')}>{frase.titulo}</h2>
+          <p className="text-ink-2">{frase.texto}</p>
+        </div>
+        {perfil.digito == null ? <Boton onClick={() => ir('cuenta')}>Escribir mi RUC</Boton> : (
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <p className="grid leading-tight">
+              <span className="text-sm text-ink-2">{e.tipo === 'pagada' ? 'Pagaste' : 'Pagas a SUNAT'}</span>
+              {e.total != null || perfil.estados[mesToca]?.total != null
+                ? <strong className="font-display text-5xl font-extrabold whitespace-nowrap">{soles(e.tipo === 'pagada' ? perfil.estados[mesToca].total ?? e.total : e.total)}</strong>
+                : <strong className="text-xl">{e.excedido ? 'Pasaste el límite' : e.tipo === 'pagada' ? 'Presentado' : 'Faltan tus ventas'}</strong>}
+            </p>
+            <Boton ancho={false} variante={e.tipo === 'pagada' ? 'secundario' : 'primario'} className="max-sm:w-full" onClick={declarar}>
+              {e.tipo === 'pagada' ? 'Ver declaración' : e.total != null ? 'Revisar y presentar' : 'Escribir mis ventas de ' + nombreMes(mesToca)}
+            </Boton>
+          </div>
+        )}
+      </Tarjeta>
+
       <Indicadores negocio={negocio} este={este} />
       <Lista className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="grid min-w-0 grid-cols-1 gap-5">
-          <Tarjeta className={cx(frase.tono === 'peligro' && 'border-danger/50')}>
-            <div className="grid gap-1">
-              <h2 className={cx('text-xl font-bold leading-tight', frase.tono === 'peligro' && 'text-danger')}>{frase.titulo}</h2>
-              <p className="text-ink-2">{frase.texto}</p>
-            </div>
-            {perfil.digito == null ? <Boton onClick={() => ir('cuenta')}>Escribir mi RUC</Boton> : (
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <p className="grid leading-tight">
-                  <span className="text-sm text-ink-2">{e.tipo === 'pagada' ? 'Pagaste' : 'Pagas a SUNAT'}</span>
-                  {e.total != null || perfil.estados[mesToca]?.total != null
-                    ? <strong className="font-display text-5xl font-extrabold whitespace-nowrap">{soles(e.tipo === 'pagada' ? perfil.estados[mesToca].total ?? e.total : e.total)}</strong>
-                    : <strong className="text-xl">{e.excedido ? 'Pasaste el límite' : e.tipo === 'pagada' ? 'Presentado' : 'Faltan tus ventas'}</strong>}
-                </p>
-                <Boton ancho={false} variante={e.tipo === 'pagada' ? 'secundario' : 'primario'} className="max-sm:w-full" onClick={declarar}>
-                  {e.tipo === 'pagada' ? 'Ver declaración' : e.total != null ? 'Revisar y presentar' : 'Escribir mis ventas de ' + nombreMes(mesToca)}
-                </Boton>
-              </div>
-            )}
-          </Tarjeta>
-
           <Tarjeta titulo={'Cómo va ' + (mes === este ? nombreMes(mes) : nombrePeriodo(mes))} extra={<Boton variante="suave" chico ancho={false} className="shrink-0 whitespace-nowrap" onClick={() => { setMes(mes); ir('reportes'); }}>Ver detalle</Boton>}>
             <dl className="grid grid-cols-3 gap-3">
               {[['Ventas', d?.ventas], ['Compras', d?.compras], ['Te queda', d && (d.ventas || d.compras) ? d.queda : null]].filter(() => mes !== este).map(([t, v]) => (
@@ -173,11 +164,11 @@ function Indicadores({ negocio, este }) {
   const { perfil, ir } = useApp();
   const a = Contable.mes(motor, negocio, este), p = Contable.mes(motor, negocio, Contable.moverMes(este, -1));
   const deben = Contable.deudas(perfil.cuentas), caja = Libros.caja(perfil.cuentas, perfil.caja);
-  const cambio = a && p && p.ventas > 0 ? Math.round((a.ventas / p.ventas - 1) * 100) : null;
+  // El mes va en curso: comparar porcentajes engaña. Se muestra cuánto vendió el mes pasado completo
   const tiles = [
-    [ReceiptText, 'Vendiste este mes', soles(a ? a.ventas : 0), cambio == null ? 'Sin mes anterior para comparar' : (cambio >= 0 ? '+' : '−') + Math.abs(cambio) + ' % frente al mes pasado (aún en curso)', 'ventas', 'bg-brand-soft text-brand'],
+    [ReceiptText, 'Vendiste este mes', soles(a ? a.ventas : 0), p && p.ventas > 0 ? mayuscula(nombreMes(Contable.moverMes(este, -1))) + ': ' + soles(p.ventas) : 'Primer mes', 'ventas', 'bg-brand-soft text-brand'],
     [ShoppingBag, 'Compraste este mes', soles(a ? a.compras : 0), a && a.sinFactura > 0 ? soles(a.sinFactura) + ' sin factura' : 'Todo con factura', 'compras', 'bg-warn-soft text-warn'],
-    [Wallet, 'En caja', caja.saldo == null ? '–' : soles(caja.saldo), caja.saldo == null ? 'Escribe con cuánto empezaste' : 'Lo cobrado menos lo pagado', 'reportes:caja', 'bg-ok-soft text-ok'],
+    [Wallet, 'En caja', caja.saldo == null ? '–' : soles(caja.saldo), caja.saldo == null ? 'Falta con cuánto empezaste' : 'Cobrado menos pagado', 'reportes:caja', 'bg-ok-soft text-ok'],
     [HandCoins, 'Te deben', soles(deben.porCobrar), deben.nCobrar ? (deben.nCobrar === 1 ? '1 venta por cobrar' : deben.nCobrar + ' ventas por cobrar') : 'Nadie te debe', 'ventas:deben', 'bg-accent-soft text-accent-ink']
   ];
   const [, setReporte] = useMemoria('contador:reporte', 'mes');
@@ -185,10 +176,9 @@ function Indicadores({ negocio, este }) {
   const abrir = (x) => { const [v, parte] = x.split(':'); if (v === 'reportes') setReporte(parte); if (v === 'ventas') setVentas(parte || 'mes'); ir(v); };
   return (
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {tiles.map(([I, t, v, d, x, color]) => (
+      {tiles.map(([, t, v, d, x]) => (
         <li key={t} className="grid">
-          <button type="button" onClick={() => abrir(x)} className="grid cursor-pointer content-start gap-2 rounded-3xl border border-line bg-surface p-4 text-left shadow-suave transition-colors hover:border-brand/50 sm:p-5">
-            <span className={cx('grid size-10 place-items-center rounded-xl', color)} aria-hidden="true"><I className="size-5" strokeWidth={1.9} /></span>
+          <button type="button" onClick={() => abrir(x)} className="grid cursor-pointer content-start gap-1.5 rounded-3xl border border-line bg-surface p-4 text-left transition-colors hover:border-brand/50 sm:p-5">
             <span className="text-sm text-ink-2">{t}</span>
             <strong className="font-display text-[clamp(1.25rem,5.5vw,1.9rem)] font-extrabold leading-none whitespace-nowrap">{v}</strong>
             <span className="text-sm leading-snug text-ink-2">{d}</span>
