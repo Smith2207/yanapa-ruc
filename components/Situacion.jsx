@@ -48,13 +48,12 @@ export default function Situacion() {
 
   return (
     <div className="grid grid-cols-1 gap-5">
-      <Encabezado titulo="Todos tus ingresos" texto="Cuéntame cómo ganas dinero, aunque sea de varias formas. Te digo qué te toca en cada una y cómo se cruzan.">
+      <Encabezado titulo="Tus ingresos" texto="Te digo qué te toca en cada uno.">
         {(s.charla.length > 0 || s.h.fuentes.length > 0) && <Boton variante="fantasma" chico ancho={false} onClick={() => setS(VACIO)}><RotateCcw className="size-4" aria-hidden="true" />Empezar de nuevo</Boton>}
       </Encabezado>
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Tarjeta className="lg:sticky lg:top-24">
           <div className="grid gap-3" aria-live="polite">
-            <p className="max-w-[94%] rounded-3xl rounded-bl-lg border border-line bg-surface px-4 py-3">Hola. Puedes escribirlo como lo dirías, por ejemplo: «importo de China y también doy servicios con recibos a una empresa, unos 3 500 al mes».</p>
             {s.charla.map((m) => (
               <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={suave} className="grid gap-2">
                 <p className="max-w-[88%] justify-self-end rounded-3xl rounded-br-lg bg-brand px-4 py-3 font-semibold text-brand-ink">{m.yo}</p>
@@ -81,9 +80,9 @@ export default function Situacion() {
           {p?.tipo === 'sino' && <div className="grid gap-2 sm:grid-cols-2">{p.opciones.map(([v, t]) => <Boton key={String(v)} variante="secundario" onClick={() => responder(v, t)}>{t}</Boton>)}</div>}
           {p?.tipo === 'regimen' && <Boton onClick={() => ir('regimen')}>Responder sobre mi negocio</Boton>}
           <form onSubmit={contar} className="grid gap-1.5 border-t border-line pt-4">
-            <label htmlFor="si-texto" className="font-bold">{p ? 'O cuéntamelo con tus palabras' : 'Cuéntame algo más'}</label>
+            <label htmlFor="si-texto" className="font-bold">{p ? 'O escríbelo como lo dirías' : '¿Algo más?'}</label>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <input id="si-texto" value={texto} maxLength={300} autoComplete="off" placeholder="También alquilo un cuarto en 600" onChange={(e) => setTexto(e.target.value)} className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
+              <input id="si-texto" value={texto} maxLength={300} autoComplete="off" placeholder={s.charla.length ? 'También alquilo un cuarto en 600' : 'Doy recibos a una empresa por 3 000'} onChange={(e) => setTexto(e.target.value)} className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
               <Boton type="submit" ancho={false} disabled={!texto.trim()}>Enviar</Boton>
             </div>
           </form>
@@ -91,7 +90,7 @@ export default function Situacion() {
 
         <div className="grid min-w-0 grid-cols-1 gap-5">
           {Object.keys(ETIQUETA).some((k) => h[k] != null) && (
-            <Tarjeta titulo="Lo que sé de ti">
+            <Tarjeta titulo="Lo que me contaste">
               <ul className="flex flex-wrap gap-2">
                 {h.fuentes.map((k) => <li key={k} className="rounded-full bg-brand-soft px-3 py-1 text-sm font-bold text-brand">{Ingresos.TIPOS[k]}</li>)}
                 {Object.keys(ETIQUETA).filter((k) => h[k] != null).map((k) => <li key={k} className="rounded-full bg-surface-2 px-3 py-1 text-sm"><b>{ETIQUETA[k]}:</b> {valor(k, h[k])}</li>)}
@@ -107,13 +106,11 @@ export default function Situacion() {
           {res.conclusiones.length ? res.conclusiones.map((c, i) => (
             <Tarjeta key={c.titulo + i} titulo={c.titulo}>
               <ul className="grid list-disc gap-2 pl-5 marker:text-brand">{c.puntos.map((t) => <li key={t}>{t}</li>)}</ul>
-              <p className="text-sm text-ink-2"><b>Regla:</b> {c.regla}</p>
-              {c.fuente && <Fuente fuente={c.fuente} />}
+              <details className="text-sm text-ink-2"><summary className="cursor-pointer font-semibold">De dónde sale</summary><p className="mt-1">{c.regla}.</p>{c.fuente && <Fuente fuente={c.fuente} />}</details>
             </Tarjeta>
           )) : (
             <Tarjeta>
-              <p className="text-ink-2">Aquí van apareciendo tus obligaciones, una por cada forma en que ganas dinero, con la regla y la fuente de SUNAT.</p>
-              <p className="text-sm text-ink-2">Es un sistema experto: con cada cosa que me cuentas revisa sus reglas y te pregunta solo lo que le falta.</p>
+              <p className="text-ink-2">Aquí aparece lo que te toca, con la regla de SUNAT.</p>
             </Tarjeta>
           )}
         </div>

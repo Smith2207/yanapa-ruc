@@ -6,7 +6,7 @@ import { PAPEL, RELATOS, motor, reglas } from '@/lib/datos';
 import { copiar, numero, soles, miles } from '@/lib/util';
 import { Boton, Campo, Enlace, Escuchar, Fuente, Fuentes, Lista, Marca, Monto, Tarjeta, cx, resorte, suave, useApp } from './ui';
 import { Hero, Pantalla } from './Pantalla';
-import { ArrowLeft, BookOpen, Building2, CalendarCheck, ChartNoAxesColumnIncreasing, CircleDot, Copy, Gauge, Info, ListChecks, Printer, ReceiptText, ShoppingBag, UserRound, Wallet } from 'lucide-react';
+import { ArrowLeft, BookOpen, Building2, CalendarCheck, CircleDot, Copy, Gauge, Info, ListChecks, Printer, ReceiptText, ShoppingBag, UserRound, Wallet } from 'lucide-react';
 import Escalera from './Escalera';
 import Acordeon from './Acordeon';
 import { Opinion } from './Opinion';
@@ -93,7 +93,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
     }>
       <div className="grid gap-2">
         <div className="flex items-center justify-between text-sm font-bold text-ink-2">
-          <span>{cambia ? 'Cambia tu respuesta' : 'Pregunta ' + n + ' de ' + MAXIMO + ' como máximo'}</span>
+          <span>{cambia ? 'Cambia tu respuesta' : 'Pregunta ' + n + ' de ' + MAXIMO}</span>
           {atras && <button type="button" onClick={atras} className="cursor-pointer underline underline-offset-4 hover:text-ink"><span className="inline-flex items-center gap-1"><ArrowLeft className="size-4" aria-hidden="true" />{cambia ? 'Dejarla igual' : 'Anterior'}</span></button>}
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
@@ -177,7 +177,7 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
       </Hero>
     } lado={
       <div className="grid grid-cols-1 gap-3">
-        <Acordeon Icono={ListChecks} titulo="Tus respuestas" detalle="Cambia la que quieras">
+        <Acordeon Icono={ListChecks} titulo="Tus respuestas" detalle="Cámbialas si quieres">
           {PAPEL.respuestas(wizard.hechos).map((x) => (
             <div key={x.hecho} className="flex items-center justify-between gap-3 border-t border-line pt-2 first:border-0 first:pt-0">
               <span className="grid min-w-0 leading-tight"><span className="text-sm text-ink-2">{x.nombre}</span><strong>{x.valor}</strong></span>
@@ -185,13 +185,17 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
             </div>
           ))}
         </Acordeon>
-        {movil && <Acordeon Icono={ChartNoAxesColumnIncreasing} titulo="Los cuatro regímenes" detalle="Dónde caen tus ventas"><div className="hero-fondo rounded-2xl px-4 pb-4 pt-2"><Escalera ventasMes={wizard.hechos.ventas_mes} estados={r.estados} compacta /></div></Acordeon>}
-        {r.fichas.map((f) => (
-          <Acordeon key={f.clave} Icono={BookOpen} titulo={'Cómo funciona el ' + (f.clave === 'NRUS' ? 'Nuevo RUS' : f.clave === 'RG' ? 'Régimen General' : f.clave)} detalle="Pagos y límites">
-            {f.filas.map((x) => <div key={x.titulo}><strong className="block">{x.titulo}</strong><span>{x.texto}</span></div>)}
-            <Fuente fuente={f.norma} />
+        {r.fichas.length > 0 && (
+          <Acordeon Icono={BookOpen} titulo={'Cómo funciona ' + r.fichas.map((f) => (f.clave === 'NRUS' ? 'el Nuevo RUS' : f.clave === 'RG' ? 'el Régimen General' : 'el ' + f.clave)).join(' y ')} detalle="Pagos y límites">
+            {r.fichas.map((f) => (
+              <div key={f.clave} className="grid gap-2 border-t border-line pt-3 first:border-0 first:pt-0">
+                {r.fichas.length > 1 && <strong className="font-display text-lg">{f.clave === 'NRUS' ? 'Nuevo RUS' : f.clave === 'RG' ? 'Régimen General' : f.clave}</strong>}
+                {f.filas.map((x) => <div key={x.titulo}><strong className="block">{x.titulo}</strong><span>{x.texto}</span></div>)}
+                <Fuente fuente={f.norma} />
+              </div>
+            ))}
           </Acordeon>
-        ))}
+        )}
         {r.notas.length > 0 && (
           <Acordeon Icono={Info} titulo="Ten en cuenta" detalle={r.notas.length === 1 ? '1 detalle' : r.notas.length + ' detalles'}>
             <ul className="grid list-disc gap-2 pl-5 marker:text-brand">{r.notas.map((t) => <li key={t}>{t}</li>)}</ul>

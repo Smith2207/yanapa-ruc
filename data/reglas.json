@@ -155,29 +155,29 @@
   ],
   "preguntas": {
     "tipo_persona": {
-      "texto": "¿Tu negocio es de una persona natural o de una empresa?",
-      "ayuda": "Empresa = persona jurídica (SAC, EIRL, SRL...). Si el negocio está a tu nombre, es persona natural.",
+      "texto": "¿El negocio está a tu nombre o es una empresa?",
+      "ayuda": "Empresa es una SAC, EIRL o SRL.",
       "tipo": "opcion",
       "opciones": [
         {
           "valor": "natural",
-          "texto": "Persona natural"
+          "texto": "A mi nombre"
         },
         {
           "valor": "juridica",
-          "texto": "Empresa (persona jurídica)"
+          "texto": "Empresa (SAC, EIRL o SRL)"
         }
       ]
     },
     "ventas_mes": {
       "texto": "¿Cuánto vendes al mes, en promedio?",
-      "ayuda": "En soles. Suma todo lo que cobras por tus ventas en un mes normal.",
+      "ayuda": "Todo lo que cobras en un mes normal.",
       "tipo": "numero",
       "unidad": "S/"
     },
     "pide_factura": {
       "texto": "¿Tus clientes te piden factura?",
-      "ayuda": "Por ejemplo empresas, agencias o instituciones que necesitan sustentar gasto o crédito fiscal. Si solo vendes a personas que no la piden, responde No.",
+      "ayuda": "Por ejemplo, empresas o agencias.",
       "tipo": "opcion",
       "opciones": [
         {
@@ -186,25 +186,25 @@
         },
         {
           "valor": "no",
-          "texto": "No, solo a consumidores finales"
+          "texto": "No, nadie me la pide"
         }
       ]
     },
     "compras_mes": {
-      "texto": "¿Cuánto compras al mes (mercadería e insumos)?",
-      "ayuda": "En soles, en un mes normal. Si no lo sabes con exactitud, un aproximado sirve.",
+      "texto": "¿Cuánto compras al mes?",
+      "ayuda": "Mercadería e insumos. Un aproximado sirve.",
       "tipo": "numero",
       "unidad": "S/"
     },
     "activos_fijos": {
-      "texto": "¿Cuánto valen en total tus equipos, máquinas y herramientas?",
-      "ayuda": "En soles. No cuentes terrenos, locales ni vehículos. Si no lo sabes, salta la pregunta.",
+      "texto": "¿Cuánto valen tus equipos y máquinas?",
+      "ayuda": "Sin contar terreno, local ni vehículos.",
       "tipo": "numero",
       "unidad": "S/"
     },
     "trabajadores": {
-      "texto": "¿Cuántas personas trabajan a la vez en tu negocio (contándote a ti)?",
-      "ayuda": "Es el máximo de personas por turno. Si no estás seguro, salta la pregunta.",
+      "texto": "¿Cuántas personas trabajan a la vez, contándote a ti?",
+      "ayuda": "Las que hay en el turno con más gente.",
       "tipo": "numero",
       "unidad": "personas"
     }

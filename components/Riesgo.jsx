@@ -125,7 +125,7 @@ export default function Riesgo() {
   }[res.nivel];
 
   return (
-    <Pantalla hero={<Hero compacto titulo="¿Te acercas al límite de tu régimen?" texto="Mueve las barras y mira cuánto te falta." animacion="riesgo" />}>
+    <Pantalla hero={<Hero compacto titulo="¿Te acercas a tu límite?" texto="Pon tus ventas y mira cuánto te falta." animacion="riesgo" />}>
       <Lista className="grid gap-5">
         <Tarjeta>
           <div className="grid gap-2">
@@ -164,7 +164,7 @@ export default function Riesgo() {
                 )}
               </AnimatePresence>, document.body)}
 
-            <Tarjeta ref={tarjeta} titulo="Tu riesgo de pasarte del límite">
+            <Tarjeta ref={tarjeta} titulo="Tu riesgo">
               <motion.p key={res.nivel} initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={resorte} className="font-display text-4xl font-extrabold" style={{ color: COLOR[res.nivel] }}>{NOMBRES[res.nivel]}</motion.p>
               <p className="text-lg font-bold">{res.superado ? 'Te pasas por ' + soles(v - lim.mensual) + ' al mes.' : v === lim.mensual ? 'Estás justo en el límite.' : 'Te faltan ' + soles(lim.mensual - v) + ' al mes para llegar al límite.'} <span className="font-normal text-ink-2">El límite es {soles(lim.mensual)}.</span></p>
               {/* Sin crecimiento la línea sería plana: no cuenta nada */}

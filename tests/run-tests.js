@@ -1001,7 +1001,7 @@ prueba('Papel: la hoja del resultado lleva tus respuestas, los motivos, las fuen
   const b = enPapel(papel.resultado(motor.evaluar(bodega), bodega));
   const copia = papel.texto(h).replace(/\u00a0/g, ' ');
   ['Por qué', 'Qué comprobantes emitir', 'gob.pe/280'].forEach((x) => cierto(copia.includes(x), 'al copiar falta: ' + x));
-  cierto(!/Falta confirmar|No lo sé/.test(b), 'sin pendientes'); cierto(/Nunca: factura/.test(b), 'dice qué no puede emitir');
+  cierto(!/Faltan |No lo sé/.test(b), 'sin pendientes'); cierto(/Nunca: factura/.test(b), 'dice qué no puede emitir');
 });
 
 prueba('Papel: la hoja del mes lleva los montos con su código, la fecha, los pasos y el total que se ve en pantalla', () => {

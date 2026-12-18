@@ -34,7 +34,7 @@ function General() {
   const [mensajes, setMensajes] = useMemoria('preguntas', []); // solo en memoria: se pierde al cerrar la página
   const preguntar = (q) => setMensajes((m) => [...m, { id: Date.now(), yo: q, resp: general(q) }]);
   return (
-    <Pantalla hero={<Hero compacto titulo="Pregunta lo que quieras saber" texto="Respondo con lo que dice SUNAT." animacion="preguntar" />}>
+    <Pantalla hero={<Hero compacto titulo="¿Qué quieres saber?" texto="Te respondo con lo que dice SUNAT." animacion="preguntar" />}>
       <Lista className="grid gap-5">
         <Tarjeta>
           <Chat mensajes={mensajes} onPreguntar={preguntar} sugerencias={SUGERENCIAS} placeholder="Escribe tu pregunta" accion={(a, m, i) => <Boton key={i} chico ancho={false} variante="suave" onClick={() => ir(a.vista)}>{a.texto}</Boton>} />

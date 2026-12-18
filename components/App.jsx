@@ -291,22 +291,22 @@ export default function App() {
               <p className="flex flex-wrap gap-x-5"><Link href="/ia">Cómo decide Yanapa</Link><button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button></p>
             </div>
           ) : (
-            <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 text-sm text-ink-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)]">
-              <div className="grid content-start gap-3">
+            <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-8 text-sm text-ink-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)]">
+              <div className="col-span-2 grid content-start gap-3 lg:col-span-1">
                 <p className="font-display text-lg font-extrabold text-ink">Yanapa <span className="text-brand">RUC</span></p>
                 <p><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-                <p>Nunca pedimos tu Clave SOL. Tus preguntas no se guardan; si votas «¿Te sirvió?», solo se guarda sí o no. Los datos de tu negocio salen de tu dispositivo solo si creas una cuenta.</p>
+                <p>Nunca pedimos tu Clave SOL. De tus preguntas solo se guarda sí o no si votas.</p>
               </div>
               <nav aria-label="Ayuda gratis" className="grid content-start gap-2">
-                <p className="font-bold text-ink">Ayuda gratis</p>
-                {[['situacion', 'Mis ingresos'], ['regimen', 'Qué régimen me toca'], ['fechas', 'Cuándo pago'], ['preguntar', 'Tengo una pregunta']].map(([v, t]) => <button key={v} type="button" onClick={() => ir(v)} className={PIE}>{t}</button>)}
+                <p className="font-bold text-ink">Gratis</p>
+                {[['situacion', 'Mis ingresos'], ['regimen', 'Mi régimen'], ['fechas', 'Fechas'], ['preguntar', 'Preguntar']].map(([v, t]) => <button key={v} type="button" onClick={() => ir(v)} className={PIE}>{t}</button>)}
               </nav>
               <nav aria-label="El sistema" className="grid content-start gap-2">
                 <p className="font-bold text-ink">Tu negocio</p>
                 <button type="button" onClick={() => ir(nube.cuenta ? 'empezar' : 'crear')} className={PIE}>{nube.cuenta ? 'Registrar mi negocio' : 'Crear mi cuenta'}</button>
                 <button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button>
-                <Link href="/ia" className="justify-self-start">Mira cómo decide Yanapa, paso a paso</Link>
-                {listo && instalar.evento && <button type="button" className={PIE} onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>Instalar Yanapa RUC en este dispositivo</button>}
+                <Link href="/ia" className="justify-self-start">Cómo decide Yanapa</Link>
+                {listo && instalar.evento && <button type="button" className={PIE} onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>Instalar la app</button>}
                 {listo && instalar.ios && <p>En iPhone o iPad: toca Compartir y luego «Agregar a inicio» para instalarla.</p>}
               </nav>
             </div>
