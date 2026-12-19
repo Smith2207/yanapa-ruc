@@ -133,6 +133,18 @@ export default function Reportes() {
                 </ul>
               ) : <p className="text-ink-2">Sale de tus boletas y facturas. En {de} no hiciste ninguna aquí.</p>}
             </Tarjeta>
+            {d && d.gastos.length > 0 && (
+              <Tarjeta titulo="En qué gastaste">
+                <ul className="grid gap-3">
+                  {d.gastos.map((g) => (
+                    <li key={g.id} className="grid gap-1">
+                      <span className="flex justify-between gap-3"><span>{g.nombre}</span><b className="whitespace-nowrap">{exacto(g.monto)}</b></span>
+                      <span className="block h-2 rounded-r-[4px] bg-[var(--serie-2)]" style={{ width: Math.max(1, g.monto / d.gastos[0].monto * 100) + '%' }} aria-hidden="true" />
+                    </li>
+                  ))}
+                </ul>
+              </Tarjeta>
+            )}
             <Acordeon titulo="Para tu contador" detalle={'Libro diario, ' + diario.length + (diario.length === 1 ? ' asiento' : ' asientos')}>
               <div className="max-h-96 overflow-auto rounded-2xl border border-line">
                 <table className="w-full text-sm">

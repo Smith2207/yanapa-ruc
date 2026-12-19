@@ -16,8 +16,8 @@ export function cx(...c) { return c.filter(Boolean).join(' '); }
 
 const VARIANTES = {
   primario: 'bg-brand text-brand-ink hover:bg-brand-2',
-  secundario: 'bg-surface text-brand border-2 border-brand/30 hover:border-brand',
-  suave: 'bg-brand-soft text-brand hover:bg-brand-soft/70',
+  secundario: 'bg-surface text-ink border border-ink/25 hover:border-ink',
+  suave: 'bg-surface-2 text-brand hover:bg-brand-soft',
   fantasma: 'bg-transparent text-ink-2 underline underline-offset-4 hover:text-ink',
   ok: 'bg-ok-solid text-on-ok',
   claro: 'bg-white/15 text-white border border-white/30 hover:bg-white/25'
@@ -31,8 +31,8 @@ export function Boton({ variante = 'primario', chico, ancho = true, className, c
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={resorte}
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-2xl font-bold cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-        chico ? 'min-h-10 px-4 text-sm' : 'min-h-[52px] px-5',
+        'inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
+        chico ? 'min-h-10 px-4 text-sm' : 'min-h-[52px] px-6',
         ancho && !chico ? 'w-full' : '',
         VARIANTES[variante],
         className
@@ -61,7 +61,7 @@ export function Tarjeta({ children, className, titulo, extra, id, destacada, ...
     <motion.section
       id={id}
       variants={aparecer}
-      className={cx('min-w-0 rounded-3xl bg-surface border p-5 sm:p-6 grid grid-cols-1 gap-4 shadow-suave', destacada ? 'border-brand/50 ring-4 ring-brand/10' : 'border-line', className)}
+      className={cx('min-w-0 rounded-3xl bg-surface p-5 sm:p-7 grid grid-cols-1 gap-4', destacada && 'ring-2 ring-brand', className)}
       {...p}
     >
       {(titulo || extra) && (
@@ -101,7 +101,7 @@ export function Segmentado({ opciones, valor, onCambio, etiqueta, envolver }) {
   const id = useId();
   const sinElegir = !opciones.some(([v]) => v === valor); // aún sin elegir, todas se ven como botones
   return (
-    <div role="group" aria-label={etiqueta} className={cx('gap-1 rounded-2xl bg-surface-2 p-1 border border-line', envolver ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex')}>
+    <div role="group" aria-label={etiqueta} className={cx('gap-1 rounded-2xl bg-surface-2 p-1', envolver ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex')}>
       {opciones.map(([v, t]) => {
         const activo = v === valor;
         return (
@@ -121,7 +121,7 @@ export function Campo({ id, etiqueta, ayuda, prefijo, sufijo, error, enFila, cla
   return (
     <div className={cx('grid', enFila ? 'grid-cols-[minmax(0,1fr)_minmax(0,10.5rem)] items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] [&>p]:col-span-2' : 'min-w-0 gap-1.5', className)}>
       {etiqueta && <label htmlFor={id} className={cx('font-bold', enFila && 'leading-tight')}>{etiqueta}</label>}
-      <div className="flex items-center rounded-2xl border-2 border-line bg-surface focus-within:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent transition-colors overflow-hidden">
+      <div className="flex items-center rounded-2xl border-2 border-line bg-surface hover:border-ink-2/40 focus-within:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent transition-colors overflow-hidden">
         {prefijo && <span className="pl-4 font-bold text-ink-2">{prefijo}</span>}
         <input id={id} autoComplete="off" size={1} className="w-0 flex-1 min-w-0 min-h-14 bg-transparent px-4 text-xl font-bold outline-none! placeholder:text-ink-2/50" {...p} />
         {sufijo && <span className="pr-4 font-bold text-ink-2">{sufijo}</span>}
@@ -218,7 +218,7 @@ export function Enlace({ Icono, titulo, detalle, onClick }) {
   return (
     <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left font-bold cursor-pointer hover:border-brand/50 transition-colors">
       <span className="flex min-w-0 items-center gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden="true"><Icono className="size-5" strokeWidth={1.75} /></span>
+        <Icono className="size-6 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
         <span className="grid min-w-0 leading-tight"><span>{titulo}</span>{detalle && <span className="text-sm font-semibold text-ink-2">{detalle}</span>}</span>
       </span>
       <ChevronRight className="size-5 shrink-0 text-ink-2" aria-hidden="true" />
@@ -304,7 +304,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
     <AnimatePresence>
       {abierta && (
         <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center no-imprimir" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: salida }}>
-          <motion.div className="absolute inset-0 bg-[#0b1220]/60 backdrop-blur-sm" onClick={onCerrar} />
+          <motion.div className="absolute inset-0 bg-[#0a1516]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0, transition: salida }} transition={resorte}
             className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl sm:rounded-3xl bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>

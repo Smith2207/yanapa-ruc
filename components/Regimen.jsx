@@ -105,7 +105,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
         <motion.div key={p.hecho} custom={dir}
           variants={{ entra: (d) => ({ opacity: 0, x: 40 * d }), centro: { opacity: 1, x: 0 }, sale: (d) => ({ opacity: 0, x: -40 * d }) }}
           initial="entra" animate="centro" exit="sale" transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-          className="grid gap-4 rounded-3xl border border-line bg-surface p-5 sm:p-7 shadow-suave">
+          className="grid gap-4 rounded-3xl bg-surface p-5 sm:p-7 shadow-suave">
           <h2 ref={titulo} tabIndex={-1} className="text-2xl sm:text-3xl font-extrabold leading-tight outline-none">{p.texto}</h2>
           {p.ayuda && <p className="text-ink-2">{p.ayuda}</p>}
 
@@ -143,7 +143,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
 
       {n === 1 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...suave, delay: 0.2 }}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-line bg-surface p-5">
+          className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-surface p-5">
           <div>
             <p className="font-bold">¿Todavía no tienes RUC?</p>
             <p className="text-sm text-ink-2">Los pasos oficiales de SUNAT, con una lista para ir marcando.</p>

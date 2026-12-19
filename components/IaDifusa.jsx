@@ -65,7 +65,7 @@ export default function IaDifusa() {
             <div className="flex items-baseline justify-between gap-4 py-3"><dt>Se pasaría del límite</dt><dd className="text-right font-bold">{r.superado ? 'Ya' : r.meses ? 'En ' + r.meses + (r.meses === 1 ? ' mes' : ' meses') : 'No, si no crece'}</dd></div>
           </dl>
         </div>
-        <div className="grid gap-8 rounded-3xl border border-line bg-surface p-4 sm:p-6">
+        <div className="grid gap-8 rounded-3xl bg-surface p-4 sm:p-6">
           <div className="grid gap-6 sm:grid-cols-2">
             <Conjuntos titulo="Cuánto usa del límite" unidad={Math.round(r.usoPct) + ' %'} funciones={Y.difusa.uso} max={120} valor={r.usoPct} marcas={[0, 60, 120]} grados={r.gradosUso} />
             <Conjuntos titulo="Cuánto crece" unidad={miles(crec) + ' %'} funciones={Y.difusa.crecimiento} max={15} valor={crec} marcas={[0, 5, 10, 15]} grados={r.gradosCrec} />

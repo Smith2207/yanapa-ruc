@@ -9,31 +9,31 @@
 
 :root {
   color-scheme: light;
-  --bg: #f5f7fa;
+  --bg: #f0f6f4;
   --surface: #ffffff;
-  --surface-2: #eef2f6;
-  --ink: #0f172a;
-  --ink-2: #475467;
-  --line: #e6ebf1;
-  --brand: #1d4ed8;
-  --brand-2: #1e40af;
+  --surface-2: #e7f0ee;
+  --ink: #0e2124;
+  --ink-2: #46585a;
+  --line: #d8e4e1;
+  --brand: #0b625c;
+  --brand-2: #084a46;
   --brand-ink: #ffffff;
-  --brand-soft: #e7eefc;
-  --accent: #0d9488;
-  --accent-ink: #0f766e;
-  --accent-soft: #d6f3ef;
-  --ok: #0b7a3d;
-  --ok-solid: #0b7a3d;
+  --brand-soft: #d8ece8;
+  --accent: #b4235a;
+  --accent-ink: #a01d4f;
+  --accent-soft: #fbe3ec;
+  --ok: #37690f;
+  --ok-solid: #37690f;
   --on-ok: #ffffff;
-  --ok-soft: #dcf5e6;
+  --ok-soft: #e5f2d5;
   --warn: #8f5400;
   --warn-soft: #fff0d2;
   --danger: #b4202d;
   --danger-soft: #fde3e5;
-  --hero-1: #0b1f3a;
-  --hero-2: #1d4ed8;
-  --hero-3: #0f766e;
-  --serie-1: #1d4ed8; /* ventas */
+  --hero-1: #0b2e33;
+  --hero-2: #0b625c;
+  --hero-3: #0b625c;
+  --serie-1: #0f7c74; /* ventas */
   --serie-2: #d97706; /* compras */
   --sombra: none;
 }
@@ -41,31 +41,31 @@
 @media screen {
   :root[data-tema="oscuro"] {
     color-scheme: dark;
-    --bg: #0b1220;
-    --surface: #111a2b;
-    --surface-2: #172238;
-    --ink: #e8edf5;
-    --ink-2: #a1adc0;
-    --line: #243049;
-    --brand: #60a5fa;
-    --brand-2: #93c5fd;
-    --brand-ink: #0b1220;
-    --brand-soft: #14264a;
-    --accent: #2dd4bf;
-    --accent-ink: #5eead4;
-    --accent-soft: #0f3a36;
-    --ok: #4be39a;
-    --ok-solid: #2fbf74;
-    --on-ok: #052e16;
-    --ok-soft: #123323;
+    --bg: #0a1516;
+    --surface: #112123;
+    --surface-2: #1a2f31;
+    --ink: #e6f1ef;
+    --ink-2: #a3b8b6;
+    --line: #284341;
+    --brand: #5fd6c6;
+    --brand-2: #8ae6da;
+    --brand-ink: #06201d;
+    --brand-soft: #143b38;
+    --accent: #ff8fb3;
+    --accent-ink: #ffa9c4;
+    --accent-soft: #45192b;
+    --ok: #a3d977;
+    --ok-solid: #8ccf5a;
+    --on-ok: #122403;
+    --ok-soft: #22340f;
     --warn: #ffc566;
     --warn-soft: #3a2a0c;
     --danger: #ff8a8f;
     --danger-soft: #3d1a1f;
-    --hero-1: #16233b;
-    --hero-2: #1e3a8a;
-    --hero-3: #0f766e;
-    --serie-1: #3b82f6;
+    --hero-1: #123236;
+    --hero-2: #143b38;
+    --hero-3: #143b38;
+    --serie-1: #2fa89b;
     --serie-2: #c77700;
     --sombra: none;
   }
@@ -98,9 +98,9 @@
   --shadow-suave: var(--sombra);
   /* Esquinas sobrias: botones y campos 10 px, tarjetas 14 px */
   --font-weight-extrabold: 700; /* títulos firmes pero sin cansar la vista */
-  --radius-xl: 8px;
-  --radius-2xl: 10px;
-  --radius-3xl: 14px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
 }
 
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 88px; scroll-padding-bottom: 110px; }
@@ -127,7 +127,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; text
 /* Deslizadores grandes y fáciles de tocar */
 input[type="range"].deslizador { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
 input[type="range"].deslizador::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--brand) var(--lleno, 0%), var(--line) var(--lleno, 0%)); }
-input[type="range"].deslizador::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--surface); border: 4px solid var(--brand); box-shadow: 0 4px 12px rgb(29 78 216 / 0.35); transition: transform 0.15s; }
+input[type="range"].deslizador::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--surface); border: 4px solid var(--brand); box-shadow: 0 4px 12px rgb(11 98 92 / 0.3); transition: transform 0.15s; }
 input[type="range"].deslizador:active::-webkit-slider-thumb { transform: scale(1.15); }
 input[type="range"].deslizador::-moz-range-track { height: 10px; border-radius: 99px; background: var(--line); }
 input[type="range"].deslizador::-moz-range-progress { height: 10px; border-radius: 99px; background: var(--brand); }

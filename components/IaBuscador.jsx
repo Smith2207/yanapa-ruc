@@ -30,7 +30,7 @@ export default function IaBuscador() {
             <Fuente fuente={{ texto: r.fuente, url: r.url }} />
           </div>
         </div>
-        <div className="grid gap-5 rounded-3xl border border-line bg-surface p-4 sm:p-6">
+        <div className="grid gap-5 rounded-3xl bg-surface p-4 sm:p-6">
           <p><span className="font-bold">Conceptos que encontró:</span> {b.conceptos.length ? b.conceptos.join(', ') : 'ninguno'}</p>
           <div className="grid gap-4">
             <p className="font-bold">Documentos más parecidos</p>

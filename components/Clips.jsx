@@ -53,7 +53,7 @@ function Luces() {
     <>
       <motion.span className="absolute -left-[8cqw] top-[30%] size-[30cqw] rounded-full blur-[6cqw]" style={{ background: TURQUESA, opacity: 0.18 }}
         animate={{ x: [0, 30, 0], y: [0, -14, 0] }} transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }} />
-      <motion.span className="absolute -right-[6cqw] -top-[6cqw] size-[26cqw] rounded-full blur-[6cqw]" style={{ background: '#60a5fa', opacity: 0.25 }}
+      <motion.span className="absolute -right-[6cqw] -top-[6cqw] size-[26cqw] rounded-full blur-[6cqw]" style={{ background: '#5fd6c6', opacity: 0.25 }}
         animate={{ x: [0, -24, 0], y: [0, 18, 0] }} transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }} />
     </>
   );
@@ -64,7 +64,7 @@ function Luces() {
 function Tienda() {
   return (
     <svg viewBox="0 0 120 112" className="w-full drop-shadow-2xl">
-      <rect x="6" y="6" width="108" height="14" rx="4" fill="#0b1f3a" />
+      <rect x="6" y="6" width="108" height="14" rx="4" fill="#0b2e33" />
       <text x="60" y="15.8" textAnchor="middle" fontSize="8.4" fontWeight="800" letterSpacing="1" fill="#fff">BODEGA ROSA</text>
       {[0, 1, 2, 3, 4, 5].map((k) => (
         <g key={k}>
@@ -75,7 +75,7 @@ function Tienda() {
       <rect x="12" y="44" width="96" height="62" rx="5" fill="#ffffff" fillOpacity=".95" />
       <rect x="20" y="56" width="24" height="20" rx="3" fill="#d6f5f2" />
       <rect x="76" y="56" width="24" height="20" rx="3" fill="#d6f5f2" />
-      <rect x="49" y="62" width="22" height="44" rx="3" fill="#1d4ed8" />
+      <rect x="49" y="62" width="22" height="44" rx="3" fill="#0b625c" />
       <circle cx="66" cy="85" r="1.8" fill="#fff" />
     </svg>
   );
@@ -158,13 +158,13 @@ function R4() {
       <div className="relative">
         <Escalones resalta={0} chica d={0} />
         <motion.span className="absolute left-[7%] grid size-[5cqw] place-items-center rounded-full bg-white text-[2.6cqw] shadow-xl" aria-hidden="true"
-          initial={{ top: '-30%', opacity: 0 }} animate={{ top: ['-30%', '58%', '50%', '56%'], opacity: 1 }} transition={{ duration: 1.1, delay: 1.2, times: [0, 0.6, 0.8, 1] }}><UserRound className="size-[3.2cqw] text-[#1d4ed8]" strokeWidth={2.2} /></motion.span>
+          initial={{ top: '-30%', opacity: 0 }} animate={{ top: ['-30%', '58%', '50%', '56%'], opacity: 1 }} transition={{ duration: 1.1, delay: 1.2, times: [0, 0.6, 0.8, 1] }}><UserRound className="size-[3.2cqw] text-[#0b625c]" strokeWidth={2.2} /></motion.span>
       </div>
       <div className="relative grid gap-[1.6cqw]">
         <E d={1.9}><Texto>A Rosa le toca</Texto></E>
         <E d={2.05} s={0.8}><Grande className="text-[clamp(1.3rem,7cqw,3.2rem)]">Nuevo RUS</Grande></E>
         <E d={2.6} x={30} y={0} className="flex items-center gap-[1.6cqw] rounded-[2cqw] bg-white px-[2.4cqw] py-[1.6cqw] text-[#0f172a] shadow-xl">
-          <span className="grid size-[6cqw] shrink-0 place-items-center rounded-[1.4cqw] bg-[#e7eefc] text-[#1d4ed8]"><ReceiptText className="size-[3.6cqw]" strokeWidth={1.8} /></span>
+          <span className="grid size-[6cqw] shrink-0 place-items-center rounded-[1.4cqw] bg-[#d8ece8] text-[#0b625c]"><ReceiptText className="size-[3.6cqw]" strokeWidth={1.8} /></span>
           <span className="font-bold leading-tight text-[clamp(0.7rem,2.8cqw,1.2rem)]">Da boleta de venta o ticket</span>
         </E>
         <E d={3.2} s={0.7}><Pildora color={AMBAR} tinta="#3a2a0c">Cuota fija: S/ 50 al mes</Pildora></E>
@@ -349,7 +349,7 @@ function F2() {
           {celdas.map((x, k) => (
             <span key={k} className="relative grid aspect-square place-items-center">
               {x === d && (
-                <motion.span className="absolute inset-0 rounded-full" style={{ background: '#1d4ed8' }}
+                <motion.span className="absolute inset-0 rounded-full" style={{ background: '#0b625c' }}
                   initial={{ scale: 0 }} animate={{ scale: [0, 1.25, 1] }} transition={{ duration: 0.6, delay: 1 }} />
               )}
               <span className="relative" style={x === d ? { color: '#fff' } : undefined}>{x || ''}</span>
@@ -369,7 +369,7 @@ function F3() {
         <motion.span className="inline-grid size-[16cqw] place-items-center rounded-full text-white" style={{ originY: 0.1, background: 'rgb(255 255 255 / 0.14)' }} animate={{ rotate: [0, 18, -16, 12, -8, 0] }} transition={{ duration: 1.2, delay: 0.5, repeat: Infinity, repeatDelay: 1.4 }}><BellRing className="size-[9cqw]" strokeWidth={1.6} /></motion.span>
       </E>
       <E d={0.7} y={-20} className="flex w-[78cqw] items-center gap-[2cqw] rounded-[2.4cqw] bg-white px-[3cqw] py-[2cqw] text-left text-[#0f172a] shadow-2xl">
-        <span className="grid size-[7cqw] shrink-0 place-items-center rounded-[1.6cqw] text-[#1d4ed8]" style={{ background: '#e7eefc' }}><CalendarDays className="size-[4cqw]" strokeWidth={1.8} /></span>
+        <span className="grid size-[7cqw] shrink-0 place-items-center rounded-[1.6cqw] text-[#0b625c]" style={{ background: '#d8ece8' }}><CalendarDays className="size-[4cqw]" strokeWidth={1.8} /></span>
         <span className="grid">
           <span className="font-extrabold text-[clamp(0.75rem,3.1cqw,1.3rem)]">Mañana vence tu declaración</span>
           <span className="text-[#475467] font-semibold text-[clamp(0.62rem,2.5cqw,1.05rem)]">Aviso un día antes, en tu calendario</span>
@@ -407,7 +407,7 @@ function P1() {
       <div className="relative h-0"><div className="absolute left-0 top-0"><Escribiendo d={0.9} /></div></div>
       <Burbuja d={2.3}>
         No. En el Nuevo RUS solo das boletas de venta y tickets.
-        <span className="mt-[1cqw] block"><span className="rounded-full px-[1.8cqw] py-[0.4cqw] text-[0.8em] font-bold" style={{ background: '#e7eefc', color: '#1d4ed8' }}>Fuente: SUNAT</span></span>
+        <span className="mt-[1cqw] block"><span className="rounded-full px-[1.8cqw] py-[0.4cqw] text-[0.8em] font-bold" style={{ background: '#d8ece8', color: '#0b625c' }}>Fuente: SUNAT</span></span>
       </Burbuja>
     </Escenario>
   );
@@ -421,11 +421,11 @@ function P2() {
         {[-10, 0, 10].map((r, k) => (
           <motion.div key={r} className="absolute left-[18%] top-[6%] h-[28cqw] w-[21cqw] rounded-[1.6cqw] bg-white p-[2cqw] shadow-xl"
             initial={{ rotate: 0, opacity: 0, y: 20 }} animate={{ rotate: r, opacity: 1, y: 0 }} transition={ent(0.2 + k * 0.2)}>
-            <p className="font-extrabold text-[#1d4ed8] text-[2.6cqw]">{['gob.pe', 'SUNAT', 'SUNAT'][k]}</p>
+            <p className="font-extrabold text-[#0b625c] text-[2.6cqw]">{['gob.pe', 'SUNAT', 'SUNAT'][k]}</p>
             {[90, 70, 80, 60, 75].map((w, j) => <span key={j} className="mt-[1.2cqw] block h-[1cqw] rounded-full bg-[#e2e8f0]" style={{ width: w + '%' }} />)}
           </motion.div>
         ))}
-        <motion.span className="absolute grid size-[11cqw] place-items-center rounded-full bg-white text-[#1d4ed8] shadow-2xl" initial={{ left: '5%', top: '40%', opacity: 0 }}
+        <motion.span className="absolute grid size-[11cqw] place-items-center rounded-full bg-white text-[#0b625c] shadow-2xl" initial={{ left: '5%', top: '40%', opacity: 0 }}
           animate={{ left: ['5%', '45%', '25%', '45%'], top: ['40%', '20%', '50%', '35%'], opacity: 1 }} transition={{ duration: 3.2, delay: 0.9, ease: 'easeInOut' }}><Search className="size-[6cqw]" strokeWidth={2.2} /></motion.span>
       </div>
       <div className="relative grid gap-[1.6cqw]">
@@ -510,7 +510,7 @@ function C3() {
         {[['IGV', L.igvVentas - L.igvCompras], ['Renta', L.renta], ['Total', L.total]].map(([t, v], k) => (
           <div key={t} className="mt-[1.4cqw] flex items-center justify-between gap-[2cqw] text-[2.4cqw] font-bold">
             <span>{t}</span>
-            <motion.span className="h-[2.6cqw] overflow-hidden whitespace-nowrap rounded bg-[#e7eefc] px-[1cqw] text-right text-[#1d4ed8]" initial={{ width: 0 }} animate={{ width: '15cqw' }} transition={{ duration: 0.6, delay: 0.6 + k * 0.4 }}>S/ {miles(v)}</motion.span>
+            <motion.span className="h-[2.6cqw] overflow-hidden whitespace-nowrap rounded bg-[#d8ece8] px-[1cqw] text-right text-[#0b625c]" initial={{ width: 0 }} animate={{ width: '15cqw' }} transition={{ duration: 0.6, delay: 0.6 + k * 0.4 }}>S/ {miles(v)}</motion.span>
           </div>
         ))}
         <motion.span className="absolute -right-[3cqw] -top-[3cqw] rounded-[1.4cqw] border-[0.6cqw] px-[1.6cqw] py-[0.6cqw] font-extrabold uppercase text-[2.2cqw]"
@@ -532,9 +532,9 @@ function C4() {
     <Escenario className="grid grid-cols-[1fr_1.15fr] items-center gap-[4cqw]">
       <Luces />
       {/* Celular con la pantalla de pago: montos, botón que se presiona y check de pagado */}
-      <E d={0.1} s={0.8} r={-3} className="relative mx-auto w-[25cqw] rounded-[3.6cqw] bg-[#0b1f3a] p-[0.9cqw] shadow-2xl">
+      <E d={0.1} s={0.8} r={-3} className="relative mx-auto w-[25cqw] rounded-[3.6cqw] bg-[#0b2e33] p-[0.9cqw] shadow-2xl">
         <div className="relative grid h-[42cqw] content-start gap-[1.4cqw] overflow-hidden rounded-[2.8cqw] bg-white p-[2.2cqw] text-[#0f172a]">
-          <span className="mx-auto mb-[0.4cqw] block h-[0.9cqw] w-[7cqw] rounded-full bg-[#0b1f3a]" />
+          <span className="mx-auto mb-[0.4cqw] block h-[0.9cqw] w-[7cqw] rounded-full bg-[#0b2e33]" />
           <p className="font-bold text-[#475467] text-[1.8cqw]">Pago del mes</p>
           <p className="font-display font-extrabold leading-none text-[4.6cqw]"><Cuenta a={L.total} d={0.5} /></p>
           <div className="grid gap-[0.8cqw] rounded-[1.4cqw] bg-[#eef2f6] p-[1.4cqw]">
@@ -544,7 +544,7 @@ function C4() {
               </motion.div>
             ))}
           </div>
-          <motion.span className="mt-[0.6cqw] whitespace-nowrap rounded-[1.4cqw] py-[1.2cqw] text-center font-extrabold text-[2cqw] text-white" style={{ background: '#1d4ed8' }}
+          <motion.span className="mt-[0.6cqw] whitespace-nowrap rounded-[1.4cqw] py-[1.2cqw] text-center font-extrabold text-[2cqw] text-white" style={{ background: '#0b625c' }}
             animate={{ scale: [1, 1, 0.92, 1] }} transition={{ duration: 0.5, delay: 1.5, times: [0, 0.3, 0.6, 1] }}>Pagar</motion.span>
           {/* Al pagar, la pantalla se cubre con el check */}
           <motion.div className="absolute inset-0 grid content-center justify-items-center gap-[1.4cqw] bg-white" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 2 }}>
@@ -554,7 +554,7 @@ function C4() {
             <p className="font-bold text-[#475467] text-[1.7cqw]">S/ {miles(L.total)}</p>
           </motion.div>
           {[0, 1, 2, 3, 4, 5].map((k) => (
-            <motion.i key={k} className="absolute left-1/2 top-[38%] block size-[1.4cqw] rounded-[0.3cqw]" style={{ background: [TURQUESA, AMBAR, '#60a5fa', '#4be39a'][k % 4] }}
+            <motion.i key={k} className="absolute left-1/2 top-[38%] block size-[1.4cqw] rounded-[0.3cqw]" style={{ background: [TURQUESA, AMBAR, '#5fd6c6', '#4be39a'][k % 4] }}
               initial={{ opacity: 0, x: 0, y: 0 }} animate={{ opacity: [0, 1, 0], x: Math.cos(k) * 60, y: Math.sin(k) * 50 - 20 }} transition={{ duration: 1, delay: 2.2 }} />
           ))}
         </div>
@@ -597,7 +597,7 @@ function U2() {
       <div className="grid grid-cols-2 gap-[1.6cqw] @xl:grid-cols-3">
         {cosas.map(([Ic, t], k) => (
           <E key={t} d={0.4 + k * 0.32} s={0.7} className="flex items-center gap-[1.6cqw] rounded-[2cqw] px-[2cqw] py-[1.6cqw]" style={{ background: 'rgb(255 255 255 / 0.13)' }}>
-            <span className="grid size-[6.4cqw] shrink-0 place-items-center rounded-[1.6cqw] bg-white text-[#1d4ed8]"><Ic className="size-[3.6cqw]" strokeWidth={1.9} /></span>
+            <span className="grid size-[6.4cqw] shrink-0 place-items-center rounded-[1.6cqw] bg-white text-[#0b625c]"><Ic className="size-[3.6cqw]" strokeWidth={1.9} /></span>
             <span className="font-bold leading-tight text-white text-[clamp(0.62rem,2.6cqw,1.1rem)]">{t}</span>
           </E>
         ))}
@@ -610,9 +610,9 @@ function U3() {
   return (
     <Escenario className="grid grid-cols-[1fr_1.15fr] items-center gap-[4cqw]">
       <Luces />
-      <E d={0.1} s={0.8} className="relative mx-auto grid h-[40cqw] w-[23cqw] content-center justify-items-center gap-[1.6cqw] rounded-[3.4cqw] border-[0.8cqw] border-[#0b1f3a] bg-white p-[2cqw] text-[#0f172a] shadow-2xl">
+      <E d={0.1} s={0.8} className="relative mx-auto grid h-[40cqw] w-[23cqw] content-center justify-items-center gap-[1.6cqw] rounded-[3.4cqw] border-[0.8cqw] border-[#0b2e33] bg-white p-[2cqw] text-[#0f172a] shadow-2xl">
         <span className="text-center font-extrabold leading-tight text-[1.9cqw]">App Personas SUNAT</span>
-        <span className="relative grid size-[14cqw] place-items-center overflow-hidden rounded-[1.6cqw] bg-[#e7eefc] text-[#1d4ed8]">
+        <span className="relative grid size-[14cqw] place-items-center overflow-hidden rounded-[1.6cqw] bg-[#d8ece8] text-[#0b625c]">
           <QrCode className="size-[11cqw]" strokeWidth={1.4} />
           <motion.span className="absolute inset-x-0 h-[0.6cqw] bg-[#0d9488]" initial={{ top: '0%' }} animate={{ top: ['0%', '96%', '0%'] }} transition={{ duration: 1.6, repeat: Infinity, delay: 0.6, ease: 'easeInOut' }} />
         </span>
@@ -624,7 +624,7 @@ function U3() {
         <E d={0.45}><Grande>Por internet</Grande></E>
         {['Entra a Sunat Virtual con tu DNI', 'Escanea el código QR', 'Valida tu huella'].map((t, k) => (
           <E key={t} d={0.9 + k * 0.6} x={-16} y={0} className="flex items-center gap-[1.4cqw]">
-            <span className="grid size-[4.6cqw] shrink-0 place-items-center rounded-full bg-white font-extrabold text-[#1d4ed8] text-[2.4cqw]">{k + 1}</span>
+            <span className="grid size-[4.6cqw] shrink-0 place-items-center rounded-full bg-white font-extrabold text-[#0b625c] text-[2.4cqw]">{k + 1}</span>
             <span className="font-bold text-white text-[clamp(0.66rem,2.7cqw,1.15rem)]">{t}</span>
           </E>
         ))}
@@ -656,12 +656,12 @@ function U5() {
     <Escenario className="grid grid-cols-[1fr_1.15fr] items-center gap-[4cqw]">
       <Luces />
       <div className="relative grid justify-items-center">
-        <E d={0.1} s={0.6}><span className="grid size-[20cqw] place-items-center rounded-[3cqw] bg-white text-[#1d4ed8] shadow-2xl"><Landmark className="size-[12cqw]" strokeWidth={1.5} /></span></E>
+        <E d={0.1} s={0.6}><span className="grid size-[20cqw] place-items-center rounded-[3cqw] bg-white text-[#0b625c] shadow-2xl"><Landmark className="size-[12cqw]" strokeWidth={1.5} /></span></E>
         <E d={1} x={-20} y={0} r={-8} className="absolute -bottom-[3cqw] -left-[1cqw] flex items-center gap-[1cqw] rounded-[1.4cqw] bg-white px-[1.8cqw] py-[1.2cqw] text-[#0f172a] shadow-xl">
-          <IdCard className="size-[3.6cqw] text-[#1d4ed8]" strokeWidth={1.9} /><span className="font-extrabold text-[2.2cqw]">DNI</span>
+          <IdCard className="size-[3.6cqw] text-[#0b625c]" strokeWidth={1.9} /><span className="font-extrabold text-[2.2cqw]">DNI</span>
         </E>
         <E d={1.5} x={20} y={0} r={8} className="absolute -bottom-[3cqw] -right-[1cqw] flex items-center gap-[1cqw] rounded-[1.4cqw] bg-white px-[1.8cqw] py-[1.2cqw] text-[#0f172a] shadow-xl">
-          <FileText className="size-[3.6cqw] text-[#1d4ed8]" strokeWidth={1.9} /><span className="font-extrabold text-[2.2cqw]">Formulario 2119</span>
+          <FileText className="size-[3.6cqw] text-[#0b625c]" strokeWidth={1.9} /><span className="font-extrabold text-[2.2cqw]">Formulario 2119</span>
         </E>
       </div>
       <div className="relative grid gap-[1.6cqw]">

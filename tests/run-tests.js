@@ -453,7 +453,7 @@ RUC_PREGUNTAS.forEach((par, i) => {
 prueba('Interfaz: la página abierta y el sistema tienen cada uno su menú; guía y voz conectadas', () => {
   const app = leerTexto('components/App.jsx');
   const menu = (n) => [...app.slice(app.indexOf('const ' + n + ' = ['), app.indexOf('];', app.indexOf('const ' + n + ' = ['))).matchAll(/texto: '([^']+)'/g)].map((m) => m[1]);
-  igual([menu('PAGINA'), menu('SISTEMA')], [['Inicio', 'Mis ingresos', 'Mi régimen', 'Fechas', 'Preguntar'], ['Inicio', 'Ventas', 'Compras', 'Productos', 'Impuestos', 'Tu IA']]);
+  igual([menu('PAGINA'), menu('SISTEMA')], [['Inicio', 'Mi régimen', 'Fechas', 'Mis ingresos', 'Preguntar'], ['Inicio', 'Ventas', 'Compras', 'Productos', 'Impuestos', 'Tu IA']]);
   cierto((app.match(/BotonTema className/g) || []).length === 1 && !/BotonTema|ElegirTema/.test(UI.filter((x) => !/App|Tema|Inteligencia/.test(x.f)).map((x) => x.t).join('')), 'el tema se cambia en un solo lugar');
   cierto(/speechSynthesis/.test(todoUI) && /SpeechSynthesisUtterance/.test(todoUI), 'voz');
   cierto(/guia_ruc\.json/.test(leerTexto('lib/datos.js')), 'carga de la guía');

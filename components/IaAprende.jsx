@@ -31,7 +31,7 @@ export default function IaAprende() {
             </div>
           </div>
         </div>
-        <div className="grid gap-5 rounded-3xl border border-line bg-surface p-4 sm:p-6">
+        <div className="grid gap-5 rounded-3xl bg-surface p-4 sm:p-6">
           <p className="font-bold" aria-live="polite">{!r ? 'No conoce esas palabras. No adivina: espera un ejemplo.' : r.seguro ? 'Cree que es «' + Contable.GASTOS[r.gasto] + '», por la palabra «' + r.palabra + '».' : 'Duda: ninguna opción llega a 60 %, así que no llena el dato.'}</p>
           <div className="grid gap-4">
             {Aprende.CLASES.map((k) => {

@@ -126,7 +126,7 @@ export default function Asesor() {
               const pre = 'neg' + n.id;
               return (
                 <motion.section key={n.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={resorte}
-                  className="grid gap-4 rounded-3xl border border-line bg-surface p-5 shadow-suave">
+                  className="grid gap-4 rounded-3xl bg-surface p-5">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="col-span-2 grid gap-1.5">
                       <label htmlFor={pre + '-alias'} className="font-bold">Nombre o alias</label>

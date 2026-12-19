@@ -38,16 +38,16 @@ export default function Declarar() {
   }[e.tipo];
   return (
     <div className="grid grid-cols-1 gap-5">
-      <Encabezado titulo={titulo} texto={texto} />
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <Cuerpo negocio={x.negocio} mes={mes} periodo={periodo} setPeriodo={setPeriodo} mesToca={x.mesToca} atrasos={x.atrasos} hoy={x.hoy} />
+      <Encabezado titulo={titulo} texto={texto}><Meses periodo={periodo} setPeriodo={setPeriodo} mesToca={x.mesToca} atrasos={x.atrasos} hoy={x.hoy} /></Encabezado>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+        <Tarjeta id="mi-declaracion"><Pasos key={periodo} negocio={x.negocio} mes={mes} periodo={periodo} setPeriodo={setPeriodo} atraso={x.atrasos.find((a) => a.clave === periodo)} hoy={x.hoy} /></Tarjeta>
         <div className="grid grid-cols-1 gap-3">
-          <EnvioSunat negocio={x.negocio} mes={mes} periodo={periodo} hoy={x.hoy} />
           <Historial negocio={x.negocio} anio={x.hoy.slice(0, 4)} onElegir={(k) => { setPeriodo(k); irADeclaracion(); }} />
+          <Enlace Icono={CalendarDays} titulo="Mis fechas" detalle="Cuándo pagas cada mes" onClick={() => ir('fechas')} />
           <Anual negocio={x.negocio} />
-          <Enlace Icono={Layers} titulo="Mis otros ingresos" detalle="Recibos, planilla, alquiler o importaciones" onClick={() => ir('situacion')} />
-          <Enlace Icono={CalendarDays} titulo="Mis fechas" detalle="Todo el año" onClick={() => ir('fechas')} />
-          {x.negocio.reg !== 'RG' && <Enlace Icono={Gauge} titulo="Mi límite" detalle="Cuánto me falta para cambiar de régimen" onClick={() => ir('riesgo')} />}
+          {x.negocio.reg !== 'RG' && <Enlace Icono={Gauge} titulo="Mi límite" detalle="Cuánto falta para cambiar de régimen" onClick={() => ir('riesgo')} />}
+          <Enlace Icono={Layers} titulo="Mis otros ingresos" detalle="Recibos, planilla o alquiler" onClick={() => ir('situacion')} />
+          <EnvioSunat negocio={x.negocio} mes={mes} periodo={periodo} hoy={x.hoy} />
         </div>
       </div>
     </div>
@@ -56,19 +56,16 @@ export default function Declarar() {
 
 /* ---------- La declaración: elegir el mes y seguir los tres pasos ---------- */
 
-function Cuerpo({ negocio, mes, periodo, setPeriodo, mesToca, atrasos, hoy }) {
+// El mes que se declara, en orden: el anterior (por si dejó IGV a favor), lo que toca y el que está en curso
+function Meses({ periodo, setPeriodo, mesToca, atrasos, hoy }) {
   const { perfil } = useApp();
-  // En orden: el mes anterior (por si dejó IGV a favor), lo que toca y el mes en curso
   let opciones = [mesAnterior(mesToca), mesToca, claveMes(hoy)].concat(atrasos.map((a) => a.clave)).filter((k, i, a) => a.indexOf(k) === i).sort().slice(-4);
   if (!opciones.includes(periodo)) opciones = [periodo].concat(opciones.slice(-3)).sort();
   const estado = (k) => (perfil.estados[k] ? ['pagado', 'text-ok'] : atrasos.some((a) => a.clave === k) ? ['vencido', 'text-danger']
     : k === mesToca ? ['toca ahora', 'text-brand'] : k === claveMes(hoy) ? ['en curso', 'text-ink-2'] : ['anterior', 'text-ink-2']);
   return (
-    <Tarjeta id="mi-declaracion">
-      <Segmentado etiqueta="Mes que declaras" valor={periodo} onCambio={setPeriodo}
-        opciones={opciones.map((k) => [k, <span key={k} className="grid"><span>{mayuscula(nombreMes(k))}</span><span className={cx('text-[0.7rem] font-semibold', estado(k)[1])}>{estado(k)[0]}</span></span>])} />
-      <Pasos key={periodo} negocio={negocio} mes={mes} periodo={periodo} setPeriodo={setPeriodo} atraso={atrasos.find((a) => a.clave === periodo)} hoy={hoy} />
-    </Tarjeta>
+    <div className="w-full sm:w-96"><Segmentado etiqueta="Mes que declaras" valor={periodo} onCambio={setPeriodo}
+      opciones={opciones.map((k) => [k, <span key={k} className="grid"><span>{mayuscula(nombreMes(k))}</span><span className={cx('text-[0.7rem] font-semibold', estado(k)[1])}>{estado(k)[0]}</span></span>])} /></div>
   );
 }
 
@@ -256,7 +253,9 @@ function Revisa({ negocio, b, periodo, declarado, ver }) {
   const { perfil } = useApp();
   return (
     <>
-      {perfil.resultado.regimen === 'RER_RMT' && !perfil.resultado.dicho && <Segmentado etiqueta="¿En cuál régimen estás inscrito?" valor={perfil.regPago} onCambio={(v) => perfil.actualizar({ regPago: v })} opciones={[['RER', 'Estoy en el RER'], ['RMT', 'Estoy en el RMT']]} />}
+      {perfil.resultado.regimen === 'RER_RMT' && !perfil.resultado.dicho && (
+        <p className="flex flex-wrap items-center gap-x-3 text-ink-2">Calculado con el {perfil.regPago}.<button type="button" onClick={() => perfil.actualizar({ regPago: perfil.regPago === 'RER' ? 'RMT' : 'RER' })} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">Estoy en el {perfil.regPago === 'RER' ? 'RMT' : 'RER'}</button></p>
+      )}
       <Filas b={b} />
       {declarado && declarado.total != null && declarado.total !== b.total && <Alerta>Cuando marcaste {nombreMes(periodo)} como pagado eran {soles(declarado.total)}. Si ya declaraste, quizá debas rectificar en SUNAT.</Alerta>}
       {b.saldoFavor > 0 && <Alerta tono="info">Te quedan {soles(b.saldoFavor)} de IGV a favor. Pasan solos al próximo mes.</Alerta>}

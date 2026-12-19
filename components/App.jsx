@@ -39,9 +39,9 @@ import Voz from '@/lib/voz';
 // La página abierta a todos y el sistema son dos lugares distintos, cada uno con su menú
 const PAGINA = [
   { id: 'inicio', texto: 'Inicio', Icono: House },
-  { id: 'situacion', texto: 'Mis ingresos', Icono: Layers },
   { id: 'regimen', texto: 'Mi régimen', Icono: Scale },
   { id: 'fechas', texto: 'Fechas', Icono: CalendarDays },
+  { id: 'situacion', texto: 'Mis ingresos', Icono: Layers },
   { id: 'preguntar', texto: 'Preguntar', Icono: MessageCircleQuestion }
 ];
 const SISTEMA = [
@@ -249,11 +249,11 @@ export default function App() {
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <Logo alTocar={(e) => { e.preventDefault(); ir(enNegocio ? 'contador' : 'inicio'); }} corto={enNegocio} />
             <LayoutGroup id="nav-alto">
-              <nav aria-label="Secciones" className="mx-auto hidden lg:flex gap-1 rounded-2xl bg-surface-2 p-1 border border-line">
+              <nav aria-label="Secciones" className="mx-auto hidden self-stretch lg:flex">
                 {pestanas.map((p) => (
                   <button key={p.id} type="button" onClick={() => ir(p.id)} aria-current={pestana === p.id ? 'page' : undefined}
-                    className={cx('relative rounded-xl px-3 xl:px-4 py-2 font-bold cursor-pointer transition-colors', pestana === p.id ? 'text-brand-ink' : 'text-ink-2 hover:text-ink')}>
-                    {pestana === p.id && <motion.span layoutId="pildora-alta" transition={resorte} className="absolute inset-0 rounded-xl bg-brand" />}
+                    className={cx('relative px-3 py-2 font-bold cursor-pointer transition-colors xl:px-4', pestana === p.id ? 'text-brand' : 'text-ink-2 hover:text-ink')}>
+                    {pestana === p.id && <motion.span layoutId="pildora-alta" transition={resorte} className="absolute inset-x-3 -bottom-3 h-[3px] rounded-full bg-brand xl:inset-x-4" />}
                     <span className="relative">{p.texto}</span>
                   </button>
                 ))}
@@ -265,7 +265,7 @@ export default function App() {
               <BotonTema className={REDONDO} />
               {nube.cuenta || perfil.activo ? (
                 <button type="button" onClick={() => ir('cuenta')} aria-current={vista === 'cuenta' ? 'page' : undefined} aria-label="Tu cuenta" title="Tu cuenta" className="cursor-pointer rounded-full"><Retrato cuenta={nube.cuenta || { correo: perfil.empresa.nombre || 'Yo' }} className="size-11 text-lg" /></button>
-              ) : <button type="button" onClick={() => ir('entrar')} className="min-h-11 cursor-pointer rounded-2xl bg-brand px-4 font-bold text-brand-ink hover:bg-brand-2">Entrar</button>}
+              ) : <button type="button" onClick={() => ir('entrar')} className="min-h-11 cursor-pointer rounded-full bg-brand px-5 font-bold text-brand-ink hover:bg-brand-2">Entrar</button>}
             </div>
           </div>
         </header>
@@ -299,7 +299,7 @@ export default function App() {
               </div>
               <nav aria-label="Ayuda gratis" className="grid content-start gap-2">
                 <p className="font-bold text-ink">Gratis</p>
-                {[['situacion', 'Mis ingresos'], ['regimen', 'Mi régimen'], ['fechas', 'Fechas'], ['preguntar', 'Preguntar']].map(([v, t]) => <button key={v} type="button" onClick={() => ir(v)} className={PIE}>{t}</button>)}
+                {[['regimen', 'Mi régimen'], ['fechas', 'Fechas'], ['situacion', 'Mis ingresos'], ['preguntar', 'Preguntar']].map(([v, t]) => <button key={v} type="button" onClick={() => ir(v)} className={PIE}>{t}</button>)}
               </nav>
               <nav aria-label="El sistema" className="grid content-start gap-2">
                 <p className="font-bold text-ink">Tu negocio</p>

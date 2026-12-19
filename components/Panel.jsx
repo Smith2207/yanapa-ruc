@@ -1,7 +1,8 @@
 'use client';
-// El inicio del negocio: qué pagar y hasta cuándo, cómo va el mes y qué conviene revisar.
+// El inicio del negocio responde, en orden: qué hago ahora, cómo va el mes, cuánta plata hay y qué hizo solo el contador.
 import { useState } from 'react';
-import { BookOpen, BrainCircuit, CircleAlert, CircleCheck, HandCoins, Info, Package, Plus, ReceiptText, ShoppingBag, TrendingUp, TriangleAlert, Wallet } from 'lucide-react';
+import { motion } from 'motion/react';
+import { BrainCircuit, ChevronRight, CircleAlert, CircleCheck, Info, Plus, TriangleAlert } from 'lucide-react';
 import { motor } from '@/lib/datos';
 import { MESES_CORTOS, claveMes, mayuscula, nombreMes, nombrePeriodo, soles } from '@/lib/util';
 import Contable from '@/lib/contable';
@@ -10,11 +11,15 @@ import Ventas from '@/lib/ventas';
 import Libros from '@/lib/libros';
 import { useMemoria } from '@/lib/memoria';
 import { useNegocio } from '@/lib/negocio';
-import { Boton, Enlace, Lista, Tarjeta, cx, useApp } from './ui';
+import { Boton, Lista, Tarjeta, aparecer, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
-import { MarcaIA, datosIA } from './TuIA';
+import { datosIA } from './TuIA';
+import Balance from './Balance';
+import { Animacion } from './Animacion';
 
 const ICONO = { peligro: [TriangleAlert, 'text-danger'], aviso: [CircleAlert, 'text-warn'], info: [Info, 'text-brand'], ok: [CircleCheck, 'text-ok'] };
+
+const ENLACE = 'min-h-9 cursor-pointer justify-self-start font-bold text-brand underline underline-offset-4';
 
 export default function Panel() {
   const { perfil, ir } = useApp();
@@ -24,6 +29,9 @@ export default function Panel() {
   const [, setVentas] = useMemoria('contador:ventas', 'mes');
   const [, setCompras] = useMemoria('contador:compras', 'mes');
   const [, setDeclara] = useMemoria('contador:declara', null);
+  const [, setReporte] = useMemoria('contador:reporte', 'mes');
+  const [, setAnota] = useMemoria('contador:anota-compra', false); // abre Compras con el formulario listo
+  const [todos, setTodos] = useState(false);
   const este = claveMes(hoy);
   const [elegido, setElegido] = useState(null);
   const serie = Contable.serie(motor, negocio, este, 6);
@@ -48,163 +56,115 @@ export default function Panel() {
     ir(vista);
   };
 
+  const pagada = e.tipo === 'pagada', monto = pagada ? perfil.estados[mesToca].total ?? e.total : e.total;
+  const deben = Contable.deudas(perfil.cuentas), caja = Libros.caja(perfil.cuentas, perfil.caja);
+  const pendientes = avisos.filter((a) => a.ir && !['digito', 'cobrar', 'pagar'].includes(a.id)), visibles = todos ? pendientes : pendientes.slice(0, 3);
+
+  const hayDatos = serie.some((y) => y.dato);
+
   return (
     <div className="grid grid-cols-1 gap-5">
       <Encabezado titulo={perfil.empresa.nombre || 'Tu negocio'} texto={x.nombre + (perfil.empresa.ruc ? ' · RUC ' + perfil.empresa.ruc : perfil.digito != null ? ' · RUC terminado en ' + perfil.digito : '')}>
-        <Boton ancho={false} onClick={() => ir('vender')}><Plus className="size-5" aria-hidden="true" />Nueva venta</Boton>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
+          <Boton ancho={false} className="px-3 sm:px-5" onClick={() => ir('vender')}><Plus className="size-5 shrink-0" aria-hidden="true" />Vender</Boton>
+          <Boton ancho={false} variante="secundario" className="px-3 sm:px-5" onClick={() => { setMes(null); setCompras('mes'); setAnota(true); ir('compras'); }}>Anotar compra</Boton>
+        </div>
       </Encabezado>
-      <Tarjeta className={cx(frase.tono === 'peligro' && 'border-danger/50')}>
-        <div className="grid gap-1">
-          <h2 className={cx('text-xl font-bold leading-tight', frase.tono === 'peligro' && 'text-danger')}>{frase.titulo}</h2>
-          <p className="text-ink-2">{frase.texto}</p>
-        </div>
-        {perfil.digito == null ? <Boton onClick={() => ir('cuenta')}>Escribir mi RUC</Boton> : (
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <p className="grid leading-tight">
-              <span className="text-sm text-ink-2">{e.tipo === 'pagada' ? 'Pagaste' : 'Pagas a SUNAT'}</span>
-              {e.total != null || perfil.estados[mesToca]?.total != null
-                ? <strong className="font-display text-5xl font-extrabold whitespace-nowrap">{soles(e.tipo === 'pagada' ? perfil.estados[mesToca].total ?? e.total : e.total)}</strong>
-                : <strong className="text-xl">{e.excedido ? 'Pasaste el límite' : e.tipo === 'pagada' ? 'Presentado' : 'Faltan tus ventas'}</strong>}
-            </p>
-            <Boton ancho={false} variante={e.tipo === 'pagada' ? 'secundario' : 'primario'} className="max-sm:w-full" onClick={declarar}>
-              {e.tipo === 'pagada' ? 'Ver declaración' : e.total != null ? 'Revisar y presentar' : 'Escribir mis ventas de ' + nombreMes(mesToca)}
-            </Boton>
+
+      <Lista className="grid items-start gap-5 lg:grid-cols-3">
+        {/* Lo único con color fuerte: cuánto se paga y hasta cuándo */}
+        <motion.section variants={aparecer} aria-label="Qué hacer ahora" className={cx('grid items-center gap-5 rounded-3xl p-5 sm:p-8 lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto]', pagada ? 'bg-ok-soft' : frase.tono === 'peligro' ? 'bg-danger-soft' : 'bg-brand text-brand-ink')}>
+          <div className="grid gap-1">
+            <h2 className="text-2xl font-bold leading-tight sm:text-3xl">{frase.titulo}</h2>
+            <p className="text-lg">{e.excedido ? 'Pasaste el límite de tu régimen.' : frase.texto}</p>
           </div>
+          <div className="grid gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-8">
+            {perfil.digito != null && monto != null && <p className="grid leading-tight"><span>{pagada ? 'Pagaste a SUNAT' : 'Pagas a SUNAT'}</span><strong className="font-display text-5xl font-bold whitespace-nowrap">{soles(monto)}</strong></p>}
+            <button type="button" onClick={perfil.digito == null ? () => ir('cuenta') : declarar} className="min-h-[52px] cursor-pointer rounded-full bg-surface px-7 font-bold text-ink transition-colors hover:bg-brand-soft">
+              {perfil.digito == null ? 'Escribir mi RUC' : pagada ? 'Ver la declaración' : monto != null ? 'Revisar y pagar' : 'Escribir mis ventas de ' + nombreMes(mesToca)}
+            </button>
+          </div>
+        </motion.section>
+
+        {hayDatos ? (
+          <Tarjeta titulo={mayuscula(mes === este ? nombreMes(mes) + ', hasta hoy' : nombrePeriodo(mes))} className="lg:col-span-3"
+            extra={d && <button type="button" onClick={() => { setMes(mes); setReporte('mes'); ir('reportes'); }} className={cx(ENLACE, 'shrink-0')}>Ver reporte</button>}>
+            <div className="grid items-center gap-x-14 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+              {d ? <Balance dato={d} nrus={negocio.reg === 'NRUS'} /> : <p className="text-ink-2">Ese mes no tiene nada anotado.</p>}
+              <div className="grid min-w-0 gap-3">
+                <Barras serie={serie} mes={mes} onElegir={setElegido} />
+                {p && p.siguiente > (d?.ventas || 0) && <p className="text-sm text-ink-2"><BrainCircuit className="mr-1.5 inline size-4 align-[-3px] text-brand" aria-hidden="true" />{mayuscula(nombreMes(este))} cerraría con ventas de cerca de <strong className="whitespace-nowrap text-ink">{soles(Math.round(p.siguiente / 100) * 100)}</strong>, según {red ? 'una red neuronal. En su prueba falló ' + red.error + ' %.' : 'una regresión lineal.'}</p>}
+              </div>
+            </div>
+          </Tarjeta>
+        ) : (
+          <Tarjeta titulo="Así funciona" className="lg:col-span-3">
+            <div className="grid items-center gap-x-10 gap-y-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+              <Animacion id="contador" enHoja />
+              <p className="text-lg text-ink-2">Anota tu primera venta y aquí verás cuánto te queda cada mes.</p>
+            </div>
+          </Tarjeta>
         )}
-      </Tarjeta>
 
-      <Indicadores negocio={negocio} este={este} />
-      <Lista className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="grid min-w-0 grid-cols-1 gap-5">
-          <Tarjeta titulo={'Cómo va ' + (mes === este ? nombreMes(mes) : nombrePeriodo(mes))} extra={<Boton variante="suave" chico ancho={false} className="shrink-0 whitespace-nowrap" onClick={() => { setMes(mes); ir('reportes'); }}>Ver detalle</Boton>}>
-            <dl className="grid grid-cols-3 gap-3">
-              {[['Ventas', d?.ventas], ['Compras', d?.compras], ['Te queda', d && (d.ventas || d.compras) ? d.queda : null]].filter(() => mes !== este).map(([t, v]) => (
-                <div key={t} className="min-w-0"><dt className="text-sm text-ink-2">{t}</dt><dd className={cx('text-[clamp(1rem,4.6vw,1.6rem)] font-bold leading-tight', t === 'Te queda' && v < 0 && 'text-danger')}>{v == null ? '–' : (v < 0 ? '−' : '') + soles(Math.abs(v))}</dd></div>
-              ))}
-            </dl>
-            <Barras serie={serie} mes={mes} onElegir={setElegido} />
-            {p && p.siguiente > (d?.ventas || 0) && <div className="grid gap-1 rounded-2xl bg-surface-2 px-4 py-3"><p>Por tus {ventasMeses.length} meses anteriores, {nombreMes(este)} cerraría con ventas de cerca de <strong className="whitespace-nowrap">{soles(Math.round(p.siguiente / 100) * 100)}</strong>.{red && <span className="text-sm text-ink-2"> En su prueba falló {red.error} %.</span>}</p><MarcaIA>{red ? 'Lo calculó una red neuronal' : 'Lo calculó una regresión lineal'}</MarcaIA></div>}
-            <p className="text-sm text-ink-2">«Te queda» es lo que sobra después de tus compras y de SUNAT, con lo que anotaste.</p>
-          </Tarjeta>
-        </div>
-
-        <div className="grid min-w-0 grid-cols-1 gap-5">
-          <Automatico negocio={negocio} este={este} mesToca={mesToca} e={e} />
-          <Tarjeta titulo="Para revisar">
-            {avisos.length ? (
-              <ul className="grid divide-y divide-line">
-                {avisos.slice(0, 5).map((a) => {
-                  const [I, color] = ICONO[a.tono];
-                  return (
-                    <li key={a.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 py-3 first:pt-0 last:pb-0">
-                      <I className={cx('mt-0.5 size-5', color)} aria-hidden="true" />
-                      <div className="grid justify-items-start gap-1"><p>{a.texto}</p>{a.ir && <button type="button" onClick={() => abrirAviso(a)} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">{a.accion}</button>}</div>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : <p className="flex items-center gap-3"><CircleCheck className="size-5 shrink-0 text-ok" aria-hidden="true" />{d ? 'Todo en orden con lo que anotaste.' : 'Cuando anotes ventas y compras, aquí te digo qué revisar.'}</p>}
-          </Tarjeta>
-
-          <ResumenIA ia={ia} tendencia={tendencia} negocio={negocio} hoy={hoy} />
-
-          {d && d.gastos.length > 0 && (
-            <Tarjeta titulo={'En qué gastas · ' + nombreMes(mes)}>
-              <ul className="grid gap-3">
-                {d.gastos.map((g) => (
-                  <li key={g.id} className="grid gap-1">
-                    <span className="flex justify-between gap-3"><span>{g.nombre}</span><b className="whitespace-nowrap">{soles(g.monto)}</b></span>
-                    <span className="block h-2 rounded-r-[4px] bg-[var(--serie-2)]" style={{ width: Math.max(1, g.monto / d.gastos[0].monto * 100) + '%' }} aria-hidden="true" />
+        <Tarjeta titulo="Pendientes">
+          {visibles.length > 0 ? (
+            <ul className="-my-3 grid divide-y divide-line">
+              {visibles.map((a) => {
+                const [I, color] = ICONO[a.tono];
+                return (
+                  <li key={a.id}>
+                    <button type="button" onClick={() => abrirAviso(a)} className="group grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 text-left">
+                      <I className={cx('mt-0.5 size-5 self-start', color)} aria-hidden="true" />
+                      <span className="leading-snug">{a.texto} <span className="sr-only">{a.accion}</span></span>
+                      <ChevronRight className="size-5 text-ink-2 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    </button>
                   </li>
-                ))}
-              </ul>
-            </Tarjeta>
-          )}
-
-          <div className="grid gap-2">
-            <Enlace Icono={BookOpen} titulo="Reportes" detalle="Cuánto ganaste y el libro del mes" onClick={() => ir('reportes')} />
-            {!perfil.productos.length && <Enlace Icono={Package} titulo="Agrega tus productos" detalle="Para vender con un toque" onClick={() => ir('productos')} />}
-          </div>
-        </div>
+                );
+              })}
+            </ul>
+          ) : <p className="flex gap-3"><CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" />Nada por ahora.</p>}
+          {pendientes.length > 3 && <button type="button" onClick={() => setTodos(!todos)} aria-expanded={todos} className={ENLACE}>{todos ? 'Ver menos' : 'Ver ' + (pendientes.length - 3) + ' más'}</button>}
+        </Tarjeta>
+        <Tarjeta titulo="Tu plata">
+          <ul className="-my-2 grid divide-y divide-line">
+            {[
+              ['Tienes en caja', caja.saldo == null ? 'Escribir' : (caja.saldo < 0 ? '−' : '') + soles(Math.abs(caja.saldo)), () => { setReporte('caja'); ir('reportes'); }],
+              ['Te deben', soles(deben.porCobrar), () => { setVentas('deben'); ir('ventas'); }],
+              ['Debes', soles(deben.porPagar), () => { setCompras('debo'); ir('compras'); }]
+            ].map(([t, v, hacer]) => (
+              <li key={t}><button type="button" onClick={hacer} className="group flex min-h-13 w-full cursor-pointer items-center gap-3 py-2 text-left"><span className="flex-1">{t}</span><strong className="text-lg whitespace-nowrap">{v}</strong><ChevronRight className="size-5 shrink-0 text-ink-2 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></button></li>
+            ))}
+          </ul>
+        </Tarjeta>
+        <Hecho negocio={negocio} este={este} tendencia={tendencia} />
       </Lista>
     </div>
   );
 }
 
-// El piloto automático: lo que el contador hizo solo este mes, sin que la persona lo pida
-function Automatico({ negocio, este, mesToca, e }) {
+// Lo que el contador hizo solo este mes, sin que la persona lo pida, y lo que aprendió del negocio
+function Hecho({ negocio, este, tendencia }) {
   const { perfil, nube, ir } = useApp();
-  const [, setDeclara] = useMemoria('contador:declara', null);
+  const [, setAnota] = useMemoria('contador:anota-compra', false);
   const l = perfil.cuentas[este] || [], docs = (perfil.docs[este] || []).filter((d) => !d.anulado);
   const fijos = l.filter((x) => x.fijo), clasificadas = l.filter((x) => x.tipo === 'compra' && x.gasto && !x.fijo).length;
   const hecho = [
-    e.total != null && e.tipo !== 'pagada' && ['Preparé tu declaración de ' + nombreMes(mesToca) + ': ' + soles(e.total) + '.', 'Revisar', () => { setDeclara(mesToca); ir('declarar'); }],
-    e.tipo === 'pagada' && [mayuscula(nombreMes(mesToca)) + ' ya está declarado. Sigo con ' + nombreMes(este) + '.'],
-    ...fijos.map((x) => ['Anoté solo «' + x.nota + '»: ' + soles(x.monto) + ', el ' + Number(x.fecha.slice(8)) + '.']),
-    docs.length > 0 && ['Numeré y anoté ' + (docs.length === 1 ? '1 boleta o factura' : docs.length + ' boletas y facturas') + ' de ' + nombreMes(este) + '.'],
-    clasificadas > 0 && ['Ordené ' + (clasificadas === 1 ? '1 compra' : clasificadas + ' compras') + ' por tipo de gasto.'],
-    nube.cuenta?.avisos ? ['Te escribo por correo antes de cada fecha.'] : nube.cuenta ? ['Puedo avisarte por correo antes de cada fecha.', 'Activar', () => ir('cuenta')] : null
+    ...fijos.map((x) => 'Anoté «' + x.nota + '», ' + soles(x.monto) + '.'),
+    docs.length > 0 && 'Numeré ' + (docs.length === 1 ? '1 comprobante' : docs.length + ' comprobantes') + ' y los sumé a tus ventas.',
+    clasificadas > 0 && 'Ordené ' + (clasificadas === 1 ? '1 compra' : clasificadas + ' compras') + ' por tipo de gasto.',
+    tendencia && 'Vi que tus ventas ' + (tendencia.b >= 0 ? 'suben' : 'bajan') + ' unos ' + soles(Math.abs(Math.round(tendencia.b))) + ' al mes.',
+    nube.cuenta?.avisos && 'Te escribo por correo antes de cada fecha.'
   ].filter(Boolean);
   return (
-    <Tarjeta titulo="Tu contador hizo esto solo">
+    <Tarjeta titulo="Tu contador ya hizo esto">
       {hecho.length ? (
-        <ul className="grid gap-3">
-          {hecho.map(([t, accion, hacer]) => (
-            <li key={t} className="flex gap-3"><CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" /><span className="grid justify-items-start gap-1"><span>{t}</span>{accion && <button type="button" onClick={hacer} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">{accion}</button>}</span></li>
-          ))}
-        </ul>
-      ) : <p className="text-ink-2">Cuando vendas o anotes, aquí te cuento lo que hice solo: tu declaración, tus gastos fijos y tus comprobantes.</p>}
-      {!perfil.fijos.length && <button type="button" onClick={() => ir('compras')} className="min-h-9 justify-self-start cursor-pointer text-sm font-bold text-brand underline underline-offset-4">¿Pagas alquiler o luz cada mes? Lo anoto solo</button>}
-    </Tarjeta>
-  );
-}
-
-// Cuatro números del negocio, cada uno con su comparación y a dónde lleva
-function Indicadores({ negocio, este }) {
-  const { perfil, ir } = useApp();
-  const a = Contable.mes(motor, negocio, este), p = Contable.mes(motor, negocio, Contable.moverMes(este, -1));
-  const deben = Contable.deudas(perfil.cuentas), caja = Libros.caja(perfil.cuentas, perfil.caja);
-  // El mes va en curso: comparar porcentajes engaña. Se muestra cuánto vendió el mes pasado completo
-  const tiles = [
-    [ReceiptText, 'Vendiste este mes', soles(a ? a.ventas : 0), p && p.ventas > 0 ? mayuscula(nombreMes(Contable.moverMes(este, -1))) + ': ' + soles(p.ventas) : 'Primer mes', 'ventas', 'bg-brand-soft text-brand'],
-    [ShoppingBag, 'Compraste este mes', soles(a ? a.compras : 0), a && a.sinFactura > 0 ? soles(a.sinFactura) + ' sin factura' : 'Todo con factura', 'compras', 'bg-warn-soft text-warn'],
-    [Wallet, 'En caja', caja.saldo == null ? '–' : soles(caja.saldo), caja.saldo == null ? 'Falta con cuánto empezaste' : 'Cobrado menos pagado', 'reportes:caja', 'bg-ok-soft text-ok'],
-    [HandCoins, 'Te deben', soles(deben.porCobrar), deben.nCobrar ? (deben.nCobrar === 1 ? '1 venta por cobrar' : deben.nCobrar + ' ventas por cobrar') : 'Nadie te debe', 'ventas:deben', 'bg-accent-soft text-accent-ink']
-  ];
-  const [, setReporte] = useMemoria('contador:reporte', 'mes');
-  const [, setVentas] = useMemoria('contador:ventas', 'mes');
-  const abrir = (x) => { const [v, parte] = x.split(':'); if (v === 'reportes') setReporte(parte); if (v === 'ventas') setVentas(parte || 'mes'); ir(v); };
-  return (
-    <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {tiles.map(([, t, v, d, x]) => (
-        <li key={t} className="grid">
-          <button type="button" onClick={() => abrir(x)} className="grid cursor-pointer content-start gap-1.5 rounded-3xl border border-line bg-surface p-4 text-left transition-colors hover:border-brand/50 sm:p-5">
-            <span className="text-sm text-ink-2">{t}</span>
-            <strong className="font-display text-[clamp(1.25rem,5.5vw,1.9rem)] font-extrabold leading-none whitespace-nowrap">{v}</strong>
-            <span className="text-sm leading-snug text-ink-2">{d}</span>
-          </button>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-// Lo que dicen las técnicas de IA, en tres renglones, y la puerta a «Tu IA»
-function ResumenIA({ ia, tendencia, negocio, hoy }) {
-  const { ir } = useApp();
-  const faltan = ia.productos.filter((q) => q.stock != null && q.ritmo > 0 && q.stock / q.ritmo <= 7).length;
-  const filas = [
-    tendencia && [TrendingUp, 'Tus ventas ' + (tendencia.b >= 0 ? 'suben' : 'bajan') + ' unos ' + soles(Math.abs(Math.round(tendencia.b))) + ' al mes', 'Regresión lineal'],
-    faltan > 0 && [Package, faltan === 1 ? 'Un producto se acaba esta semana' : faltan + ' productos se acaban esta semana', 'Algoritmo genético: qué comprar'],
-    ia.ejemplos > 0 && [BrainCircuit, 'Reconoce tus gastos por ' + (ia.ejemplos === 1 ? '1 compra' : ia.ejemplos + ' compras'), 'Bayes ingenuo']
-  ].filter(Boolean);
-  return (
-    <Tarjeta titulo="Tu IA" extra={<Boton variante="suave" chico ancho={false} className="shrink-0" onClick={() => ir('ia')}>Abrir</Boton>}>
-      {filas.length ? (
-        <ul className="grid gap-3">
-          {filas.map(([I, t, como]) => <li key={t} className="flex gap-3"><I className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" /><span className="leading-tight"><span className="block">{t}</span><span className="text-sm text-ink-2">{como}</span></span></li>)}
-        </ul>
-      ) : <p className="text-ink-2">Cuando anotes tus ventas y compras, aquí te digo lo que aprendí de tu negocio.</p>}
+        <ul className="grid gap-2.5">{hecho.map((t) => <li key={t} className="flex gap-3"><CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" />{t}</li>)}</ul>
+      ) : <p className="text-ink-2">Cuando vendas o anotes, aquí te cuento lo que hice por ti.</p>}
+      <div className="flex flex-wrap gap-x-5">
+        <button type="button" onClick={() => ir('ia')} className={ENLACE}>Cómo lo hace tu IA</button>
+        {!perfil.fijos.length && <button type="button" onClick={() => { setAnota(true); ir('compras'); }} className={ENLACE}>Anotar mi alquiler cada mes</button>}
+        {nube.cuenta && !nube.cuenta.avisos && <button type="button" onClick={() => ir('cuenta')} className={ENLACE}>Avisarme por correo</button>}
+      </div>
     </Tarjeta>
   );
 }
@@ -225,7 +185,7 @@ function Barras({ serie, mes, onElegir }) {
           return (
             <button key={clave} type="button" onClick={() => onElegir(clave)} aria-pressed={clave === mes} aria-label={texto} title={texto}
               className={cx('grid cursor-pointer gap-1 rounded-2xl px-1 pb-1.5 pt-2 transition-colors', clave === mes ? 'bg-surface-2' : 'hover:bg-surface-2/60')}>
-              <span className="flex h-32 items-end justify-center gap-[2px] border-b border-line" aria-hidden="true">
+              <span className="flex h-28 items-end justify-center gap-[2px] border-b border-line" aria-hidden="true">
                 {dato && [dato.ventas, dato.compras].map((v, i) => <span key={i} className="w-[min(38%,20px)] rounded-t-[4px]" style={{ height: alto(v), background: 'var(--serie-' + (i + 1) + ')' }} />)}
               </span>
               <span className={cx('text-center text-sm', clave === mes ? 'font-bold' : 'text-ink-2')} aria-hidden="true">{MESES_CORTOS[Number(clave.slice(5)) - 1]}</span>
