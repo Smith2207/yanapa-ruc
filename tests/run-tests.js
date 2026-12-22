@@ -1916,6 +1916,32 @@ prueba('Contador: una factura de S/ 2 000 o más pagada en efectivo no baja el I
   cierto(Contable.revisar(motor, { reg: 'RER', cuentas: g.cuentas }, { hoy: '2026-12-16', digito: 5 }).some((x) => x.id === 'efectivo'), 'el contador lo avisa');
   cierto(reglas.fuentes.bancarizacion && reglas.fuentes.detracciones && reglas.fuentes.libros, 'con su fuente oficial');
 });
+prueba('Libros: los que te tocan según SUNAT, y los registros de ventas y compras cuadran', () => {
+  const d = reglas.libros_obligatorios, uit = motor.constantes.uit;
+  igual(Libros.obligatorios(d, 'NRUS', 90000, uit).libros, [], 'el Nuevo RUS no lleva libros contables');
+  igual(Libros.obligatorios(d, 'RER', 500000, uit).libros.length, 2, 'en el RER, ventas y compras');
+  cierto(/Formato Simplificado/.test(Libros.obligatorios(d, 'RMT', 300 * uit, uit).libros.join(' ')), 'hasta 300 UIT, diario simplificado');
+  cierto(/Mayor/.test(Libros.obligatorios(d, 'RMT', 400 * uit, uit).libros.join(' ')), 'pasadas las 300 UIT, libro mayor');
+  igual(Libros.obligatorios(d, 'RG', 2000 * uit, uit).libros, ['Contabilidad completa'], 'arriba de 1 700 UIT');
+  cierto(reglas.fuentes[d.fuente].url.includes('sunat'), 'con su fuente oficial');
+
+  const tasa = { venta: 18, compra: 18 };
+  const entradas = [
+    { id: 1, tipo: 'venta', comprobante: 'factura', monto: 1180, fecha: '2026-11-04', nota: 'Hotel' },
+    { id: 2, tipo: 'venta', comprobante: 'boleta', monto: 236, fecha: '2026-11-06', resta: true },
+    { id: 3, tipo: 'compra', comprobante: 'factura', monto: 590, fecha: '2026-11-03', nota: 'Lana', ruc: '20000000001', num: 'F002-9' }
+  ];
+  const v = Libros.registro(entradas, 'venta', 'RER', tasa, [{ id: 1, serie: 'F001', numero: 3, cliente: { nombre: 'Hotel SAC', doc: '20000000001' } }]);
+  igual([v[0].numero, v[0].quien, v[0].base, v[0].igv], ['F001-3', 'Hotel SAC', 1000, 180], 'la venta sale de su comprobante, sin IGV');
+  cierto(v[1].total === -236 && v[1].comprobante === 'Nota de crédito', 'la nota de crédito resta');
+  igual(Libros.sumar(v), { base: 800, igv: 144, total: 944 }, 'el registro de ventas cuadra');
+  const c = Libros.registro(entradas, 'compra', 'RER', tasa, null);
+  igual([c[0].numero, c[0].doc, c[0].base], ['F002-9', '20000000001', 500], 'la compra lleva su número y el RUC de quien vendió');
+  const g = Copia.limpiar({ ...PERFIL, cuentas: { '2026-11': [entradas[2]] } });
+  igual([g.cuentas['2026-11'][0].ruc, g.cuentas['2026-11'][0].num], ['20000000001', 'F002-9'], 'se guardan');
+  cierto(!Copia.limpiar({ ...PERFIL, cuentas: { '2026-11': [{ ...entradas[2], ruc: '123' }] } }).cuentas['2026-11'][0].ruc, 'un RUC que no es RUC no se guarda');
+});
+
 prueba('Nada de prueba se confunde con algo de verdad', () => {
   const v = leerTexto('components/Vender.jsx'), e = leerTexto('components/EnvioSunat.jsx');
   cierto(/DE PRUEBA, SIN VALOR/.test(v) && /no se envía a SUNAT ni tiene valor/.test(v) && /de prueba, sin valor/.test(v), 'en pantalla, en papel y al compartir');

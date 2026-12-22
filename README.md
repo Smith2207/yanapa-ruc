@@ -191,7 +191,7 @@ Comparada con sistemas parecidos: la app de monotributo de ARCA (Argentina), el 
 - **Barrido del sistema experto:** 7 560 negocios inventados, muchos justo en los límites, dan lo mismo que una segunda versión escrita directo del cuadro de SUNAT (`lib/pruebas.js`). Pregunta en promedio 3,7 de 6 datos.
 - **Preguntar** sugiere «¿O buscabas esto?» cuando otra respuesta quedó cerca.
 - **Corregido:** los enlaces con forma de botón salían azul sobre azul (por ejemplo, en la página 404).
-- `data/casos.json` reúne los casos; `PRODUCT.md`, `DESIGN.md` y `AGENTS.md` guían a las skills impeccable, Taste Skill y Playwright.
+- `data/casos.json` reúne los casos; `PRODUCT.md`, `DESIGN.md` y `AGENTS.md` dicen qué es el producto, cómo se ve y cómo se trabaja.
 
 ## Versión 8.0: opiniones anónimas «¿Te sirvió?» con Neon
 

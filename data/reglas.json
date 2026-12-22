@@ -106,6 +106,18 @@
     "detraccion_desde": 700,
     "detraccion_tasa": 12
   },
+  "libros_obligatorios": {
+    "_nota": "Libros y registros que exige SUNAT según el régimen y los ingresos brutos del año anterior, en UIT. El Nuevo RUS no lleva libros contables.",
+    "fuente": "libros",
+    "NRUS": [],
+    "RER": ["Registro de Ventas e Ingresos", "Registro de Compras"],
+    "por_ingresos": [
+      { "hasta_uit": 300, "libros": ["Registro de Ventas e Ingresos", "Registro de Compras", "Libro Diario de Formato Simplificado"] },
+      { "hasta_uit": 500, "libros": ["Registro de Ventas e Ingresos", "Registro de Compras", "Libro Diario", "Libro Mayor"] },
+      { "hasta_uit": 1700, "libros": ["Registro de Ventas e Ingresos", "Registro de Compras", "Libro Diario", "Libro Mayor", "Libro de Inventarios y Balances"] },
+      { "hasta_uit": null, "libros": ["Contabilidad completa"] }
+    ]
+  },
   "sire_sin_multa": {
     "_nota": "SUNAT no sanciona (Código Tributario, art. 175, numerales 2 y 10) si los registros de estos períodos se generan o corrigen en el SIRE hasta el plazo.",
     "fuente": "sire_tarde",

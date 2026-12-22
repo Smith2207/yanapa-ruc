@@ -13,22 +13,26 @@ Emprendedores persona natural de Puno y Juliaca (bodega, puesto de mercado, arte
 Decir qué régimen tributario corresponde, qué comprobantes emitir, cuándo declarar y qué tan cerca se está del límite, siempre con la regla y la fuente de SUNAT a la vista. Funciona bien si la persona entiende la respuesta sin ayuda.
 
 ## Positioning
-Cada respuesta se puede seguir hasta la norma: un sistema experto y lógica difusa con código propio, no un modelo que redacta. Si no hay documento que calce, dice que no sabe.
+Un sistema, no una guía: orienta y además lleva las cuentas. Cada respuesta se puede seguir hasta la norma: sistema experto y lógica difusa con código propio, no un modelo que redacta. Si no hay documento que calce, dice que no sabe.
 
 ## Operating Context
 - App: celular, una mano, a veces sin señal.
 - `/ia`: proyector o laptop en clase, y celular del que pregunta. Debe funcionar sin internet.
 
 ## Capabilities and Constraints
-Dos lugares, cada uno con su menú:
-- **La página, gratis y sin cuenta:** Inicio, Mi régimen, Fechas y Preguntar. No pide RUC ni DNI: solo el último número, para las fechas.
-- **El sistema, con cuenta:** Inicio, Ventas, Compras, Productos e Impuestos, más «Tu contador» y «Tu cuenta» arriba. «Mirar un ejemplo» lo abre con datos inventados que nunca se guardan.
+Un solo producto con dos partes, y así se presenta en la entrada:
+- **Para saber qué te toca** (gratis, sin cuenta): Mi régimen, Mis fechas, Mis ingresos, Mi límite y Mis dudas. No pide RUC ni DNI: solo el último número, para las fechas.
+- **Para llevar tu negocio** (con cuenta gratis): Ventas, Compras y gastos, Productos, Impuestos del mes, Reportes y libros, y Tu IA. «Mirar un ejemplo» lo abre con datos inventados que nunca se guardan.
+
+Los seis videos van primero: en la entrada, como lista, y arriba de cada ayuda.
 
 - Nunca pide ni guarda la Clave SOL. No guarda preguntas.
 - La cuenta se crea confirmando el correo con un enlace, o con Google. Guarda nombre, correo, celular y foto (si los pone), y su negocio: RUC, clientes, productos, ventas, compras e impuestos.
 - Sin cuenta, los datos del negocio no salen del dispositivo, y ahí se guardan solo si la persona marca «Recordar».
 - Boletas y facturas: **de prueba**. Se ven, se imprimen y se anotan, pero no se envían a SUNAT. Siempre lo dicen, en pantalla, en papel y al compartir.
 - Prepara la declaración del mes, pero no la presenta. «Que se presente sola» es una simulación: no se conecta con SUNAT ni marca el mes como declarado.
+- Contabilidad: ganancia del mes y del año, caja, y los libros (Registro de Ventas, Registro de Compras y Libro Diario) con cuáles le tocan según su régimen e ingresos. Son borradores para su contador y se descargan en Excel; aquí no se presentan al SIRE ni al PLE.
+- Reglas de contador que el sistema aplica solo: bancarización (factura de S/ 2 000 o más pagada en efectivo), detracción en servicios de más de S/ 700, gasto sin comprobante y gastos fijos que se anotan solos.
 - «Tu contador» anota solo con un sí de la persona. Aprende de sus anotaciones, en su dispositivo. No es un modelo que redacta.
 - Los textos con datos de la persona solo los lee una voz instalada en el dispositivo.
 - Ningún monto, tasa ni fecha sin fuente oficial. Las reglas viven en `data/reglas.json` con su norma.
@@ -44,7 +48,7 @@ Nombre Yanapa RUC («yanapa» es ayuda en quechua y aimara). Logo de escalones. 
 - No hay testimonios ni cifras de usuarios: no mostrarlos hasta tenerlos.
 
 ## Product Principles
-1. La ayuda es gratis y completa; el contador virtual es aparte, para quien lo quiera.
+1. La orientación es gratis y completa; la contabilidad es la otra mitad del mismo sistema, para quien la quiera.
 2. Mostrar la regla antes que pedir confianza.
 3. Decir «no sé» antes que adivinar.
 4. Menos texto: una idea por pantalla.

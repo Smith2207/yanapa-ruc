@@ -14,7 +14,7 @@ import { CAMPO, COMP, dosCifras, exacto, primerDia } from './Cuaderno';
 
 const GASTOS = Object.entries(Contable.GASTOS);
 const BANCA = motor.constantes.bancarizacion; // desde aquí, pagar en efectivo quita el crédito fiscal
-export const nueva = (tipo, fecha) => ({ id: null, tipo, monto: '', comprobante: tipo === 'venta' ? 'boleta' : 'factura', gasto: 'mercaderia', nota: '', fecha, debe: false, producto: '', cant: '' });
+export const nueva = (tipo, fecha) => ({ id: null, tipo, monto: '', comprobante: tipo === 'venta' ? 'boleta' : 'factura', gasto: 'mercaderia', nota: '', fecha, debe: false, producto: '', cant: '', ruc: '', num: '' });
 
 // Lo que ya aprendió de las anotaciones llena el tipo de gasto y el comprobante de siempre
 export function completar(cuentas, v, fijo = {}) {
@@ -69,7 +69,7 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
     if (l.length >= 500 && !l.some((y) => y.id === f.id)) { setError('Llegaste al máximo de 500 anotaciones este mes.'); return; }
     const e = {
       id: f.id || Date.now() + Math.random(), tipo: f.tipo, comprobante: f.comprobante, monto: dosCifras(m), nota: f.nota.trim().slice(0, 40), fecha: f.fecha,
-      ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(!venta && f.efectivo && banca ? { efectivo: true } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
+      ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(!venta && f.efectivo && banca ? { efectivo: true } : {}), ...(!venta && /^\d{11}$/.test(f.ruc.trim()) ? { ruc: f.ruc.trim() } : {}), ...(!venta && f.num.trim() ? { num: f.num.trim() } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
     };
     const fijo = !venta && !f.id && f.repite ? { id: Math.floor(Date.now() / 1000) * 1000, nota: e.nota || Contable.GASTOS[e.gasto] || 'Gasto fijo', monto: e.monto, comprobante: e.comprobante, dia: Number(e.fecha.slice(8)), desde: destino, ...(e.gasto ? { gasto: e.gasto } : {}) } : null;
     perfil.actualizar((p) => ({ ...guardarEn(p, fijo ? { ...e, fijo: fijo.id } : e), ...(fijo ? { fijos: (p.fijos || []).concat(fijo) } : {}) }));
@@ -104,6 +104,15 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
           <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={!!f.efectivo} onChange={(e) => poner({ efectivo: e.target.checked })} className="size-6 accent-[var(--brand)]" />La pagué en efectivo</label>
           <p className="text-sm text-warn">Desde S/ 2 000, paga por banco, transferencia o tarjeta. En efectivo, su IGV no baja tu impuesto.</p>
         </div>
+      )}
+      {!venta && f.comprobante !== 'ninguno' && (
+        <details className="grid gap-3">
+          <summary className="min-h-11 cursor-pointer content-center font-bold text-brand">Datos para tus libros (si los tienes)</summary>
+          <div className="grid gap-3 pt-1 sm:grid-cols-2">
+            <Campo id="an-num" etiqueta="Número" placeholder="F001-123" maxLength={20} value={f.num} onChange={(e) => poner({ num: e.target.value })} />
+            <Campo id="an-ruc" etiqueta="RUC de quien te vendió" inputMode="numeric" maxLength={11} placeholder="20000000001" value={f.ruc} onChange={(e) => poner({ ruc: e.target.value.replace(/\D/g, '') })} />
+          </div>
+        </details>
       )}
       {!venta && !f.id && <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={!!f.repite} onChange={(e) => poner({ repite: e.target.checked })} className="size-6 accent-[var(--brand)]" />Se repite cada mes: anótalo solo</label>}
       <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={f.debe} onChange={(e) => poner({ debe: e.target.checked })} className="size-6 accent-[var(--brand)]" />{venta ? 'Todavía me lo deben' : 'Todavía lo debo'}</label>

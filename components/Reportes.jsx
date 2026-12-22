@@ -11,7 +11,7 @@ import { useNegocio } from '@/lib/negocio';
 import { useState } from 'react';
 import { Boton, Campo, Fuente, Lista, Segmentado, Tarjeta, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
-import Acordeon from './Acordeon';
+import LibrosSunat from './LibrosSunat';
 import { ElegirMes, bajarExcel, exacto } from './Cuaderno';
 
 const con = (n) => (n < 0 ? '− ' : '') + exacto(Math.abs(n));
@@ -85,23 +85,18 @@ function Caja() {
 }
 
 export default function Reportes() {
-  const { perfil, ir, aviso } = useApp();
+  const { perfil, ir } = useApp();
   const { negocio, hoy } = useNegocio();
   const [elegido, setMes] = useMemoria('contador:mes', null);
   const [ver, setVer] = useMemoria('contador:reporte', 'mes');
   const mes = elegido || claveMes(hoy), de = nombreMes(mes);
-  const d = Contable.mes(motor, negocio, mes), r = Libros.delMes(motor, negocio, mes), diario = r ? r.diario : [];
+  const d = Contable.mes(motor, negocio, mes), r = Libros.delMes(motor, negocio, mes);
   const mas = Logica.masVendidos(perfil.docs, mes).slice(0, 5);
-  const bajar = () => {
-    bajarExcel('yanapa-libro-diario-' + mes, [['n', 'Asiento'], ['fecha', 'Fecha'], ['glosa', 'Detalle'], ['cuenta', 'Cuenta'], ['nombre', 'Nombre'], ['debe', 'Debe (S/)'], ['haber', 'Haber (S/)']],
-      diario.flatMap((a, i) => a.lineas.map((l) => ({ n: i + 1, fecha: a.fecha, glosa: a.glosa, ...l }))));
-    aviso('Archivo descargado');
-  };
   return (
     <div className="grid grid-cols-1 gap-5">
-      <Encabezado titulo="Reportes" volver={() => ir('contador')}>{ver === 'mes' && <ElegirMes valor={mes} onCambio={setMes} hoy={hoy} />}</Encabezado>
-      <div className="max-w-md"><Segmentado etiqueta="Qué reporte" valor={ver} onCambio={setVer} opciones={[['mes', 'El mes'], ['anio', 'El año'], ['caja', 'Caja']]} /></div>
-      {ver === 'anio' ? <Anio /> : ver === 'caja' ? <Caja /> : !r ? (
+      <Encabezado titulo="Reportes y libros" volver={() => ir('contador')}>{(ver === 'mes' || ver === 'libros') && <ElegirMes valor={mes} onCambio={setMes} hoy={hoy} />}</Encabezado>
+      <div className="max-w-md"><Segmentado etiqueta="Qué reporte" valor={ver} onCambio={setVer} opciones={[['mes', 'El mes'], ['anio', 'El año'], ['caja', 'Caja'], ['libros', 'Libros']]} /></div>
+      {ver === 'anio' ? <Anio /> : ver === 'caja' ? <Caja /> : ver === 'libros' ? <LibrosSunat mes={mes} /> : !r ? (
         <Tarjeta>
           <p className="text-ink-2">{d ? 'De ' + de + ' solo escribiste el total. Para saber cuánto ganaste, anota tus ventas y compras una por una.' : 'Nada anotado en ' + de + '.'}</p>
         </Tarjeta>
@@ -145,23 +140,6 @@ export default function Reportes() {
                 </ul>
               </Tarjeta>
             )}
-            <Acordeon titulo="Para tu contador" detalle={'Libro diario, ' + diario.length + (diario.length === 1 ? ' asiento' : ' asientos')}>
-              <div className="max-h-96 overflow-auto rounded-2xl border border-line">
-                <table className="w-full text-sm">
-                  <caption className="sr-only">Libro diario de {nombrePeriodo(mes)}</caption>
-                  <thead className="sticky top-0 bg-surface-2 text-left"><tr><th scope="col" className="px-2 py-2">Cuenta</th><th scope="col" className="px-2 py-2 text-right">Debe</th><th scope="col" className="px-2 py-2 text-right">Haber</th></tr></thead>
-                  {diario.slice(0, 60).map((a, i) => (
-                    <tbody key={i} className="border-t border-line">
-                      <tr><th scope="rowgroup" colSpan={3} className="px-2 pt-2 text-left">{a.fecha ? fechaCorta(a.fecha).replace(/ de \d{4}$/, '') + ' · ' : ''}{a.glosa}</th></tr>
-                      {a.lineas.map((l, j) => <tr key={j} className="text-ink-2"><td className={cx('px-2 py-0.5', l.haber && 'pl-5')}>{l.cuenta} {l.nombre}</td><td className="px-2 text-right whitespace-nowrap">{l.debe ? exacto(l.debe) : ''}</td><td className="px-2 text-right whitespace-nowrap">{l.haber ? exacto(l.haber) : ''}</td></tr>)}
-                    </tbody>
-                  ))}
-                </table>
-              </div>
-              {diario.length > 60 && <p className="text-sm text-ink-2">Aquí van los primeros 60. En el archivo están todos.</p>}
-              <Boton variante="suave" chico ancho={false} className="min-h-11 justify-self-start" onClick={bajar}><Download className="size-4" aria-hidden="true" />Descargar en Excel</Boton>
-              <p className="text-sm text-ink-2">Es un borrador armado con lo que anotaste: que lo revise un contador.</p>
-            </Acordeon>
           </div>
         </Lista>
       )}
