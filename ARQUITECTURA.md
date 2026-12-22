@@ -1,0 +1,304 @@
+# KALLPA · arquitectura
+
+> **Qué es este archivo.** Las decisiones de fondo y por qué se tomaron. `PRODUCT.md` dice
+> qué hace el producto, `DESIGN.md` cómo se ve, `PLANES.md` a dónde va. Esto es cómo está
+> armado por dentro.
+
+## 1. De dónde se parte
+
+KALLPA no nace en blanco: crece sobre Yanapa RUC, que ya está en producción con 13
+versiones encima. El 22/12/2026 el estado real era:
+
+- Next.js 16.5 (App Router), React 19.3, Tailwind 4.3. **121 archivos, ~14 100 líneas.**
+- **232 pruebas en verde** y `next build` limpio.
+- Postgres en Neon con `pg` crudo y seis migraciones propias, aplicadas por
+  `tools/migrar.mjs` (transaccional, una sola vez cada una).
+- Cuenta por correo con código, contraseña con huella y sal, o Google.
+- Tiendas públicas por slug, planes con módulos y cola de dominios: trabajo **sin
+  commitear** del mismo día, que es exactamente KALLPA empezando.
+- Asistente tributario propio: sistema experto con lógica difusa (`lib/engine.js`,
+  1 170 líneas) sobre reglas con su norma (`data/reglas.json`). No redacta: decide.
+- CSP estricta, cabeceras de seguridad y cron de avisos ya configurados en `vercel.json`.
+
+Lo que **no** había, y es la distancia real hasta el producto del documento maestro:
+
+| Falta | Hoy | Por qué importa |
+|---|---|---|
+| Modelo relacional | El negocio entero es un `jsonb` en `cuentas.negocio` | Sin tablas no hay consultas por empresa, ni transacciones, ni índices |
+| Multi-empresa | Una cuenta **es** un negocio, 1 a 1 | El documento pide que una persona esté en varias empresas, con rol en cada una |
+| Autorización en servidor | El estado vive en el navegador y se sincroniza entero | Hoy el servidor no puede negar lo que no conoce |
+| Rutas | Una sola SPA bajo `/`; las pantallas son estado de cliente | El documento pide ~45 rutas en cuatro espacios |
+| TypeScript | JavaScript con `jsconfig` | 35 entidades y aislamiento por empresa sin tipos se vuelve frágil |
+
+## 2. Las tres decisiones de la Fase 1
+
+1. **Se evoluciona Yanapa en su sitio**, no se empieza de cero ni se copia. Las 14 100
+   líneas, el historial y las 232 pruebas se quedan.
+2. **TypeScript estricto y Prisma.** Base sólida para multi-empresa y 35 entidades.
+3. **El asistente mantiene las reglas y suma RAG como respaldo.** Las reglas contestan lo
+   que saben (régimen, fechas, límites) y no pueden alucinar un monto; el RAG cubre lo que
+   no calza con ninguna regla. Cada respuesta dice cuál de los dos contestó
+   (`MensajeIA.motor`: `REGLAS` | `RAG` | `MODELO` | `SIN_RESPALDO`).
+
+## 3. Dos capas de datos, a propósito
+
+Conviven y está previsto que convivan un tiempo:
+
+**Heredada.** `cuentas`, `sesiones`, `codigos`, `enlaces`, `avisos`, `enviados`,
+`limites`, `opiniones`, `dominios`, `entregas_contador`. Es lo que la app usa hoy con
+`lib/db.js` (`pg` crudo). El negocio entero vive en `cuentas.negocio` como documento, se
+sincroniza por revisión (`lib/nube.js`) y resuelve conflictos entre dispositivos.
+
+**Nueva.** 33 tablas relacionales (`empresas`, `productos`, `ventas`, …), creadas por
+`db/migraciones/007_kallpa_multiempresa.sql`. **Nacen vacías y nadie las lee todavía**:
+crear el esquema no cambia el comportamiento de nada.
+
+La red de seguridad está en `prisma.config.ts`: las tablas heredadas están declaradas en
+`tables.external`, así que Prisma las conoce y las consulta pero **nunca** genera una
+migración que las altere o las borre. Una prueba lo comprueba en cada `npm test`.
+
+Las migraciones las sigue aplicando `tools/migrar.mjs`, no `prisma migrate`: una sola
+bitácora en producción y ninguna posibilidad de que dos sistemas se pisen. Prisma genera
+el SQL y valida el esquema; aplicarlo es del runner propio.
+
+### El traspaso del jsonb a tablas
+Es una fase entera, no un paso. Orden previsto: crear `empresas` y `membresias` desde las
+cuentas que ya existen → copiar productos, ventas, compras y gastos del `jsonb` a sus
+tablas → leer de las tablas y escribir en ambas → dejar de escribir el `jsonb`. Las
+columnas heredadas quedan marcadas en el esquema y se vacían **al final**, con los datos
+ya comprobados en los dos lados.
+
+## 4. Aislamiento entre empresas
+
+La regla es que ninguna consulta pueda cruzar empresas, y que no dependa de que alguien se
+acuerde:
+
+- Toda entidad de negocio lleva `empresaId`, y **todos** sus índices empiezan por ahí.
+- La única excepción es `Tienda.@@index([publicada])`, declarada en el esquema y en la
+  prueba con su motivo: el portal público y el panel listan tiendas de todas las empresas
+  a propósito. Quien agregue otra excepción tiene que justificarla en el mismo sitio.
+- La autorización va en el servidor. Ocultar un botón no es autorizar.
+- El dinero es `numeric(12,2)` y las cantidades `numeric(12,3)`. Una prueba falla si
+  aparece un `Float` o si un monto deja de ser `Decimal`.
+- Lo financiero no se borra: `borrado_el` en vez de `DELETE`. Ninguna migración contiene
+  `DROP TABLE`, `TRUNCATE` ni `DELETE FROM`, y una prueba lo verifica.
+
+## 5. Planes
+
+Los cuatro planes viven en la tabla `planes`, sembrados por la migración 007, con sus
+módulos y sus topes. El panel administrativo cambia precio, módulos y límites sin tocar un
+despliegue. **Los precios (S/ 0, 29, 59 y 119) y los topes son propuesta, no promesa:**
+ningún emprendedor los ha aceptado todavía, igual que advierte `PLANES.md`.
+
+Bajar de plan no borra nada: se achica la lista de módulos, las filas se quedan y vuelven a
+verse al subir. Una prueba comprueba que cada nivel abre más módulos que el anterior y que
+ninguno pierde los que ya tenía.
+
+**Resuelto en la Fase 2.** En el servidor manda la tabla: `lib/planesServidor.ts` la lee
+con una caché de 60 s y, si la base no contesta, se cae a los valores de `lib/planes.js`
+—que una caída de la base cierre módulos que alguien paga sería peor que el fallo—.
+`lib/planes.js` se queda para dos cosas que no dependen de la base: lo que necesita el
+navegador, que no puede consultar Postgres, y la heurística `sugerido`.
+
+Al unificarlas, Radar Free **gana** productos, ventas y tienda, que el documento del
+producto le da y el código no. Nadie pierde un módulo: una prueba comprueba que cada plan
+de la tabla incluye, como mínimo, lo que incluía en el código.
+
+## 5 bis. Las dos puertas
+
+Antes de tocar nada se preguntan dos cosas distintas, y hacen falta las dos:
+
+- **¿Su rol le deja hacer esto?** `exigirRol(ctx, accion)`. Los permisos se enumeran por
+  lo permitido, nunca por lo prohibido, así que una acción nueva nace cerrada para todos.
+  Solo el propietario toca la suscripción o borra la empresa; el contador mira lo
+  financiero pero no registra ventas.
+- **¿Su plan abre este módulo?** `exigirModulo(ctx, modulo)`.
+
+Un rol de sobra no abre un módulo que el plan no incluye, y al revés tampoco.
+
+Las pantallas del panel vuelven a hacer las dos preguntas en el servidor, aunque el menú
+ya haya escondido lo que no toca: esconder no es proteger. Y lo que el plan cierra no
+desaparece sin explicación, dice qué es y cómo se abre.
+
+La lógica pura vive en `lib/permisos.ts`, sin base, sin cookies y sin Next, para poder
+probarla sin levantar la app. `lib/empresa.ts` pone encima la sesión, la membresía y el
+plan. El filtro por empresa se arma siempre con `enEmpresa(ctx, …)`, que **pisa** cualquier
+`empresaId` que venga de fuera: una petición no puede apuntar a otra empresa ni por
+descuido ni a propósito. `tests/aislamiento.ts` lo comprueba contra un Postgres de verdad.
+
+## 5 ter. Los números, y de dónde salen
+
+`lib/consultas.ts` es el único sitio donde se calcula un indicador, y lo hace sumando
+filas. Ningún modelo de lenguaje produce una cifra de ahí. Tres cuidados que están en
+el código y en las pruebas, no solo aquí:
+
+- **Lo que no se puede calcular se dice.** Si ninguna venta del mes tiene costo, el
+  margen no sale como `S/ 0.00`: la tarjeta explica que falta el dato.
+- **Una estimación se presenta como estimación, con su alcance.** El margen dice sobre
+  qué porcentaje de las ventas se calculó, y cuántas líneas usaron el costo actual del
+  producto porque aquella venta no guardó el suyo.
+- **Lo estimado no se guarda como si fuera un dato.** El costo de hoy se usa para
+  calcular al vuelo; escribirlo en la fila de una venta de hace un año sería inventarse
+  un dato que nadie anotó.
+
+El stock tampoco es un número guardado: se suma del kárdex, con el signo que le da el
+tipo de movimiento. Así siempre cuadra con los movimientos que lo explican.
+
+### El traspaso
+
+`lib/traspaso.ts` pasa un negocio del `jsonb` a las tablas, y `tools/traspaso.ts` lo
+recorre cuenta por cuenta. El ensayo no adivina: ejecuta todo dentro de una transacción
+y la deshace, así que lo que informa es exactamente lo que pasaría.
+
+Qué se mueve: identidad, plan, membresía, tienda, catálogo (con el stock como primer
+movimiento del kárdex), ventas, compras, gastos, proveedores, cuentas por cobrar y por
+pagar, y los pagos posteriores. Lo que **no** se mueve, porque el `jsonb` no lo tiene:
+los clientes. Allí una venta nunca guardó a quién se le vendió, y poner un nombre sacado
+de la nota sería inventárselo.
+
+El IGV tampoco se reparte en el traspaso. El `jsonb` guarda el total; el desglose depende
+del régimen y lo sabe el motor de reglas. Guardar un IGV calculado a ojo sería escribir
+una cifra tributaria falsa en la base.
+
+## 5 quater. Lo primero que el panel escribe
+
+Registrar una venta (`lib/ventasServidor.ts`) es la primera operación que cambia la base
+desde el panel. Toca cuatro cosas a la vez, dentro de una transacción: la venta y sus
+líneas, el kárdex, la deuda si fue fiada, y el cliente si se anotó su nombre.
+
+Lo que llega del navegador no se cree: la Server Action lo valida con Zod, vuelve a
+exigir rol y plan, y busca cada producto **dentro** de la empresa, así que el id de un
+producto ajeno no se puede vender ni mandándolo a mano.
+
+Tres decisiones con su motivo:
+
+- **El stock puede quedar negativo y la venta se registra igual.** Ya ocurrió en el
+  mostrador; si el sistema la rechaza, el sistema miente sobre lo que pasó. Lo que se
+  hace es avisar, porque un negativo significa que falta anotar una compra.
+- **El costo se copia a la línea al vender.** Así el margen de esa venta queda fijado
+  con el costo que el producto tenía ese día, y no cambia si mañana sube.
+- **El número es interno y correlativo, con serie «A».** No es la serie de una boleta ni
+  de una factura: esas las da SUNAT y todavía no se emiten desde aquí.
+
+El IGV sigue sin calcularse, por lo mismo de siempre: depende del régimen, y ponerlo a
+ojo sería inventarse una cifra tributaria.
+
+### Comprar: el stock sube y el costo se promedia
+
+`lib/comprasServidor.ts` registra compras de mercadería y gastos, que son cosas distintas
+y por eso pasan por puertas distintas: la compra pide `comprar`, el gasto pide `finanzas`.
+El almacenero anota mercadería; el contador anota el alquiler. Un gasto **no** toca el
+kárdex: si el alquiler entrara al inventario, el stock dejaría de significar nada.
+
+Una compra sube el stock y recalcula el costo del producto por **promedio ponderado**:
+lo que ya había, al costo que tenía, más lo que entra, al costo que costó. Si no había
+stock, manda el costo nuevo. El cambio **se dice en pantalla**: que el costo de un
+producto cambie solo y en silencio es de las cosas que hacen desconfiar de un sistema.
+
+### Las cifras de una norma no se escriben en el código
+
+El aviso de bancarización usa el monto de `data/reglas.json` (`constantes.bancarizacion`)
+y enseña el enlace de SUNAT que está en `fuentes`. `lib/constantes.ts` es el único sitio
+que las lee, y falla si falta la constante en vez de poner un número por defecto. Si
+SUNAT cambia el monto, se cambia el archivo de reglas y no hay que tocar código. Una
+prueba comprueba que el código y el archivo digan lo mismo.
+
+### Una Server Action es una puerta a la base desde internet
+
+Las tres que hay (`ventas`, `compras`, `finanzas`) hacen lo mismo y en el mismo orden:
+validan con Zod lo que llega, exigen sesión, exigen rol y módulo, y escriben dentro de
+una transacción. Una prueba recorre todos los `acciones.ts` del proyecto y falla si a
+alguno le falta cualquiera de esas cinco cosas, para que una acción nueva no nazca
+abierta por descuido.
+
+### Dos trampas que ya costaron caras
+
+**Un `.ts` nunca puede llamarse como un `.js` que ya existe.** Pasó con `lib/planes.ts` y
+con `lib/ventas.ts`: el import se resolvía al archivo nuevo sin avisar, TypeScript no
+decía nada y el build reventaba lejos de la causa. Por eso los módulos nuevos que chocan
+llevan sufijo (`planesServidor`, `ventasServidor`), y hay una prueba que lo vigila.
+
+**Una columna `date` se formatea en UTC, no en hora de Lima.** Prisma la devuelve como
+medianoche UTC; en Lima (UTC−5) eso retrocede cinco horas y toda la app mostraba el día
+anterior. Para «ahora» sí manda Lima, y eso vive aparte en `hoyISO` y `mesActual`.
+
+## 6. Las tiendas y sus direcciones
+
+Primera implementación: **`<dominio>/tienda/<slug>`**, un solo proyecto en Vercel. No se
+crea un proyecto ni un subdominio `*.vercel.app` por negocio: Vercel no reparte subdominios
+arbitrarios dentro de un mismo proyecto.
+
+La ruta pasó de `/t/<slug>` a `/tienda/<slug>`. El prefijo corto se repartió en enlaces, así
+que `next.config.mjs` lo redirige permanente en vez de romperlo.
+
+`proxy.ts` (antes `middleware.js`; Next 16 renombró la convención y el proxy siempre corre
+en Node) resuelve por host: el dominio de la plataforma entra derecho, `<negocio>.<dominio>`
+reescribe a la tienda de ese negocio, y un dominio propio entra a buscarse en la tabla
+`dominios`. Los dominios de la plataforma salen de `DOMINIOS_PRINCIPALES` y
+`DOMINIO_TIENDAS`, no del código.
+
+> **Incompleto, y era así antes de esta fase:** la rama de dominio propio reescribe hacia
+> `/tienda/_dominio/<host>`, y esa página todavía no existe. Hoy termina en «esta tienda no
+> está abierta». La cola de `dominios` sí está; falta resolverla.
+
+## 7. Variables de entorno
+
+Las que el código ya lee:
+
+| Variable | Para qué | Dónde |
+|---|---|---|
+| `DATABASE_URL` | Postgres de Neon, agrupada (pooler). La usan `lib/db.js` y `lib/prisma.ts` | Vercel y `.env.local` |
+| `DATABASE_URL_UNPOOLED` | Conexión directa, para migraciones | Vercel y `.env.local` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Entrar con Google (público, va al navegador) | Vercel y `.env.local` |
+| `ADMIN_CORREO` | Quién abre el panel del sistema. Se comprueba **en el servidor** | Vercel y `.env.local` |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Enviar los avisos por correo | Solo Vercel |
+| `CORREO_SMTP` | Servidor de correo alterno (en local apunta al de mentira) | Opcional |
+| `CRON_SECRET` | Que solo Vercel dispare `/api/cron/avisos` | Solo Vercel |
+| `VERCEL_TOKEN`, `VERCEL_PROJECT_ID`, `VERCEL_TEAM_ID` | Dar de alta dominios propios | Solo Vercel |
+| `DOMINIOS_PRINCIPALES` | Dominios que son la plataforma, separados por coma | Opcional, tiene valor por defecto |
+| `DOMINIO_TIENDAS` | Sufijo bajo el cual `<negocio>.<dominio>` es una tienda | Opcional, tiene valor por defecto |
+
+Las que harán falta y **todavía no existen** (no hay proveedor conectado; la arquitectura
+queda lista y nada finge funcionar sin ellas):
+
+| Variable | Para qué | Cuándo |
+|---|---|---|
+| `IA_PROVEEDOR`, `IA_API_KEY`, `IA_MODELO` | Modo general del asistente y redacción de recomendaciones | Fase 4–5 |
+| `EMBEDDINGS_MODELO` | Vectores de los fragmentos de SUNAT (`vector(1536)`) | Fase 4 |
+| `PAGOS_PROVEEDOR`, `PAGOS_API_KEY`, `PAGOS_WEBHOOK_SECRET` | Cobrar las suscripciones | Fase 8 |
+| `S3_*` | Fotos de productos y logos (hoy van como data URL en el `jsonb`) | Fase 6–7 |
+
+Ninguna clave de IA, de base o de Vercel se expone al navegador: solo `NEXT_PUBLIC_*` sale,
+y la única que hay es el cliente de Google, que es público por diseño.
+
+## 8. Fases
+
+| Fase | Qué | Estado |
+|---|---|---|
+| 1 | Auditoría, TypeScript, Prisma, identidad visual, `proxy.ts` | **Hecha** |
+| 2 | Empresas, membresías, roles; planes leídos de la base; traspaso del `jsonb` | Hecha |
+| 3 | Rutas de los cuatro espacios y módulos sobre tablas; el resto del `jsonb` | **En curso**: el panel `/app` registra ventas, compras y gastos, y muestra resumen, productos y finanzas. Faltan clientes, inventario e impuestos, y los espacios público y administrativo |
+| 4 | Asistente: reglas primero, RAG con citas después | |
+| 5 | Inteligencia empresarial: hallazgos calculados en servidor | |
+| 6 | Tienda por rubro, pedidos, fotos, SEO | |
+| 7 | Inventario avanzado, compras, proveedores, finanzas | |
+| 8 | Panel administrativo, suscripciones y pagos | |
+| 9 | Pruebas de aislamiento, seguridad, optimización | |
+
+Al cerrar cada fase: `npm test`, `npm run build`, y las pantallas a 320, 390, 768, 1024 y
+1440 px en claro y oscuro, como pide `AGENTS.md`.
+
+## 9. Lo que la IA no puede hacer
+
+Vale para el asistente y para la inteligencia empresarial, y el esquema lo sostiene:
+
+- **Ningún número lo inventa un modelo.** Los indicadores se calculan en el servidor y se
+  guardan en `hallazgos.datos` con los números que los respaldan.
+- `hallazgos.naturaleza` distingue `DATO`, `ESTIMACION` y `PREDICCION`. Una estimación
+  nunca se presenta como un hecho.
+- Una recomendación explica qué se detectó, qué lo respalda, qué significa, qué hacer y qué
+  mirar después. **No ejecuta nada sola:** no compra, no cambia precios, no mueve stock.
+- Sin datos suficientes no hay conclusión. El motor de reglas ya se comporta así y las
+  pruebas lo fijan («con menos de 3 meses no opina»).
+- En modo SUNAT estricto, sin documento que respalde no hay respuesta: se dice que no se
+  encontró respaldo. Las fuentes no cambian según el plan.

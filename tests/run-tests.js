@@ -456,8 +456,8 @@ prueba('Interfaz: la página abierta y el sistema tienen cada uno su menú; guí
   igual(menu('PAGINA'), ['Inicio', 'Mi régimen', 'Fechas', 'Mis ingresos', 'Preguntar'], 'la página abierta');
   // El sistema va por grupos en la barra lateral, y abajo en el celular solo los cuatro de siempre
   const grupos = [...app.matchAll(/\n  \['([^']+)', \[/g)].map((m) => m[1]);
-  igual(grupos, ['Mi negocio', 'Impuestos', 'Ver', 'Ajustes'], 'los grupos del sistema');
-  igual(menu('MENU').length, 14, 'todas sus pantallas están en el menú');
+  igual(grupos, ['Mi negocio', 'Impuestos', 'Ver', 'Vender más', 'Ajustes'], 'los grupos del sistema');
+  igual(menu('MENU').length, 15, 'todas sus pantallas están en el menú');
   cierto(/const ABAJO = \['contador', 'ventas', 'compras', 'declarar'\]/.test(app), 'la barra del celular lleva cuatro y «Más»');
   cierto((app.match(/BotonTema className/g) || []).length === 1 && !/BotonTema|ElegirTema/.test(UI.filter((x) => !/App|Tema|Inteligencia/.test(x.f)).map((x) => x.t).join('')), 'el tema se cambia en un solo lugar');
   cierto(/speechSynthesis/.test(todoUI) && /SpeechSynthesisUtterance/.test(todoUI), 'voz');
@@ -910,8 +910,15 @@ prueba('RNF-06: Yanapa funciona en línea; no queda nada del modo sin señal', (
   // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos, la cuenta y el panel
   const rutasServidor = [];
   (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app', 'api'));
-  igual(rutasServidor.sort(), ['admin', 'avisos', 'cartera', 'cron/avisos', 'cuenta', 'negocio', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
-  cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
+  igual(rutasServidor.sort(), ['admin', 'avisos', 'cartera', 'cron/avisos', 'cuenta', 'negocio', 'opinion', 'tienda'].map((r) => path.join('app', 'api', r, 'route.js')));
+  /* La tipografía la sirve la propia app, nunca un CDN. Antes se comprobaba buscando
+   * `localFont`; ahora Inter y Manrope entran por next/font, que las descarga en el build
+   * y las deja en /_next/static/media. Lo que importa es el resultado: ninguna petición
+   * a un servidor de fuentes. La CSP de vercel.json lo sostiene con font-src 'self'. */
+  const layout = leerTexto('app/layout.jsx');
+  cierto(/localFont|next\/font/.test(layout), 'la tipografía de lectura se sirve desde la app');
+  cierto(!/fonts\.googleapis|fonts\.gstatic|use\.typekit|cdn\.jsdelivr.*font/i.test(todoUI), 'ninguna fuente viene de un CDN');
+  cierto(/font-src 'self'/.test(leerTexto('vercel.json')), "la CSP solo permite fuentes propias");
 });
 
 prueba('Instalable: manifiesto con íconos PNG 192 y 512 (y maskable) e ícono para iPhone', () => {
@@ -1975,6 +1982,25 @@ prueba('ERP: precio sugerido, costo promedio y cierre de mes', () => {
   igual(Contable.cierreDeMes(motor, { reg: 'RER', cuentas: {} }, '2026-11', []).filter((x) => !x.ok).length, 1, 'un mes vacío solo avisa que no anotó nada');
 });
 
+prueba('Planes: abren módulos, nunca borran datos, y el enlace de la tienda es limpio', () => {
+  const P = require('../lib/planes.js');
+  igual(P.PLANES.map((x) => x.nombre), ['Radar Free', 'Arranque Perú', 'Impulso MYPE', 'Comando Pro']);
+  cierto(!P.puede('radar', 'ventas') && P.puede('arranque', 'ventas'), 'el gratis orienta; el primero ya lleva cuentas');
+  cierto(!P.puede('arranque', 'tienda') && P.puede('impulso', 'tienda'), 'la tienda entra en Impulso MYPE');
+  cierto(P.puede('comando', 'dominio') && !P.puede('impulso', 'dominio'), 'el dominio propio, en Comando Pro');
+  // Bajar de plan bloquea, nunca borra
+  const baja = P.cambio('comando', 'arranque');
+  igual(baja.borra, [], 'bajar de plan no borra nada');
+  cierto(baja.bloquea.includes('productos') && baja.bloquea.includes('tienda'), 'solo bloquea');
+  igual(P.cambio('arranque', 'comando').abre.length, 7, 'y subir vuelve a abrirlos');
+  igual([P.sugerido('NRUS', {}), P.sugerido('RER', {}), P.sugerido('RG', {}), P.sugerido('NRUS', { canales: ['redes'] })], ['arranque', 'impulso', 'comando', 'impulso']);
+  igual([P.slugDe('Tejidos Rosa EIRL'), P.slugDe('Bodega  Ñaña!!'), P.slugDe('ab')], ['tejidos-rosa-eirl', 'bodega-nana', ''], 'el enlace sale limpio del nombre');
+  const api = leerTexto('app/api/tienda/route.js');
+  // Sigue mirando el plan en el servidor; desde la Fase 2 lo pregunta a la tabla «planes»
+  cierto(/cuentaActual\(\)/.test(api) && /await puede\(/.test(api), 'la tienda pide sesión y mira el plan en el servidor');
+  cierto(/RESERVADOS/.test(api), 'hay nombres que nadie puede tomar');
+});
+
 prueba('Nada de prueba se confunde con algo de verdad', () => {
   const v = leerTexto('components/Vender.jsx'), e = leerTexto('components/EnvioSunat.jsx');
   cierto(/DE PRUEBA, SIN VALOR/.test(v) && /no se envía a SUNAT ni tiene valor/.test(v) && /de prueba, sin valor/.test(v), 'en pantalla, en papel y al compartir');
@@ -2015,6 +2041,197 @@ const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => n
     igual(r.map((x) => x.doc && x.doc.numero), ['F001-12', 'F001-13', null, 'F001-14']);
     igual(malo.map((x) => [x.nombre, x.doc]), [['roto.zip', null], ['foto.jpg', null]]);
   });
+
+  /* ── KALLPA · el esquema y las migraciones ──────────────────────────
+   * No abren la base: leen los archivos. Cuidan las tres reglas que, si se rompen,
+   * se rompen en silencio y se notan recién en producción. */
+  const esquema = leerTexto('prisma/schema.prisma');
+  const migras = fs.readdirSync(path.join(RAIZ, 'db/migraciones')).filter((f) => /^[^.].*\.sql$/.test(f)).sort();
+  const sqlTodo = migras.map((f) => leerTexto('db/migraciones/' + f)).join('\n');
+
+  // Los modelos del negocio: los nuevos, no los heredados que viven en cuentas.negocio
+  const MODELOS_EMPRESA = ['Membresia', 'Categoria', 'Producto', 'Almacen', 'MovimientoInventario', 'Cliente', 'Proveedor',
+    'Venta', 'Compra', 'Gasto', 'Pago', 'CuentaPorCobrar', 'CuentaPorPagar', 'Cotizacion', 'Pedido', 'Tienda', 'Hallazgo', 'Recomendacion'];
+  const bloqueDe = (modelo) => {
+    const i = esquema.indexOf('\nmodel ' + modelo + ' {');
+    if (i < 0) return '';
+    return esquema.slice(i, esquema.indexOf('\n}', i));
+  };
+
+  prueba('Esquema: todo modelo de negocio lleva empresaId y sus índices empiezan por ahí', () => {
+    const sin = MODELOS_EMPRESA.filter((m) => !/empresaId\s+BigInt/.test(bloqueDe(m)));
+    igual(sin, [], 'modelos sin empresaId');
+    /* Un índice que no empieza por empresaId deja la puerta abierta a barrer la tabla entera.
+     * Las excepciones se declaran aquí, con su motivo: si alguien agrega una, tiene que justificarla. */
+    const GLOBALES = {
+      'Tienda: @@index([publicada]': 'el portal público y el panel listan tiendas publicadas de todas las empresas, a propósito'
+    };
+    const malos = [];
+    for (const m of MODELOS_EMPRESA) {
+      for (const idx of bloqueDe(m).match(/@@(index|unique)\(\[[^\]]+\]/g) || []) {
+        const primera = idx.slice(idx.indexOf('[') + 1).split(/[,\]]/)[0].trim();
+        const clave = m + ': ' + idx;
+        if (primera !== 'empresaId' && primera !== 'usuarioId' && !GLOBALES[clave]) malos.push(clave);
+      }
+    }
+    igual(malos, [], 'índices que no empiezan por empresaId y no están declarados como globales');
+  });
+
+  prueba('Esquema: el dinero es Decimal y las cantidades también; ningún Float', () => {
+    cierto(!/\bFloat\b/.test(esquema), 'hay un Float en el esquema');
+    const DINERO = ['costo', 'precio', 'subtotal', 'igv', 'total', 'monto', 'saldo', 'descuento', 'precioMensual', 'otrosCostos', 'limiteCredito', 'costoUnitario', 'precioUnitario'];
+    const malos = [];
+    for (const linea of esquema.split('\n')) {
+      const m = /^\s{2}(\w+)\s+(\w+)/.exec(linea);
+      if (m && DINERO.includes(m[1]) && m[2] !== 'Decimal') malos.push(m[1] + ' es ' + m[2]);
+    }
+    igual(malos, [], 'montos que no son Decimal');
+  });
+
+  prueba('Migraciones: ninguna borra ni altera una tabla que ya está en producción', () => {
+    const HEREDADAS = ['cuentas', 'sesiones', 'codigos', 'enlaces', 'avisos', 'enviados', 'limites', 'opiniones', 'dominios', 'entregas_contador', 'migraciones'];
+    // Nada destructivo en ninguna migración
+    igual(sqlTodo.match(/^\s*(DROP TABLE|TRUNCATE|DELETE FROM)/gim) || [], [], 'sentencia destructiva');
+    // Las migraciones nuevas (007 en adelante) no tocan las tablas heredadas
+    const nuevas = migras.filter((f) => parseInt(f, 10) >= 7).map((f) => leerTexto('db/migraciones/' + f)).join('\n');
+    const tocadas = HEREDADAS.filter((t) => new RegExp('ALTER TABLE\\s+"?' + t + '"?\\b', 'i').test(nuevas));
+    igual(tocadas, [], 'tablas heredadas alteradas por una migración nueva');
+  });
+
+  prueba('Planes: cada nivel abre más módulos y ninguno pierde los del anterior', () => {
+    const semilla = leerTexto('db/migraciones/007_kallpa_multiempresa.sql');
+    const porPlan = {};
+    for (const m of semilla.matchAll(/\('(radar|arranque|impulso|comando)',[\s\S]*?ARRAY\[([^\]]+)\]/g)) {
+      porPlan[m[1]] = m[2].split(',').map((x) => x.trim().replace(/'/g, ''));
+    }
+    const orden = ['radar', 'arranque', 'impulso', 'comando'];
+    igual(Object.keys(porPlan).sort(), orden.slice().sort(), 'los cuatro planes sembrados');
+    for (let i = 1; i < orden.length; i++) {
+      const antes = porPlan[orden[i - 1]], ahora = porPlan[orden[i]];
+      cierto(ahora.length > antes.length, orden[i] + ' no abre más que ' + orden[i - 1]);
+      const perdidos = antes.filter((m) => !ahora.includes(m));
+      igual(perdidos, [], orden[i] + ' pierde módulos de ' + orden[i - 1]);
+    }
+    // Lo que el plan gratis abre tiene que existir también en el código que hoy manda
+    const Planes = require('../lib/planes.js');
+    cierto(Planes.PLANES.length === 4 && Planes.de('comando').nivel === 3, 'lib/planes.js sigue con cuatro planes');
+  });
+
+
+  prueba('Planes: pasar a la tabla no le quita un módulo a nadie', () => {
+    const semilla = leerTexto('db/migraciones/007_kallpa_multiempresa.sql');
+    const enTabla = {};
+    for (const m of semilla.matchAll(/\('(radar|arranque|impulso|comando)',[\s\S]*?ARRAY\[([^\]]+)\]/g)) {
+      enTabla[m[1]] = m[2].split(',').map((x) => x.trim().replace(/'/g, ''));
+    }
+    const Planes = require('../lib/planes.js');
+    /* La tabla manda en el servidor. Lo que no puede pasar es que alguien ABRA la app
+     * y encuentre cerrado algo que ayer tenía: cada plan de la tabla debe incluir, como
+     * mínimo, lo que incluía en el código. Que abra de más está bien; de menos, no. */
+    const perdidos = [];
+    for (const p of Planes.PLANES) {
+      for (const m of p.incluye) if (!enTabla[p.id].includes(m)) perdidos.push(p.id + ':' + m);
+    }
+    igual(perdidos, [], 'módulos que la tabla le quita a un plan');
+
+    /* Radar Free abre de más a propósito: el documento del producto le da productos,
+     * ventas y tienda, y el código solo le daba orientación. Se gana, no se pierde. */
+    igual(enTabla.radar.filter((m) => !Planes.de('radar').incluye.includes(m)).sort(),
+      ['productos', 'tienda', 'ventas'], 'lo que Radar Free gana al pasar a la tabla');
+  });
+
+  prueba('La tienda decide con la tabla «planes», no con las constantes del código', () => {
+    const ruta = leerTexto('app/api/tienda/route.js');
+    cierto(/from '@\/lib\/planesServidor'/.test(ruta), 'la ruta lee los planes de la base');
+    cierto(!/Planes\.puede\(/.test(ruta), 'ya no decide con Planes.puede del código');
+    // `sugerido` sí puede quedarse: es heurística pura, no depende de la base
+    cierto(/Planes\.sugerido\(/.test(ruta), 'sugerido sigue siendo del módulo puro');
+  });
+
+
+  prueba('El dinero se escribe de una pieza: ni el símbolo ni el menos quedan colgando', async () => {
+    const { money } = await import('../lib/formato.ts');
+    /* A 320 px esto importaba de verdad: con guion normal el navegador cortaba después
+     * del «-» y «lo que quedó» parecía una ganancia en vez de una pérdida. */
+    cierto(!/^-/.test(money(-2924.7)), 'el menos no es guion, es U+2212: ' + money(-2924.7));
+    cierto(money(-2924.7).startsWith('\u2212'), 'y va pegado delante');
+    cierto(!/ /.test(money(1234.5)), 'ningún espacio que se pueda cortar: ' + money(1234.5));
+    igual(money(0), 'S/\u00a00.00', 'el cero también lleva el espacio duro');
+  });
+
+
+  prueba('Ningún valor de la base llega crudo a la pantalla', async () => {
+    const E = await import('../lib/etiquetas.ts');
+    const esquema = leerTexto('prisma/schema.prisma');
+    const enumDe = (nombre) => {
+      const m = esquema.match(new RegExp('enum ' + nombre + ' \\\\{([^}]+)\\\\}'));
+      return m ? m[1].split('\n').map((x) => x.replace(/\/\/.*/, '').trim()).filter(Boolean) : [];
+    };
+    /* Si mañana se añade un comprobante al esquema y nadie le pone nombre, aparecería
+     * en pantalla como NOTA_DEBITO. Esta prueba lo caza antes de que lo vea nadie. */
+    for (const [tabla, nombre] of [[E.COMPROBANTE, 'Comprobante'], [E.PAGO, 'MetodoPago'], [E.ROL, 'Rol']]) {
+      const valores = enumDe(nombre);
+      cierto(valores.length > 0, 'el enum ' + nombre + ' existe en el esquema');
+      igual(valores.filter((v) => !tabla[v]), [], 'valores de ' + nombre + ' sin nombre en lib/etiquetas.ts');
+    }
+  });
+
+
+  prueba('Ningún módulo .ts tapa a un .js del mismo nombre', () => {
+    /* Pasó dos veces y las dos costó un rato: `lib/planes.ts` y `lib/ventas.ts` tapaban
+     * a los `.js` que ya usaba la app, y el import se resolvía al nuevo sin avisar.
+     * TypeScript no se queja; el build revienta después, lejos de la causa. */
+    const fs = require('node:fs');
+    const choques = [];
+    for (const dir of ['lib', 'components', 'tools']) {
+      if (!fs.existsSync(dir)) continue;
+      const hay = new Set(fs.readdirSync(dir));
+      for (const f of hay) {
+        if (!f.endsWith('.ts') || f.endsWith('.d.ts')) continue;
+        if (hay.has(f.slice(0, -3) + '.js')) choques.push(dir + '/' + f);
+      }
+    }
+    igual(choques, [], 'un .ts con el mismo nombre que un .js (renómbralo, p. ej. algoServidor.ts)');
+  });
+
+
+  prueba('Una fecha de la base se muestra en su día, no uno antes', async () => {
+    const F = await import('../lib/formato.ts');
+    /* Las columnas `date` llegan como medianoche UTC. Formateadas en hora de Lima
+     * retrocedían cinco horas y toda la app mostraba el día anterior. */
+    const venta = new Date('2026-12-22T00:00:00Z');
+    cierto(/22/.test(F.fecha(venta)), 'el 22 se ve como 22, no como 21: ' + F.fecha(venta));
+    cierto(/22/.test(F.fechaCorta(venta)), 'y en corto también: ' + F.fechaCorta(venta));
+    igual(F.fecha(null), '—', 'sin fecha no se inventa una');
+    // Y lo que sí es un instante sigue en hora de Perú: a medianoche UTC en Lima aún es el 21
+    igual(F.hoyISO(new Date('2026-12-22T03:00:00Z')), '2026-12-21', 'las 22:00 del 21 en Lima');
+    igual(F.mesActual(new Date('2027-01-01T02:00:00Z')), '2026-12', 'en Lima todavía es diciembre');
+  });
+
+
+  prueba('Toda acción que escribe valida con Zod y pasa por las dos puertas', () => {
+    const fs = require('node:fs');
+    const faltas = [];
+    const buscar = (dir) => {
+      for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+        const ruta = dir + '/' + e.name;
+        if (e.isDirectory()) { buscar(ruta); continue; }
+        if (e.name !== 'acciones.ts') continue;
+        const t = leerTexto(ruta);
+        /* Una Server Action es una puerta abierta a la base desde internet. Las tres
+         * cosas tienen que estar: validar lo que llega, saber quién es, y comprobar
+         * que su rol y su plan se lo permiten. */
+        if (!/'use server'/.test(t)) faltas.push(ruta + ': sin «use server»');
+        if (!/safeParse/.test(t)) faltas.push(ruta + ': no valida con Zod');
+        if (!/exigirContexto\(\)/.test(t)) faltas.push(ruta + ': no exige sesión');
+        if (!/\bexigir\(/.test(t)) faltas.push(ruta + ': no exige rol y módulo');
+        if (!/\$transaction/.test(t)) faltas.push(ruta + ': escribe fuera de una transacción');
+      }
+    };
+    buscar('app');
+    igual(faltas, [], 'acciones de servidor sin su guardia completa');
+  });
+
   console.log('\n' + pasaron + ' pasaron, ' + fallaron + ' fallaron\n');
   process.exit(fallaron ? 1 : 0);
 })();

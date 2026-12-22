@@ -22,8 +22,20 @@ const hechas = new Set((await db.query('SELECT nombre FROM migraciones')).rows.m
 const dir = path.join(RAIZ, 'db', 'migraciones');
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql') && !x.startsWith('._')).sort()) {
   if (hechas.has(f)) continue;
-  await db.exec(readFileSync(path.join(dir, f), 'utf8'));
-  await db.query('INSERT INTO migraciones (nombre) VALUES ($1)', [f]);
+  try {
+    await db.exec(readFileSync(path.join(dir, f), 'utf8'));
+    await db.query('INSERT INTO migraciones (nombre) VALUES ($1)', [f]);
+  } catch (e) {
+    // pglite no trae todas las extensiones de Neon (pgvector, por ejemplo). Lo que
+    // dependa de una extensión que falte se salta aquí y se aplica igual en Neon:
+    // así trabajar en la computadora nunca se cae por algo que allá sí existe.
+    if (/extension "\w+" is not available/.test(e.message)) {
+      console.log('saltada en local (necesita una extensión que pglite no trae):', f, '→', e.message);
+      continue;
+    }
+    console.error('La migración', f, 'falló:', e.message);
+    throw e;
+  }
 }
 await new PGLiteSocketServer({ db, port: BASE, host: '127.0.0.1', maxConnections: 20 }).start();
 
