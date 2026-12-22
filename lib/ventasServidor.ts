@@ -17,6 +17,7 @@
  */
 import type { PrismaClient } from './generado/prisma/client.ts';
 import { deEmpresa, enEmpresa, type Ambito } from './permisos.ts';
+import { almacenDe } from './inventarioServidor.ts';
 import { comoCantidad, comoSoles, soles } from './dinero.ts';
 
 export type Tx = Omit<PrismaClient, '$transaction' | '$connect' | '$disconnect' | '$extends' | '$on'>;
@@ -48,14 +49,6 @@ export class VentaInvalida extends Error {
     this.name = 'VentaInvalida';
     this.motivo = motivo;
   }
-}
-
-/** El almacén donde se descuenta. Si el negocio no tiene ninguno, se le crea el suyo. */
-async function almacenDe(tx: Tx, a: Ambito): Promise<bigint> {
-  const hay = await tx.almacen.findFirst({ where: enEmpresa(a, { borradoEl: null }), orderBy: [{ principal: 'desc' }, { id: 'asc' }], select: { id: true } });
-  if (hay) return hay.id;
-  const nuevo = await tx.almacen.create({ data: deEmpresa(a, { nombre: 'Principal', principal: true }), select: { id: true } });
-  return nuevo.id;
 }
 
 /** El cliente, por nombre. No se duplica a quien ya está. */
@@ -100,6 +93,11 @@ export async function registrarVenta(tx: Tx, a: Ambito, datos: VentaNueva, usuar
   const total = soles(lineas.reduce((s, l) => s + l.total, 0));
   const fiada = datos.metodoPago === 'FIADO';
 
+  /* El cliente se resuelve UNA vez y vale para la venta y para la deuda.
+   * Estaba solo en la venta, así que toda deuda al fiado nacía sin dueño: aparecía en
+   * el total de «te deben» pero no se le podía poner cara ni cobrar a nadie. */
+  const clienteId = datos.cliente ? await clienteDe(tx, a, datos.cliente) : null;
+
   const venta = await tx.venta.create({
     data: deEmpresa(a, {
       numero: await siguienteNumero(tx, a),
@@ -110,7 +108,7 @@ export async function registrarVenta(tx: Tx, a: Ambito, datos: VentaNueva, usuar
       comprobante: datos.comprobante,
       metodoPago: datos.metodoPago,
       notas: (datos.notas ?? '').trim().slice(0, 200),
-      clienteId: datos.cliente ? await clienteDe(tx, a, datos.cliente) : null,
+      clienteId,
       usuarioId: usuarioId ?? null,
       items: {
         create: lineas.map((l) => ({
@@ -156,7 +154,7 @@ export async function registrarVenta(tx: Tx, a: Ambito, datos: VentaNueva, usuar
 
   if (fiada) {
     await tx.cuentaPorCobrar.create({
-      data: deEmpresa(a, { ventaId: venta.id, monto: comoSoles(total), saldo: comoSoles(total), estado: 'PENDIENTE' as const })
+      data: deEmpresa(a, { ventaId: venta.id, clienteId, monto: comoSoles(total), saldo: comoSoles(total), estado: 'PENDIENTE' as const })
     });
   }
 

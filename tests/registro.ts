@@ -55,6 +55,22 @@ await prueba('Lo fiado crea la deuda, y el cliente se anota una sola vez', async
   const deudas = await prisma.cuentaPorCobrar.findMany({ where: { empresaId: bodega.id }, orderBy: { id: 'asc' } });
   igual(deudas.map((d) => d.saldo.toFixed(2)), ['22.90', '5.00'], 'una deuda por cada venta fiada');
   igual([deudas[0]!.ventaId, deudas[1]!.ventaId], [uno.id, dos.id], 'cada deuda apunta a su venta');
+
+  /* Pasó de verdad: la venta guardaba el cliente y la deuda no, así que toda deuda al
+   * fiado nacía sin dueño. Salía en el total de «te deben» pero no se le podía poner
+   * cara ni cobrar a nadie, que es justo para lo que sirve apuntar un fiado. */
+  igual(
+    deudas.map((d) => d.clienteId),
+    [clientes[0]!.id, clientes[0]!.id],
+    'y cada deuda sabe de quién es, no solo de qué venta'
+  );
+});
+
+await prueba('Un fiado sin nombre deja la deuda sin dueño, y no se inventa uno', async () => {
+  const r = await hacer({ ...base, metodoPago: 'FIADO', lineas: [{ descripcion: 'Pan', cantidad: 2, precioUnitario: 0.5 }] });
+  const d = await prisma.cuentaPorCobrar.findFirstOrThrow({ where: { empresaId: bodega.id, ventaId: r.id } });
+  igual(d.clienteId, null, 'nulo es la verdad: no se sabe a quién se le fió');
+  igual(d.saldo.toFixed(2), '1.00', 'pero la deuda se anota igual');
 });
 
 await prueba('Pagando al contado no queda deuda', async () => {
