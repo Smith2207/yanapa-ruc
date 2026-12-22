@@ -1,6 +1,7 @@
 /* La tienda del negocio, abierta a cualquiera: su catálogo con precios, sin cuenta y sin datos de nadie.
  * Se arma en el servidor con lo que el negocio publicó. No muestra stock, ni costos, ni su margen. */
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { db } from '@/lib/db';
 import { miles } from '@/lib/util';
 
@@ -30,15 +31,10 @@ export default async function Tienda({ params }) {
   const { slug } = await params;
   let t = null;
   try { t = await tiendaDe(slug); } catch { t = null; }
-  if (!t) {
-    return (
-      <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-3 px-4 text-center">
-        <h1 className="text-2xl font-bold">Esta tienda no está abierta</h1>
-        <p className="text-ink-2">Puede que el enlace esté mal escrito, o que el negocio todavía no la publique.</p>
-        <Link href="/" className="justify-self-center font-bold">Ir a KALLPA</Link>
-      </main>
-    );
-  }
+  // notFound() para que esto responda 404 y no 200: antes, cualquier slug inventado
+  // devolvía una página válida, y un buscador las indexaba una por una. El texto que se
+  // ve está en not-found.jsx, al lado.
+  if (!t) notFound();
   const e = t.empresa;
   return (
     <main className="mx-auto grid max-w-3xl gap-6 px-4 py-8">
