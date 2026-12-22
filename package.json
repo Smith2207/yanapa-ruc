@@ -1,19 +1,25 @@
 {
-  "name": "yanapa-ruc",
+  "name": "kallpa",
   "version": "12.0.0",
   "private": true,
-  "description": "Asistente tributario para emprendedores y MYPES de Puno",
+  "description": "Plataforma inteligente de gestión empresarial para emprendedores y MYPES del Perú",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3100",
-    "test": "node tests/run-tests.js",
+    "test": "node tests/run-tests.js && node tests/aislamiento.ts && node tests/traspaso.ts && node tests/registro.ts && node tests/compras.ts && node --conditions=react-server tests/panel.ts",
     "local": "node tools/local.mjs",
-    "migrar": "node --env-file=.env.local tools/migrar.mjs"
+    "migrar": "node --env-file=.env.local tools/migrar.mjs",
+    "tipos": "tsc --noEmit",
+    "esquema": "prisma validate && prisma generate",
+    "sql": "prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script",
+    "traspaso": "node --env-file=.env.local tools/traspaso.ts"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",
     "@neon/env": "^2.1.20",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@vercel/functions": "3.12.1",
     "lucide-react": "1.88.0",
     "motion": "15.0.1",
@@ -21,12 +27,19 @@
     "nodemailer": "10.6.7",
     "pg": "8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
     "@electric-sql/pglite-socket": "^0.3.4",
     "@tailwindcss/postcss": "4.3.5",
-    "tailwindcss": "4.3.5"
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "prisma": "7.10.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "7.1.2"
   }
 }
