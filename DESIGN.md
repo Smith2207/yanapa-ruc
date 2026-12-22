@@ -3,12 +3,16 @@
 Registra el sistema visual que ya usa la app. Los valores viven en `app/globals.css`.
 
 ## Color
-Verde lago, por el Titicaca, sobre un fondo verde muy claro y tarjetas blancas. Es el único color de acción. El magenta del awayo queda para el foco del teclado y acentos puntuales. Verde oliva, ámbar y rojo se usan solo para estados (al día, atención, riesgo). Siempre con las variables (`bg-surface`, `text-ink-2`, `bg-brand`), nunca con hexadecimales en los componentes; los videos (`components/Clips.jsx`) y el logo llevan los suyos. Modo oscuro propio: manda `data-tema` en `<html>`, que se pone antes de pintar (`lib/tema.js`).
+Azul noche (`#101C2C`) sobre blanco humo (`#F4F6F8`), con tarjetas blancas y pizarra (`#26384B`) para el segundo nivel. El azul noche es el único color de acción. El dorado (`#D5A85D`) es de realce, no de acción: para el foco del teclado y el texto de acento va su versión oscura (`--accent`), que sí alcanza contraste; el dorado puro vive en `--dorado`. Verde, ámbar y rojo se usan solo para estados (al día, atención, riesgo). Siempre con las variables (`bg-surface`, `text-ink-2`, `bg-brand`), nunca con hexadecimales en los componentes; los videos (`components/Clips.jsx`) y el logo llevan los suyos. Los literales de la marca, para el manifiesto y el `themeColor`, están en `lib/marca.ts`.
 
-Gráfico del negocio: ventas `--serie-1` (verde lago) y compras `--serie-2` (naranja). Solo para esas dos series; los montos van en tinta.
+Modo oscuro propio: manda `data-tema` en `<html>`, que se pone antes de pintar (`lib/tema.js`). En oscuro el azul noche pasa a ser la tarjeta y la acción pasa a dorado.
+
+Gráfico del negocio: ventas `--serie-1` (azul) y compras `--serie-2` (dorado oscuro). Se distinguen por tono y por claridad, no solo por color. Solo para esas dos series; los montos van en tinta.
 
 ## Tipografía
-Bricolage Grotesque para títulos y montos grandes; Atkinson Hyperlegible para todo lo demás (hecha para leer sin esfuerzo). Cifras tabulares. Texto de lectura de hasta 65 caracteres por línea.
+Manrope para títulos y montos grandes; Inter para todo lo demás. Las sirve la propia app (`next/font` las descarga en el build): ninguna petición sale a un CDN, y la CSP lo fija con `font-src 'self'`. Cifras tabulares. Texto de lectura de hasta 65 caracteres por línea.
+
+Antes la lectura iba en Atkinson Hyperlegible, elegida porque está hecha para leer con menos esfuerzo —importa, con este público—. El archivo sigue en `app/fonts` y volver es una línea en `app/layout.jsx`.
 
 ## Formas y espacio
 Botones en píldora, campos con radio 16 px y alto mínimo de 44 px; tarjetas con radio 24 px, sin borde ni sombra: las separa el fondo. Sin tarjetas dentro de tarjetas.

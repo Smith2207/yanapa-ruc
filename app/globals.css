@@ -1,74 +1,79 @@
 @import "tailwindcss";
 
-/* Yanapa RUC · sistema de diseño
- * Marca: azul (confianza, sobrio) con grises neutros. Acento: turquesa del lago Titicaca.
- * Estados claros: verde (al día), ámbar (atención), rojo (riesgo). Modo oscuro propio. */
+/* KALLPA · sistema de diseño
+ * Marca: azul noche (#101C2C) con pizarra (#26384B) sobre blanco humo (#F4F6F8).
+ * Acento: dorado (#D5A85D), decorativo y de realce; para el foco va su versión oscura,
+ * que sí alcanza contraste. Estados: verde (al día), ámbar (atención), rojo (riesgo).
+ * En oscuro la acción pasa a dorado sobre azul noche.
+ * Ningún componente escribe un hexadecimal: todo sale de estas variables. */
 
 /* data-tema lo pone components/Tema.jsx antes de pintar: lo que eligió la persona o, si no eligió, lo del dispositivo */
 @custom-variant dark { @media screen { &:where([data-tema="oscuro"] *) { @slot; } } }
 
 :root {
   color-scheme: light;
-  --bg: #f0f6f4;
+  --bg: #f4f6f8;            /* blanco humo */
   --surface: #ffffff;
-  --surface-2: #e7f0ee;
-  --ink: #0e2124;
-  --ink-2: #46585a;
-  --line: #d8e4e1;
-  --brand: #0b625c;
-  --brand-2: #084a46;
+  --surface-2: #e9edf2;
+  --ink: #101c2c;           /* azul noche */
+  --ink-2: #5a6b7d;         /* gris neutro, textos secundarios */
+  --line: #d9e0e8;
+  --brand: #101c2c;
+  --brand-2: #26384b;       /* pizarra */
   --brand-ink: #ffffff;
-  --brand-soft: #d8ece8;
-  --accent: #b4235a;
-  --accent-ink: #a01d4f;
-  --accent-soft: #fbe3ec;
-  --ok: #37690f;
-  --ok-solid: #37690f;
+  --brand-soft: #e3e8ef;
+  --dorado: #d5a85d;        /* el dorado de la marca, decorativo */
+  --accent: #8a6520;        /* dorado oscuro: foco y texto de acento, con contraste */
+  --accent-ink: #7a5a1c;
+  --accent-soft: #fbf2e1;
+  --ok: #1f6b3a;
+  --ok-solid: #1f6b3a;
   --on-ok: #ffffff;
-  --ok-soft: #e5f2d5;
-  --warn: #8f5400;
-  --warn-soft: #fff0d2;
-  --danger: #b4202d;
-  --danger-soft: #fde3e5;
-  --hero-1: #0b2e33;
-  --hero-2: #0b625c;
-  --hero-3: #0b625c;
-  --serie-1: #0f7c74; /* ventas */
-  --serie-2: #d97706; /* compras */
-  --sombra: 0 1px 2px rgb(14 33 36 / 0.05), 0 12px 32px -16px rgb(14 33 36 / 0.22);
-  --sombra-alta: 0 2px 6px rgb(14 33 36 / 0.07), 0 28px 60px -28px rgb(14 33 36 / 0.32);
-  --borde: rgb(14 33 36 / 0.07);
+  --ok-soft: #e3f2e8;
+  --warn: #8a5a00;
+  --warn-soft: #fdf0d8;
+  --danger: #a8232e;
+  --danger-soft: #fce4e6;
+  --hero-1: #101c2c;
+  --hero-2: #26384b;
+  --hero-3: #26384b;
+  --serie-1: #1c3350; /* ventas */
+  --serie-2: #b07d1f; /* compras */
+  --sombra: 0 1px 2px rgb(16 28 44 / 0.05), 0 12px 32px -16px rgb(16 28 44 / 0.22);
+  --sombra-alta: 0 2px 6px rgb(16 28 44 / 0.07), 0 28px 60px -28px rgb(16 28 44 / 0.32);
+  --borde: rgb(16 28 44 / 0.08);
 }
 
 @media screen {
   :root[data-tema="oscuro"] {
     color-scheme: dark;
-    --bg: #0a1516;
-    --surface: #112123;
-    --surface-2: #1a2f31;
-    --ink: #e6f1ef;
-    --ink-2: #a3b8b6;
-    --line: #284341;
-    --brand: #5fd6c6;
-    --brand-2: #8ae6da;
-    --brand-ink: #06201d;
-    --brand-soft: #143b38;
-    --accent: #ff8fb3;
-    --accent-ink: #ffa9c4;
-    --accent-soft: #45192b;
-    --ok: #a3d977;
-    --ok-solid: #8ccf5a;
-    --on-ok: #122403;
-    --ok-soft: #22340f;
-    --warn: #ffc566;
-    --warn-soft: #3a2a0c;
-    --danger: #ff8a8f;
-    --danger-soft: #3d1a1f;
-    --hero-1: #123236;
-    --hero-2: #143b38;
-    --hero-3: #143b38;
-    --serie-1: #2fa89b;
-    --serie-2: #c77700;
+    --bg: #0a1119;
+    --surface: #101c2c;       /* el azul noche pasa a ser la tarjeta */
+    --surface-2: #1a2838;
+    --ink: #e8edf3;
+    --ink-2: #9baabb;
+    --line: #26384b;          /* pizarra */
+    --brand: #d5a85d;         /* en oscuro, la acción es el dorado */
+    --brand-2: #e4bf82;
+    --brand-ink: #101c2c;
+    --brand-soft: #2a2316;
+    --dorado: #d5a85d;
+    --accent: #d5a85d;
+    --accent-ink: #e4bf82;
+    --accent-soft: #33291a;
+    --ok: #86c98f;
+    --ok-solid: #4f9e61;
+    --on-ok: #07160b;
+    --ok-soft: #16301d;
+    --warn: #e9b765;
+    --warn-soft: #36280d;
+    --danger: #f09097;
+    --danger-soft: #3b171b;
+    --hero-1: #101c2c;
+    --hero-2: #26384b;
+    --hero-3: #26384b;
+    --serie-1: #7fa9d9;
+    --serie-2: #d5a85d;
     --sombra: 0 1px 2px rgb(0 0 0 / 0.45);
     --sombra-alta: 0 2px 8px rgb(0 0 0 / 0.5), 0 30px 60px -30px rgb(0 0 0 / 0.8);
     --borde: rgb(255 255 255 / 0.08);
@@ -89,6 +94,7 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
+  --color-dorado: var(--dorado);
   --color-ok: var(--ok);
   --color-ok-solid: var(--ok-solid);
   --color-on-ok: var(--on-ok);
@@ -97,8 +103,8 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-atkinson), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --shadow-suave: var(--sombra);
   --shadow-alta: var(--sombra-alta);
   --color-borde: var(--borde);
@@ -133,7 +139,7 @@ h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; text
 /* Deslizadores grandes y fáciles de tocar */
 input[type="range"].deslizador { -webkit-appearance: none; appearance: none; width: 100%; height: 36px; background: transparent; cursor: pointer; }
 input[type="range"].deslizador::-webkit-slider-runnable-track { height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--brand) var(--lleno, 0%), var(--line) var(--lleno, 0%)); }
-input[type="range"].deslizador::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--surface); border: 4px solid var(--brand); box-shadow: 0 4px 12px rgb(11 98 92 / 0.3); transition: transform 0.15s; }
+input[type="range"].deslizador::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; background: var(--surface); border: 4px solid var(--brand); box-shadow: 0 4px 12px rgb(16 28 44 / 0.3); transition: transform 0.15s; }
 input[type="range"].deslizador:active::-webkit-slider-thumb { transform: scale(1.15); }
 input[type="range"].deslizador::-moz-range-track { height: 10px; border-radius: 99px; background: var(--line); }
 input[type="range"].deslizador::-moz-range-progress { height: 10px; border-radius: 99px; background: var(--brand); }

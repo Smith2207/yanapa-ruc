@@ -2,7 +2,7 @@
 /* El panel del sistema, para quien lo administra. Todo lo decide el servidor (app/api/admin):
  * si el correo no es el del administrador, esta pantalla no recibe nada. */
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, ChartNoAxesColumn, RefreshCw, Store, ThumbsUp, Trash2, Users } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesColumn, Globe, RefreshCw, Store, ThumbsUp, Trash2, Users } from 'lucide-react';
 import { pedir } from '@/lib/pedir';
 import { fechaCorta, mayuscula, nombrePeriodo, soles } from '@/lib/util';
 import { Alerta, Boton, Lista, Tarjeta, cx, useApp } from './ui';
@@ -12,8 +12,10 @@ const VISTAS = [
   ['resumen', 'Resumen', ChartNoAxesColumn, 'Cuentas y correos'],
   ['todo', 'Los negocios', Store, 'Todo lo que se mueve'],
   ['cuentas', 'Cuentas', Users, 'Una por una'],
+  ['dominios', 'Dominios', Globe, 'Quién pidió el suyo'],
   ['opiniones', 'Opiniones', ThumbsUp, 'Qué votaron']
 ];
+const DOM = { pedido: ['En cola', 'text-ink-2'], dns_pendiente: ['Falta su DNS', 'text-warn'], verificado: ['Verificado', 'text-brand'], activo: ['Funcionando', 'text-ok'], fallo: ['No se pudo', 'text-danger'] };
 const REG = { NRUS: 'Nuevo RUS', RER: 'RER', RMT: 'RMT', RG: 'Régimen General', RER_RMT: 'RER o RMT', 'sin decir': 'Sin decir' };
 const TIPOS = { respuesta: 'Respuestas', regimen: 'Resultados de régimen' };
 
@@ -192,6 +194,44 @@ function Todo({ d, abrir }) {
   );
 }
 
+/* La cola de dominios: conectar, volver a preguntar si ya apunta, o decir que no se va a conectar */
+function Dominios({ d, recargar }) {
+  const { aviso } = useApp();
+  const [ocupado, setOcupado] = useState(0);
+  const hacer = async (x, que) => {
+    if (que === 'rechazar' && !window.confirm('¿Decirle que ' + x.dominio + ' no se va a conectar?')) return;
+    setOcupado(x.id);
+    const r = await pedir('/api/admin', { accion: 'dominio', id: x.id, hacer: que });
+    setOcupado(0);
+    aviso(r.ok ? 'Listo: ' + (DOM[r.estado] ? DOM[r.estado][0] : r.estado) : r.texto);
+    if (r.ok) recargar();
+  };
+  return (
+    <Lista className="grid items-start gap-4">
+      {!d.proveedor && <Tarjeta><Alerta>Faltan las claves del proveedor (VERCEL_TOKEN y VERCEL_PROJECT_ID). Puedes ver la cola, pero no conectar nada todavía.</Alerta></Tarjeta>}
+      <Tarjeta titulo={d.dominios.length ? d.dominios.length + (d.dominios.length === 1 ? ' pedido' : ' pedidos') : 'Dominios propios'}>
+        {d.dominios.length ? (
+          <ul className="grid divide-y divide-line">
+            {d.dominios.map((x) => (
+              <li key={x.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+                <span className="grid min-w-0 leading-tight">
+                  <strong className="break-all">{x.dominio}</strong>
+                  <span className="truncate text-sm text-ink-2">{x.negocio || x.correo} · pedido el {fechaCorta(String(x.pedida).slice(0, 10)).replace(/ de \d{4}$/, '')}</span>
+                  <span className={cx('text-sm font-bold', DOM[x.estado][1])}>{DOM[x.estado][0]}{x.detalle ? ' · ' + x.detalle : ''}</span>
+                </span>
+                <span className="flex flex-wrap gap-2">
+                  {x.estado !== 'activo' && <Boton variante="suave" chico ancho={false} disabled={ocupado === x.id} onClick={() => hacer(x, 'conectar')}>{x.estado === 'pedido' ? 'Conectar' : 'Volver a revisar'}</Boton>}
+                  {x.estado !== 'fallo' && <Boton variante="fantasma" chico ancho={false} disabled={ocupado === x.id} onClick={() => hacer(x, 'rechazar')}>No conectar</Boton>}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-ink-2">Nadie ha pedido su dominio todavía.</p>}
+      </Tarjeta>
+    </Lista>
+  );
+}
+
 function Opiniones({ d }) {
   return (
     <Tarjeta titulo="Qué votaron, una por una">
@@ -245,7 +285,8 @@ export default function Admin() {
                 : ver === 'resumen' ? <Resumen d={d} />
                   : ver === 'todo' ? <Todo d={d} abrir={setNegocio} />
                     : ver === 'cuentas' ? <Cuentas d={d} recargar={cargar} abrir={setNegocio} />
-                      : <Opiniones d={d} />}
+                      : ver === 'dominios' ? <Dominios d={d} recargar={cargar} />
+                        : <Opiniones d={d} />}
         </div>
       </div>
     </div>

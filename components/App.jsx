@@ -25,6 +25,8 @@ import Reportes from './Reportes';
 import TuIA from './TuIA';
 import Asesor from './Asesor';
 import Admin from './Admin';
+import Tienda from './Tienda';
+import Planes2 from '@/lib/planes';
 import { BotonTema } from './Tema';
 import { Logo } from './Logo';
 import { DetalleRegimen, Guia } from './Hojas';
@@ -65,6 +67,9 @@ const MENU = [
     { id: 'reportes', texto: 'Reportes y libros', Icono: BookOpen },
     { id: 'ia', texto: 'Tu IA', Icono: BrainCircuit }
   ]],
+  ['Vender más', [
+    { id: 'tienda', texto: 'Mi tienda', Icono: Store, modulo: 'tienda' }
+  ]],
   ['Ajustes', [
     { id: 'perfil', texto: 'Mi perfil', Icono: UserRound },
     { id: 'negocio', texto: 'Datos del negocio', Icono: Store },
@@ -74,7 +79,7 @@ const MENU = [
 ];
 const ABAJO = ['contador', 'ventas', 'compras', 'declarar'];
 const DEL_NEGOCIO = { contador: Panel, ventas: Ventas, vender: Vender, compras: Compras, productos: Productos, declarar: Declarar, reportes: Reportes, ia: TuIA };
-const SUELTAS = { inicio: Portada, situacion: Situacion, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiPerfil, perfil: MiPerfil, negocio: AjustesNegocio, asesor: Asesor, admin: Admin };
+const SUELTAS = { inicio: Portada, situacion: Situacion, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiPerfil, perfil: MiPerfil, negocio: AjustesNegocio, asesor: Asesor, admin: Admin, tienda: Tienda };
 const VISTAS = Object.keys(SUELTAS).concat(Object.keys(DEL_NEGOCIO));
 // Qué botón del menú se marca en las pantallas que no están en él
 const PADRE = { riesgo: 'regimen', planes: 'inicio', admin: 'inicio' };
@@ -259,7 +264,9 @@ export default function App() {
   // El panel del sistema sale solo si el servidor dice que esta cuenta lo administra
   /* El sistema se arma con lo que la persona contestó: quien solo da servicios no ve productos ni kárdex */
   const soloServicios = perfil.empresa.vende === 'servicios';
-  const suyo = MENU.map(([g, l]) => [g, l.filter((x) => !(soloServicios && x.id === 'productos'))]);
+  // Mientras no se cobre, el plan sale del régimen: así nadie pierde lo que ya usaba
+  const plan = Planes2.sugerido(perfil.resultado?.regimen, perfil.empresa);
+  const suyo = MENU.map(([g, l]) => [g, l.filter((x) => !(soloServicios && x.id === 'productos') && (!x.modulo || Planes2.puede(plan, x.modulo)))]).filter(([, l]) => l.length);
   const grupos = admin ? suyo.concat([['Sistema', [{ id: 'admin', texto: 'Panel del sistema', Icono: Gauge }]]]) : suyo;
   const abajo = enNegocio
     ? suyo.flatMap(([, l]) => l).filter((x) => ABAJO.includes(x.id)).concat([{ id: 'mas', texto: 'Más', Icono: Menu }])
@@ -369,7 +376,7 @@ export default function App() {
                 const activo = p.id === 'mas' ? !!hoja && hoja.tipo === 'menu' : pestana === p.id;
                 return (
                   <button key={p.id} type="button" onClick={() => (p.id === 'mas' ? abrir('menu') : ir(p.id))} aria-current={activo ? 'page' : undefined}
-                    className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 py-2 text-[0.68rem] min-[400px]:text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
+                    className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 px-0.5 py-2 text-[0.63rem] min-[360px]:text-[0.68rem] min-[400px]:text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
                     {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-0 inset-y-1.5 rounded-2xl bg-brand-soft sm:inset-x-2" />}
                     <motion.span className="relative" ><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
                     <span className="relative whitespace-nowrap">{p.texto}</span>

@@ -2,6 +2,7 @@
  * Para cualquier otra persona esta dirección no existe: contesta 404, sin decir que hay un panel. */
 import { db } from '@/lib/db';
 import { conCuidado, cuentaActual, fallo, leerCuerpo, responder } from '@/lib/servidor';
+import { agregar, revisar } from '@/lib/dominios';
 
 const esAdmin = (correo) => {
   const a = (process.env.ADMIN_CORREO || '').trim().toLowerCase();
@@ -88,6 +89,13 @@ export const GET = conCuidado('admin', async (request) => {
       movimiento: movimiento.slice(0, 50) });
   }
 
+  // La cola de dominios propios: quién lo pidió, en qué va y qué falta
+  if (ver === 'dominios') {
+    const { rows } = await db().query(`SELECT d.id, d.dominio, d.estado, d.detalle, d.pedida, d.movida, c.correo, c.slug,
+      c.negocio->'empresa'->>'nombre' AS negocio FROM dominios d JOIN cuentas c ON c.id = d.cuenta ORDER BY d.pedida DESC LIMIT 100`);
+    return responder({ ok: true, dominios: rows, proveedor: !!process.env.VERCEL_TOKEN && !!process.env.VERCEL_PROJECT_ID });
+  }
+
   if (ver === 'opiniones') {
     const { rows } = await db().query(`SELECT tipo, clave, count(*) FILTER (WHERE util)::int si, count(*) FILTER (WHERE NOT util)::int no
       FROM opiniones GROUP BY tipo, clave ORDER BY count(*) DESC LIMIT 80`);
@@ -109,7 +117,24 @@ export const POST = conCuidado('admin', async (request) => {
   const yo = await guardia();
   if (!yo) return fallo('nada', 404);
   const x = await leerCuerpo(request, 500);
-  if (!x || x.accion !== 'borrar') return fallo('datos', 400);
+  if (!x) return fallo('datos', 400);
+
+  // Conectar un dominio, o volver a preguntar si ya apunta
+  if (x.accion === 'dominio') {
+    const id = Number(x.id);
+    if (!Number.isInteger(id) || id <= 0) return fallo('datos', 400);
+    const { rows } = await db().query('SELECT dominio, estado FROM dominios WHERE id = $1', [id]);
+    if (!rows[0]) return fallo('nada', 404);
+    if (x.hacer === 'rechazar') {
+      await db().query("UPDATE dominios SET estado = 'fallo', detalle = $2, movida = now() WHERE id = $1", [id, String(x.detalle || 'No se va a conectar.').slice(0, 500)]);
+      return responder({ ok: true, estado: 'fallo' });
+    }
+    const r = rows[0].estado === 'pedido' ? await agregar(rows[0].dominio) : await revisar(rows[0].dominio);
+    await db().query('UPDATE dominios SET estado = $2, detalle = $3, movida = now() WHERE id = $1', [id, r.estado, String(r.detalle || '').slice(0, 500)]);
+    return responder({ ok: true, estado: r.estado, detalle: r.detalle });
+  }
+
+  if (x.accion !== 'borrar') return fallo('datos', 400);
   const id = Number(x.id);
   if (!Number.isInteger(id) || id <= 0) return fallo('datos', 400);
   if (id === yo.id) return fallo('tuya', 400); // la del panel no se borra desde aquí
