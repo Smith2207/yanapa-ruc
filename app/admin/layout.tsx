@@ -11,7 +11,7 @@
  */
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, CreditCard, Gauge } from 'lucide-react';
+import { BookOpenCheck, Building2, CreditCard, Gauge } from 'lucide-react';
 import { adminActual } from '@/lib/adminServidor';
 import { marca } from '@/lib/marca';
 
@@ -29,7 +29,8 @@ export const metadata = {
 const SECCIONES = [
   { href: '/admin', titulo: 'Resumen', Icono: Gauge },
   { href: '/admin/empresas', titulo: 'Negocios', Icono: Building2 },
-  { href: '/admin/planes', titulo: 'Planes', Icono: CreditCard }
+  { href: '/admin/planes', titulo: 'Planes', Icono: CreditCard },
+  { href: '/admin/documentos', titulo: 'Documentos', Icono: BookOpenCheck }
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

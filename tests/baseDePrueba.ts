@@ -16,12 +16,27 @@ export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 export async function levantarBase(puerto: number): Promise<{ prisma: PrismaClient; cerrar: () => Promise<void> }> {
   const base = await PGlite.create();
   const dir = path.join(RAIZ, 'db/migraciones');
+  /* Las tablas que se quedaron sin crear porque su migración se saltó. Hace falta
+   * guardarlas: una migración posterior que toque una de ellas falla con «no existe»,
+   * y eso no es un error suyo, es la consecuencia de haber saltado la anterior. Sin
+   * esto, añadir una columna a `fragmentos_sunat` rompía TODAS las pruebas con base.
+   * Se mira qué tabla nombra el error, no se tragan los fallos a ciegas. */
+  const sinCrear = new Set<string>();
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql') && !x.startsWith('._')).sort()) {
+    const sql = readFileSync(path.join(dir, f), 'utf8');
     try {
-      await base.exec(readFileSync(path.join(dir, f), 'utf8'));
+      await base.exec(sql);
     } catch (e) {
+      const msg = (e as Error).message;
       // pglite no trae pgvector; lo que dependa de él se salta, igual que en `npm run local`
-      if (!/extension "\w+" is not available/.test((e as Error).message)) throw new Error(`migración ${f}: ${(e as Error).message}`);
+      if (/extension "\w+" is not available/.test(msg)) {
+        for (const m of sql.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?"?(\w+)"?/gi)) sinCrear.add(m[1]!.toLowerCase());
+        continue;
+      }
+      // Y lo que toca una tabla que aquella migración no llegó a crear, también
+      const falta = /relation "(\w+)" does not exist/.exec(msg);
+      if (falta && sinCrear.has(falta[1]!.toLowerCase())) continue;
+      throw new Error(`migración ${f}: ${msg}`);
     }
   }
   const servidor = new PGLiteSocketServer({ db: base, port: puerto, host: '127.0.0.1', maxConnections: 10 });

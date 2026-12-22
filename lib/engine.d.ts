@@ -60,9 +60,44 @@ export type Cronograma = {
   atrasados(digito: number, hoy: string, declarados: string[]): Vencimiento[];
 };
 
+/* El asistente de preguntas libres. Lo único que puede contestar es el texto de un
+ * fragmento que ya estaba guardado: no redacta, no resume y no completa. Por eso
+ * `encontrado: false` es una respuesta de pleno derecho y no un error. */
+export type RespuestaAsistente = {
+  encontrado: boolean;
+  /** El texto del fragmento, tal cual. Cuando no encuentra, la frase que lo dice. */
+  texto: string;
+  fuente: string;
+  url: string;
+  /** El identificador estable del fragmento, o null si no encontró ninguno. */
+  id: string | null;
+  /** Qué pantalla conviene abrir después. */
+  accion?: string | null;
+  parecidas: { id: string; titulo: string }[];
+};
+
+export type Asistente = {
+  responder(pregunta: string): RespuestaAsistente;
+  buscar(pregunta: string): {
+    conceptos: string[];
+    nombrados: string[];
+    lista: { f: { id: string; titulo: string }; puntaje: number; palabras: string[]; propias: number }[];
+  };
+};
+
+/** Lo que `crearAsistente` necesita: los fragmentos y a dónde mandar si no sabe. */
+export type DatosAsistente = {
+  fragmentos: {
+    id: string; claves: string[]; texto: string;
+    fuente: string; url: string; titulo: string; accion?: string;
+  }[];
+  enlace_sunat: string;
+};
+
 declare const Y: {
   crearMotor(reglas: unknown): Motor;
   crearCronograma(datos: unknown): Cronograma;
+  crearAsistente(datos: DatosAsistente): Asistente;
 };
 
 export default Y;

@@ -981,6 +981,12 @@ model FragmentoSunat {
   id          BigInt   @id @default(autoincrement())
   documentoId BigInt   @map("documento_id")
   orden       Int
+  /// Identificador estable que sobrevive a un reindexado: lo guardan las opiniones.
+  slug        String   @default("")
+  /// La pregunta que este fragmento responde, tal como la haría una persona.
+  titulo      String   @default("")
+  /// Qué pantalla conviene abrir después de leerlo. Vacío si ninguna.
+  accion      String   @default("")
   texto       String
   /// Palabras clave para la búsqueda sin modelo (la que ya usa `data/fragmentos.json`).
   claves      String[]

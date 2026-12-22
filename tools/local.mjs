@@ -20,17 +20,30 @@ const db = await PGlite.create(path.join(casa, 'base'));
 await db.exec('CREATE TABLE IF NOT EXISTS migraciones (nombre text PRIMARY KEY)');
 const hechas = new Set((await db.query('SELECT nombre FROM migraciones')).rows.map((r) => r.nombre));
 const dir = path.join(RAIZ, 'db', 'migraciones');
+/* Las tablas que no llegaron a crearse porque su migración se saltó. Una migración
+ * posterior que toque una de ellas falla con «no existe», y eso no es culpa suya: es la
+ * consecuencia de haber saltado la anterior. Se mira qué tabla nombra el error, no se
+ * tragan los fallos a ciegas. (Añadirle una columna a `fragmentos_sunat`, que vive en la
+ * migración de pgvector, tumbaba `npm run local` entero.) */
+const sinCrear = new Set();
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.sql') && !x.startsWith('._')).sort()) {
   if (hechas.has(f)) continue;
+  const sql = readFileSync(path.join(dir, f), 'utf8');
   try {
-    await db.exec(readFileSync(path.join(dir, f), 'utf8'));
+    await db.exec(sql);
     await db.query('INSERT INTO migraciones (nombre) VALUES ($1)', [f]);
   } catch (e) {
     // pglite no trae todas las extensiones de Neon (pgvector, por ejemplo). Lo que
     // dependa de una extensión que falte se salta aquí y se aplica igual en Neon:
     // así trabajar en la computadora nunca se cae por algo que allá sí existe.
     if (/extension "\w+" is not available/.test(e.message)) {
+      for (const m of sql.matchAll(/CREATE TABLE (?:IF NOT EXISTS )?"?(\w+)"?/gi)) sinCrear.add(m[1].toLowerCase());
       console.log('saltada en local (necesita una extensión que pglite no trae):', f, '→', e.message);
+      continue;
+    }
+    const falta = /relation "(\w+)" does not exist/.exec(e.message);
+    if (falta && sinCrear.has(falta[1].toLowerCase())) {
+      console.log('saltada en local (toca una tabla de una migración saltada):', f);
       continue;
     }
     console.error('La migración', f, 'falló:', e.message);

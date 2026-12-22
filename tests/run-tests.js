@@ -2259,6 +2259,42 @@ const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => n
     igual(rotos, [], 'enlaces del portal que no llevan a ninguna página');
   });
 
+  prueba('El asistente no trae ninguna clave ni ningún proveedor escrito en el código', () => {
+    /* «Nunca expongas claves de IA, base de datos o Vercel en el frontend.» Y tampoco en
+     * el servidor: una clave en el código está en el repositorio para siempre. Si algún
+     * día se conecta un proveedor, su clave sale de una variable de entorno. */
+    const fs = require('node:fs');
+    const malos = [];
+    const mirar = (ruta) => {
+      const t = leerTexto(ruta);
+      // Una clave de verdad: sk-…, claves largas en comillas junto a una palabra de clave
+      if (/['"`](sk-|sk_live|AIza|xoxb-)[A-Za-z0-9_-]{8,}/.test(t)) malos.push(ruta + ': parece una clave');
+      if (/\b(api_?key|apiKey)\s*[:=]\s*['"`][A-Za-z0-9_-]{12,}/.test(t)) malos.push(ruta + ': una clave escrita');
+      // Un cliente de IA importado sin que nadie haya conectado nada
+      if (/from\s+['"](openai|@anthropic-ai|@google\/gen|cohere)/.test(t)) malos.push(ruta + ': importa un cliente de IA');
+    };
+    const buscar = (dir) => {
+      for (const e of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {
+        if (e.name.startsWith('._') || e.name === 'generado') continue;
+        const ruta = dir + '/' + e.name;
+        if (e.isDirectory()) { buscar(ruta); continue; }
+        if (/\.(ts|tsx|js|jsx|mjs)$/.test(e.name)) mirar(ruta);
+      }
+    };
+    buscar('lib'); buscar('app'); buscar('tools');
+    igual(malos, [], 'claves o clientes de IA en el código');
+  });
+
+  prueba('El asistente solo enseña una respuesta si trae su cita', () => {
+    /* La pantalla no puede pintar una afirmación sobre impuestos sin el enlace que la
+     * respalda. En el módulo está garantizado; aquí se comprueba que la pantalla no se
+     * salte la condición por su cuenta. */
+    const t = leerTexto('app/app/asistente/page.tsx');
+    cierto(/r\.encontrado && r\.cita/.test(t), 'pinta la respuesta solo con encontrado Y cita');
+    cierto(/r && !r\.encontrado/.test(t), 'y tiene su caso para cuando no sabe');
+    cierto(/no redacto|copiado del documento/i.test(t), 'y dice que no redacta');
+  });
+
   prueba('Ningún enlace con pinta de botón se queda subrayado', () => {
     /* globals.css subraya TODO enlace, que para una frase está bien y para un botón no:
      * un botón relleno con el texto subrayado se ve como un enlace roto. Se descubrió

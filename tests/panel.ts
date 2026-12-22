@@ -171,12 +171,12 @@ await prueba('El menú solo muestra lo que el plan abre y el rol permite', async
   const vendedor = ambitoDe(bodega.id, Rol.VENDEDOR, ['orientacion', 'ventas', 'productos', 'finanzas', 'compras']);
   const titulos = menuDe(vendedor).map((e) => e.titulo);
   // Finanzas y Compras las abre el plan, pero un vendedor no las toca
-  igual(titulos, ['Resumen', 'Ventas', 'Productos'], 'lo que ve un vendedor');
+  igual(titulos, ['Resumen', 'Ventas', 'Productos', 'Consultas'], 'lo que ve un vendedor');
 });
 
 await prueba('Al plan gratis se le dice qué le falta, y no se le ofrece lo que ya tiene', async () => {
   const radar = ambitoDe(bodega.id, Rol.PROPIETARIO, ['orientacion', 'productos', 'ventas', 'tienda'], 'radar');
-  igual(menuDe(radar).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos'], 'lo que Radar Free abre hoy');
+  igual(menuDe(radar).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos', 'Consultas'], 'lo que Radar Free abre hoy');
   const falta = cerradoPorPlan(radar).map((e) => e.titulo);
   igual(falta, ['Compras', 'Clientes', 'Inventario', 'Finanzas', 'Impuestos'], 'lo que le abriría un plan mayor');
   cierto(!falta.includes('Ventas') && !falta.includes('Productos'), 'no se le ofrece lo que ya tiene');
@@ -188,9 +188,9 @@ await prueba('A un rol recortado sí se le cierran pantallas que existen', async
   const contador = ambitoDe(bodega.id, Rol.CONTADOR, ['orientacion', 'productos', 'ventas']);
   // El contador mira lo financiero y lo tributario, pero Ventas y Productos piden «leer»,
   // que sí tiene: lo que no podría es registrar. Ver la lista está bien.
-  igual(menuDe(contador).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos'], 'puede leer las tres');
+  igual(menuDe(contador).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos', 'Consultas'], 'puede leer las tres');
   const soloLectura = ambitoDe(bodega.id, Rol.SOLO_LECTURA, ['orientacion', 'productos', 'ventas', 'tienda']);
-  igual(menuDe(soloLectura).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos'], 'y quien solo mira, también');
+  igual(menuDe(soloLectura).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos', 'Consultas'], 'y quien solo mira, también');
 });
 
 await prueba('Ninguna entrada del menú apunta a una pantalla que no existe', async () => {

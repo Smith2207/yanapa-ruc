@@ -6,7 +6,7 @@
  */
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Boxes, FileText, LayoutDashboard, Package, Receipt, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
+import { Boxes, FileText, LayoutDashboard, MessageCircleQuestion, Package, Receipt, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
 import { contexto } from '@/lib/empresa';
 import { adminActual } from '@/lib/adminServidor';
 import { cerradoPorPlan, menuDe } from '@/lib/navegacion';
@@ -15,7 +15,7 @@ import { ROL, nombrar } from '@/lib/etiquetas';
 
 export const dynamic = 'force-dynamic';
 
-const ICONOS = { LayoutDashboard, Receipt, Package, ShoppingCart, Users, Boxes, Wallet, FileText, Store } as const;
+const ICONOS = { LayoutDashboard, Receipt, Package, ShoppingCart, Users, Boxes, Wallet, FileText, Store, MessageCircleQuestion } as const;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const ctx = await contexto();

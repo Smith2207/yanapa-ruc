@@ -494,3 +494,77 @@ mordía**: estos archivos explican en su cabecera por qué puerta pasan, y busca
 `exigirAdmin()` en el texto entero lo encontraba en la explicación aunque la llamada no
 estuviera. El guardián viejo tenía el mismo agujero desde siempre. Ahora los dos quitan los
 comentarios antes de mirar: se vigila el código, no lo que el código dice de sí mismo.
+
+## El asistente tributario: responde con documentos o no responde
+
+El documento pide un RAG con citas verificables. Lo que había ya era medio camino, y mejor
+de lo que parecía: `lib/engine.js` traía un buscador TF-IDF afinado para esto —sabe que
+«¿Nuevo RUS o RER?» es una comparación, y que «¿qué pasa si declaro tarde?» pregunta por la
+multa y no por la fecha— y `data/fragmentos.json` traía treinta trozos de documentos
+oficiales de SUNAT, gob.pe y El Peruano, copiados con su enlace. No se reescribió ninguno
+de los dos.
+
+### Por qué esto no puede inventarse una norma
+
+No es que se le pida que no invente: **es que no tiene con qué**. Lo único que devuelve
+cuando encuentra algo es el texto guardado de un fragmento, con su enlace. No hay ningún
+paso donde se redacte, se resuma ni se complete. Un modelo que redactara la respuesta podría
+equivocarse en una tasa y sonaría igual de seguro; esto no puede, porque no escribe.
+
+De ahí que `encontrado: false` sea una respuesta normal y no un fallo. Hay tres pruebas que
+lo sostienen, y las tres corren contra el corpus entero:
+
+1. **Nunca contesta sin cita.** Se preguntan las treinta preguntas del corpus y se comprueba
+   que ninguna respuesta afirmativa sale sin enlace.
+2. **El texto está guardado tal cual.** Aunque hubiera cita, si el texto no fuera el del
+   documento, la cita estaría respaldando algo que el documento no dice.
+3. **Lo que no sabe lo dice.** Incluso con una pregunta tributaria que suena a lo que sabe
+   —la tasa del ISC para cerveza artesanal— contesta que no la tiene. Comprobado también en
+   el navegador, con el servidor levantado.
+
+### El modo general, que no existe
+
+El documento pide dos modos. El general necesita un proveedor de IA y no hay ninguno
+conectado: `IA_PROVEEDOR` e `IA_API_KEY` están documentadas más arriba y vacías.
+`hayGenerador()` dice la verdad sobre eso y la pantalla la enseña: «no hay ninguna
+inteligencia artificial conectada, así que no puedo conversar ni opinar sobre tu caso».
+No se simula. Un modo general fingido sería texto inventado con aspecto de respuesta
+oficial, que es lo peor que puede hacer algo que la gente usa para decidir cuánto paga.
+Hay una prueba que falla si aparece una clave escrita en el código o un cliente de IA
+importado sin que nadie haya conectado nada.
+
+### El corpus: de la base, y si no, de la semilla
+
+`npm run indexar` pasa `data/fragmentos.json` a `documentos_sunat` + `fragmentos_sunat`.
+Es idempotente: un documento se reconoce por su enlace y solo se vuelve a trocear si cambió
+su texto (el hash va sobre el texto, no sobre las claves de búsqueda: afinar la búsqueda no
+es que el documento haya cambiado). Los slugs se conservan porque son lo que guardan las
+opiniones de la gente; si un reindexado los cambiara, «esta respuesta me sirvió» quedaría
+apuntando a otra cosa.
+
+Si la base está vacía o no contesta, se lee la semilla. Igual que con los planes: que la
+base falle no puede dejar sin respuesta a quien pregunta cuándo declara. **El buscador es el
+mismo en los dos casos**, y hay una prueba que compara las treinta respuestas por los dos
+caminos: dos buscadores darían dos respuestas distintas a la misma pregunta y nadie lo
+notaría.
+
+Los embeddings quedan nulos. `EMBEDDINGS_MODELO` está documentada y vacía; la búsqueda por
+palabras clave funciona sin modelo, que es como funciona hoy.
+
+### Lo que costó: una migración que tumbó todo lo demás
+
+La migración 012 añade tres columnas a `fragmentos_sunat`, que es una tabla de la migración
+008, la de pgvector. Y pglite no trae pgvector, así que tanto las pruebas como
+`npm run local` se saltan la 008 entera… y la 012 fallaba con «la tabla no existe», lo que
+**tumbó todas las pruebas con base y el entorno local completo**.
+
+El arreglo va en los dos sitios y es el mismo: una migración que falla porque le falta una
+tabla que otra migración saltada no llegó a crear, se salta también. Se mira qué tabla
+nombra el error contra las que se sabe que no se crearon, no se tragan los fallos a ciegas.
+
+### Qué se puede responder, y cómo ampliarlo
+
+`/admin/documentos` enseña el corpus. No es un detalle técnico: **es exactamente el alcance
+del producto**. Si una pregunta frecuente no tiene documento, la respuesta es «no lo sé»
+hasta que alguien añada ese documento. Ampliar lo que el asistente sabe es añadir documentos,
+no ajustar un modelo.

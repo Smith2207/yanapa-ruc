@@ -209,6 +209,36 @@ export async function fichaEmpresa(id: string): Promise<FichaEmpresa | null> {
   };
 }
 
+export type DocumentoDelCorpus = {
+  id: string;
+  titulo: string;
+  entidad: string;
+  url: string;
+  fragmentos: number;
+  activo: boolean;
+  descargado: Date;
+};
+
+/* El corpus del asistente, para verlo. Qué documentos hay y de qué entidad.
+ *
+ * No es una empresa ni es de nadie: son documentos públicos de SUNAT. Está aquí porque
+ * cubrir el corpus es el cuello de botella del asistente —lo que no está indexado, no se
+ * puede responder— y quien lleva la plataforma necesita ver qué falta. */
+export async function corpusDelAsistente(): Promise<DocumentoDelCorpus[]> {
+  await exigirAdmin();
+  const filas = await prisma.documentoSunat.findMany({
+    orderBy: [{ entidad: 'asc' }, { titulo: 'asc' }],
+    select: {
+      id: true, titulo: true, entidad: true, url: true, activo: true, descargado: true,
+      _count: { select: { fragmentos: true } }
+    }
+  }).catch(() => []);
+  return filas.map((f) => ({
+    id: String(f.id), titulo: f.titulo, entidad: f.entidad, url: f.url,
+    fragmentos: f._count.fragmentos, activo: f.activo, descargado: f.descargado
+  }));
+}
+
 /* ─────────────── lo que se cambia ─────────────── */
 
 export class CambioInvalido extends Error {
