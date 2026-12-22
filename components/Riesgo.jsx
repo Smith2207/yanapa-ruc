@@ -37,7 +37,7 @@ function Medidor({ res }) {
         )}
       </svg>
       <div className="absolute inset-x-0 bottom-0 grid justify-items-center">
-        <motion.span key={Math.round(res.usoPct)} initial={{ scale: 0.9, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className="font-display text-4xl font-extrabold">{Math.round(res.usoPct)} %</motion.span>
+        <motion.span key={Math.round(res.usoPct)} initial={{ scale: 0.9, opacity: 0.6 }} animate={{ scale: 1, opacity: 1 }} className="font-display text-3xl font-bold">{Math.round(res.usoPct)} %</motion.span>
         <span className="text-sm text-ink-2">del límite</span>
       </div>
     </div>
@@ -165,7 +165,7 @@ export default function Riesgo() {
               </AnimatePresence>, document.body)}
 
             <Tarjeta ref={tarjeta} titulo="Tu riesgo">
-              <motion.p key={res.nivel} initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={resorte} className="font-display text-4xl font-extrabold" style={{ color: COLOR[res.nivel] }}>{NOMBRES[res.nivel]}</motion.p>
+              <motion.p key={res.nivel} initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={resorte} className="font-display text-3xl font-bold" style={{ color: COLOR[res.nivel] }}>{NOMBRES[res.nivel]}</motion.p>
               <p className="text-lg font-bold">{res.superado ? 'Te pasas por ' + soles(v - lim.mensual) + ' al mes.' : v === lim.mensual ? 'Estás justo en el límite.' : 'Te faltan ' + soles(lim.mensual - v) + ' al mes para llegar al límite.'} <span className="font-normal text-ink-2">El límite es {soles(lim.mensual)}.</span></p>
               {/* Sin crecimiento la línea sería plana: no cuenta nada */}
               <div className={cx('grid items-center gap-4', g > 0 && !res.superado && 'sm:grid-cols-2')}>

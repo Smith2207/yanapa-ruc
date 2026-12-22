@@ -174,7 +174,7 @@ function R4() {
 }
 
 function R5() {
-  const tiles = [[ShieldCheck, 'Sin pedir tu DNI'], [Hash, 'Solo el último número del RUC'], [WifiOff, 'Funciona sin señal'], [Gift, 'Gratis para todos']];
+  const tiles = [[ShieldCheck, 'Sin pedir tu DNI'], [Hash, 'Solo el último número del RUC'], [Landmark, 'Reglas de SUNAT, con su fuente'], [Gift, 'Gratis para todos']];
   return (
     <Escenario>
       <Luces />

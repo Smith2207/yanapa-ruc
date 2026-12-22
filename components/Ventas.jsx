@@ -39,7 +39,7 @@ export default function Ventas() {
     <div className="grid grid-cols-1 gap-5">
       <Encabezado titulo="Ventas"><ElegirMes valor={mes} onCambio={(k) => { setMes(k); setVer('mes'); }} hoy={hoy} /></Encabezado>
       <section aria-label="Resumen del mes" className="grid grid-cols-1 items-end justify-between gap-4 border-b border-line pb-6 sm:flex">
-        <p className="grid leading-tight"><span className="text-ink-2">Vendiste en {nombreMes(mes)}</span><strong className="font-display text-5xl font-bold">{soles(x ? x.ventas : 0)}</strong></p>
+        <p className="grid leading-tight"><span className="text-ink-2">Vendiste en {nombreMes(mes)}</span><strong className="font-display text-3xl font-bold">{soles(x ? x.ventas : 0)}</strong></p>
         <div className={cx('grid gap-2 sm:flex', !f && 'grid-cols-2')}>
           <Boton ancho={false} className="px-3 sm:px-6" onClick={() => ir('vender')}><Plus className="size-5" aria-hidden="true" />Nueva venta</Boton>
           {!f && <Boton ancho={false} variante="secundario" onClick={() => setF(nueva('venta', hoy))}>Solo anotarla</Boton>}

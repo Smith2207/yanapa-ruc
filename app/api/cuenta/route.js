@@ -51,7 +51,9 @@ export const POST = conCuidado('cuenta', async (request) => {
     // Se une a la cuenta que ya existe solo si Google es dueño de ese correo
     if (hay && (hay.google || !g.suya)) return fallo('usaclave', 400);
     const c = hay || (await db().query('INSERT INTO cuentas (correo, nombre) VALUES ($1, $2) RETURNING id', [correo, (A.persona(g) || { nombre: '' }).nombre])).rows[0];
-    await db().query('UPDATE cuentas SET google = $2 WHERE id = $1', [c.id, g.id]);
+    // Lo que Google ya sabe de la persona: su nombre y su foto. No se pisa lo que ella haya escrito
+    await db().query("UPDATE cuentas SET google = $2, nombre = CASE WHEN nombre = '' THEN $3 ELSE nombre END, foto = COALESCE(foto, $4) WHERE id = $1",
+      [c.id, g.id, (A.persona(g) || { nombre: '' }).nombre, g.foto]);
     return entrar(c.id, request);
   }
 

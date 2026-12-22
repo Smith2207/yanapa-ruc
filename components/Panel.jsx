@@ -75,11 +75,11 @@ export default function Panel() {
         {/* Lo único con color fuerte: cuánto se paga y hasta cuándo */}
         <motion.section variants={aparecer} aria-label="Qué hacer ahora" className={cx('grid items-center gap-5 rounded-3xl p-5 sm:p-8 lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto]', pagada ? 'bg-ok-soft' : frase.tono === 'peligro' ? 'bg-danger-soft' : 'bg-brand text-brand-ink')}>
           <div className="grid gap-1">
-            <h2 className="text-2xl font-bold leading-tight sm:text-3xl">{frase.titulo}</h2>
+            <h2 className="text-lg font-bold leading-tight sm:text-2xl">{frase.titulo}</h2>
             <p className="text-lg">{e.excedido ? 'Pasaste el límite de tu régimen.' : frase.texto}</p>
           </div>
           <div className="grid gap-3 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-8">
-            {perfil.digito != null && monto != null && <p className="grid leading-tight"><span>{pagada ? 'Pagaste a SUNAT' : 'Pagas a SUNAT'}</span><strong className="font-display text-5xl font-bold whitespace-nowrap">{soles(monto)}</strong></p>}
+            {perfil.digito != null && monto != null && <p className="grid leading-tight"><span>{pagada ? 'Pagaste a SUNAT' : 'Pagas a SUNAT'}</span><strong className="font-display text-3xl font-bold whitespace-nowrap">{soles(monto)}</strong></p>}
             <button type="button" onClick={perfil.digito == null ? () => ir('cuenta') : declarar} className="min-h-[52px] cursor-pointer rounded-full bg-surface px-7 font-bold text-ink transition-colors hover:bg-brand-soft">
               {perfil.digito == null ? 'Escribir mi RUC' : pagada ? 'Ver la declaración' : monto != null ? 'Revisar y pagar' : 'Escribir mis ventas de ' + nombreMes(mesToca)}
             </button>

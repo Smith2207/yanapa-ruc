@@ -216,7 +216,7 @@ export function MiPerfil() {
             {real && (
               <Interruptor id="aj-recordar" checked={perfil.recordar} onChange={(v) => { perfil.setRecordar(v); aviso(v ? 'Se guarda en este dispositivo' : 'Ya no se guarda en este dispositivo'); }}>
                 <strong className="block">Recordar en este dispositivo</strong>
-                <span className="text-sm text-ink-2">Tu negocio, tus clientes, productos, ventas, compras e impuestos. Nunca tus preguntas.{c ? ' Así los ves también sin señal.' : ''}</span>
+                <span className="text-sm text-ink-2">Tu negocio, tus clientes, productos, ventas, compras e impuestos. Nunca tus preguntas.{c ? ' Así se abren más rápido en este celular.' : ''}</span>
               </Interruptor>
             )}
             <div className="flex flex-wrap gap-2">

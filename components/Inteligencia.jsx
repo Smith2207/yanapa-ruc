@@ -1,6 +1,5 @@
 'use client';
 // Pantalla /ia: muestra cómo razona Yanapa (sistema experto, lógica difusa, red neuronal, regresión, algoritmo genético, buscador y Bayes) y corre sus pruebas en vivo.
-import { useEffect } from 'react';
 import Link from 'next/link';
 import { MotionConfig } from 'motion/react';
 import { reglas } from '@/lib/datos';
@@ -17,10 +16,6 @@ import IaNegocio from './IaNegocio';
 const PARTES = [['experto', 'Reglas'], ['difusa', 'Difusa'], ['red', 'Red'], ['genetico', 'Genético'], ['grupos', 'Grupos'], ['buscador', 'Preguntas'], ['aprende', 'Aprende'], ['pruebas', 'Pruebas']];
 
 export default function Inteligencia() {
-  useEffect(() => {
-    // Quien entra directo a esta pantalla también la puede abrir luego sin señal
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('/sw.js').catch(() => {});
-  }, []);
   return (
     <MotionConfig reducedMotion="user">
       <Saltar />

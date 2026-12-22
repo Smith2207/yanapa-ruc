@@ -66,7 +66,7 @@ export function Tarjeta({ children, className, titulo, extra, id, destacada, ...
     >
       {(titulo || extra) && (
         <div className="flex items-start justify-between gap-3">
-          {titulo && <h2 className="text-xl font-bold leading-tight">{titulo}</h2>}
+          {titulo && <h2 className="text-lg font-bold leading-tight">{titulo}</h2>}
           {extra}
         </div>
       )}
@@ -310,7 +310,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
             className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl sm:rounded-3xl bg-surface p-5 sm:p-7 shadow-alta ring-1 ring-borde', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
-              <h2 className="text-2xl font-extrabold leading-tight">{titulo}</h2>
+              <h2 className="text-lg font-bold leading-tight">{titulo}</h2>
               <button type="button" onClick={onCerrar} aria-label="Cerrar" className="grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-lg font-bold hover:bg-brand-soft cursor-pointer"><X className="size-5" aria-hidden="true" /></button>
             </div>
             {children}

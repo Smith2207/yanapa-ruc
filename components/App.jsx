@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LayoutGroup, MotionConfig, motion } from 'motion/react';
-import { BookOpen, BrainCircuit, CalendarDays, Layers, FileCheck2, Gauge, House, Menu, MessageCircle, MessageCircleQuestion, Package, Plus, ReceiptText, Scale, ShoppingBag, Store, Tag, UserRound, Users, WifiOff } from 'lucide-react';
+import { BookOpen, BrainCircuit, CalendarDays, Layers, FileCheck2, Gauge, House, Menu, MessageCircle, MessageCircleQuestion, Package, Plus, ReceiptText, Scale, ShoppingBag, Store, Tag, UserRound, Users } from 'lucide-react';
 import { AppCtx, Avisos, Boton, Hoja, Saltar, cx, resorte } from './ui';
 import Portada from './Portada';
 import Regimen from './Regimen';
@@ -108,7 +108,6 @@ export default function App() {
   actual.current = vista;
   const [hoja, setHoja] = useState(null);
   const [avisos, setAvisos] = useState([]);
-  const [sinSenal, setSinSenal] = useState(false);
   const [instalar, setInstalar] = useMemoria('instalar', { evento: null, ios: false });
   const [wizard, fijarWizard] = useMemoria('wizard', VACIO);
   const [riesgo, setRiesgo] = useMemoria('riesgo', { regimen: 'NRUS', ventas: '', crec: '' });
@@ -174,22 +173,14 @@ export default function App() {
     setListo(true);
     const h = location.hash.replace('#', '');
     if (VISTAS.includes(h)) setVista(h);
-    const red = () => setSinSenal(navigator.onLine === false);
-    red();
-    window.addEventListener('online', red);
-    window.addEventListener('offline', red);
     window.addEventListener('popstate', volver);
     const bip = (e) => { e.preventDefault(); setInstalar((x) => ({ ...x, evento: e })); };
     window.addEventListener('beforeinstallprompt', bip);
     setInstalar((x) => ({ ...x, ios: /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone }));
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('/sw.js').catch(() => {});
-      // Pide guardar todo lo que la página ya cargó, para que funcione sin señal desde ya
-      navigator.serviceWorker.ready.then((reg) => {
-        const urls = performance.getEntriesByType('resource').map((x) => x.name)
-          .filter((u) => u.startsWith(location.origin)).map((u) => u.slice(location.origin.length));
-        reg.active?.postMessage({ tipo: 'guardar', urls: ['/'].concat(urls) });
-      }).catch(() => {});
+    // Yanapa funciona solo en línea. A quien le quedó el modo sin señal de antes, se le quita aquí
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations?.().then((l) => l.forEach((r) => r.unregister())).catch(() => {});
+      caches?.keys?.().then((l) => l.forEach((k) => (k.startsWith('yanapa') ? caches.delete(k) : null))).catch(() => {});
     }
     Voz.preparar();
     // Los navegadores solo dejan hablar después del primer toque: ahí se habilita la voz. El iPhone cuenta
@@ -198,7 +189,7 @@ export default function App() {
     const dejarDeEscuchar = () => TOQUES.forEach((x) => window.removeEventListener(x, primerToque));
     const primerToque = () => { dejarDeEscuchar(); Voz.despertar(); setTocado(true); };
     TOQUES.forEach((x) => window.addEventListener(x, primerToque, { passive: true }));
-    return () => { dejarDeEscuchar(); window.removeEventListener('popstate', volver); window.removeEventListener('online', red); window.removeEventListener('offline', red); window.removeEventListener('beforeinstallprompt', bip); Voz.callar(); };
+    return () => { dejarDeEscuchar(); window.removeEventListener('popstate', volver); window.removeEventListener('beforeinstallprompt', bip); Voz.callar(); };
   }, [volver]);
 
   const aviso = useCallback((texto) => {
@@ -294,7 +285,6 @@ export default function App() {
             </LayoutGroup>
             )}
             <div className="ml-auto flex items-center gap-2">
-              {sinSenal && <span className="inline-flex items-center rounded-full bg-warn-soft p-2 text-sm font-bold text-warn sm:px-3 sm:py-1" role="status"><WifiOff className="size-5 sm:hidden" aria-hidden="true" /><span className="max-sm:sr-only">Sin señal</span></span>}
               {enNegocio && <button type="button" onClick={() => ir('preguntar')} aria-current={vista === 'preguntar' ? 'page' : undefined} aria-label="Tu contador" title="Tu contador" className={cx(REDONDO, 'lg:flex lg:w-auto lg:gap-2 lg:px-4 lg:font-bold', vista === 'preguntar' && 'bg-brand-soft! text-brand!')}><MessageCircle className="size-5" aria-hidden="true" /><span className="max-lg:hidden">Tu contador</span></button>}
               <BotonTema className={REDONDO} />
               {nube.cuenta || perfil.activo ? (

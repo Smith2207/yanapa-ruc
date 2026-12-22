@@ -58,6 +58,36 @@ export const GET = conCuidado('admin', async (request) => {
     return responder({ ok: true, cuentas: rows });
   }
 
+  /* Todo el sistema junto: cuánto se ha movido en todas las cuentas y qué pasó últimamente.
+   * Son sumas, no comprobantes: el detalle de cada negocio vive en su propia ficha. */
+  if (ver === 'todo') {
+    const { rows } = await db().query("SELECT id, correo, nombre, creada, negocio FROM cuentas WHERE negocio IS NOT NULL ORDER BY creada DESC LIMIT 300");
+    const regimen = {}, movimiento = [];
+    let ventas = 0, compras = 0, anotaciones = 0, comprobantes = 0, declarados = 0, productos = 0;
+    rows.forEach((c) => {
+      const x = c.negocio || {}, cuentas = x.cuentas || {};
+      const reg = x.regimen || x.regPago || 'sin decir';
+      regimen[reg] = (regimen[reg] || 0) + 1;
+      productos += (x.productos || []).length;
+      declarados += Object.keys(x.estados || {}).length;
+      comprobantes += Object.values(x.docs || {}).reduce((a, l) => a + (l || []).length, 0);
+      let suyas = 0, suyasV = 0, suyasC = 0, ultimo = '';
+      Object.keys(cuentas).forEach((k) => (cuentas[k] || []).forEach((e) => {
+        const m = Number(e.monto || 0) * (e.resta ? -1 : 1);
+        suyas++;
+        if (e.tipo === 'venta') suyasV += m; else suyasC += m;
+        if (e.fecha && e.fecha > ultimo) ultimo = e.fecha;
+      }));
+      ventas += suyasV; compras += suyasC; anotaciones += suyas;
+      movimiento.push({ id: c.id, negocio: (x.empresa || {}).nombre || c.nombre || c.correo, correo: c.correo, reg, anotaciones: suyas, ventas: Math.round(suyasV), compras: Math.round(suyasC), ultimo });
+    });
+    movimiento.sort((a, b) => (b.ultimo || '').localeCompare(a.ultimo || '') || b.ventas - a.ventas);
+    return responder({ ok: true,
+      totales: { negocios: rows.length, ventas: Math.round(ventas), compras: Math.round(compras), anotaciones, comprobantes, declarados, productos },
+      regimen: Object.keys(regimen).sort().map((k) => ({ reg: k, n: regimen[k] })),
+      movimiento: movimiento.slice(0, 50) });
+  }
+
   if (ver === 'opiniones') {
     const { rows } = await db().query(`SELECT tipo, clave, count(*) FILTER (WHERE util)::int si, count(*) FILTER (WHERE NOT util)::int no
       FROM opiniones GROUP BY tipo, clave ORDER BY count(*) DESC LIMIT 80`);

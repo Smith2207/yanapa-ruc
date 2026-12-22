@@ -108,7 +108,7 @@ export default function Asesor() {
       {/* La cartera de un vistazo: cuántos hay, en qué régimen caen y cuántos están al borde */}
       {listos.length > 0 && (
         <section aria-label="Resumen de la cartera" className="grid items-end justify-between gap-4 border-b border-line pb-6 sm:flex">
-          <p className="grid leading-tight"><span className="text-ink-2">Negocios evaluados</span><strong className="font-display text-5xl font-bold">{listos.length}<span className="text-ink-2"> de {negocios.length}</span></strong></p>
+          <p className="grid leading-tight"><span className="text-ink-2">Negocios evaluados</span><strong className="font-display text-3xl font-bold">{listos.length}<span className="text-ink-2"> de {negocios.length}</span></strong></p>
           <div className="flex flex-wrap gap-2" role="status">
             {[['Nuevo RUS', cuenta('NRUS')], ['RER o RMT', cuenta('RER_RMT')], ['RMT', cuenta('RMT')], ['Régimen General', cuenta('RG')]].filter((x) => x[1]).map(([t, v]) => <Chip key={t} tono="marca">{v} en {t}</Chip>)}
             {altos > 0 && <Chip tono="peligro">{altos} con riesgo alto</Chip>}

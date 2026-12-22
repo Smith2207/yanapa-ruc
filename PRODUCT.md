@@ -16,7 +16,7 @@ Decir qué régimen tributario corresponde, qué comprobantes emitir, cuándo de
 Un sistema, no una guía: orienta y además lleva las cuentas. Cada respuesta se puede seguir hasta la norma: sistema experto y lógica difusa con código propio, no un modelo que redacta. Si no hay documento que calce, dice que no sabe.
 
 ## Operating Context
-- App: celular, una mano, a veces sin señal.
+- App: celular, una mano, con internet. Yanapa funciona en línea: sin conexión, no abre.
 - `/ia`: proyector o laptop en clase, y celular del que pregunta. Debe funcionar sin internet.
 
 ## Capabilities and Constraints

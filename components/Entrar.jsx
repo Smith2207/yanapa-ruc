@@ -80,7 +80,7 @@ function Formulario({ inicial }) {
   if (enviado) return (
     <div className="grid justify-items-start gap-4">
       <span className="grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><MailCheck className="size-6" aria-hidden="true" /></span>
-      <h2 className="text-2xl font-extrabold leading-tight">Revisa tu correo</h2>
+      <h2 className="text-lg font-bold leading-tight">Revisa tu correo</h2>
       <p>Enviamos un enlace a <strong className="break-all">{f.correo.trim()}</strong>. Ábrelo para {modo === 'crear' ? 'confirmar tu cuenta' : 'crear otra contraseña'}.</p>
       <p className="text-sm text-ink-2">Si no llega en un minuto, mira en «Spam».</p>
       <Boton variante="secundario" onClick={() => { setEnviado(false); setModo('entrar'); }}>Ya lo abrí, quiero entrar</Boton>

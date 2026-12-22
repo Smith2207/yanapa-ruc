@@ -13,7 +13,7 @@ export default function Balance({ dato, nrus }) {
       ))}
       <div className="mt-1.5 flex items-baseline justify-between gap-3 border-t-2 border-ink pt-3">
         <dt className="text-lg font-bold">{dato.queda < 0 ? 'Te falta' : 'Te queda'}</dt>
-        <dd className={cx('font-display text-4xl font-bold leading-none whitespace-nowrap', dato.queda < 0 && 'text-danger')}>{soles(Math.abs(dato.queda))}</dd>
+        <dd className={cx('font-display text-2xl font-bold leading-none whitespace-nowrap', dato.queda < 0 && 'text-danger')}>{soles(Math.abs(dato.queda))}</dd>
       </div>
     </dl>
   );

@@ -49,7 +49,7 @@ npx vercel@latest deploy --prod   # despliegue a mano
 | `components/` | Pantallas en React con Motion: `App`, `Regimen`, `Riesgo`, `Fechas`, `Preguntar`, `Panel`, `Registro`, `Declarar`, `Ajustes`, `Contador`, `Asesor`, `Planes`, `Escalera`, `Chat`, `Hojas` y piezas de `ui`. |
 | `data/*.json` | Reglas, cronograma, fragmentos, guía del RUC (con sus fuentes oficiales) y casos de prueba. |
 | `app/ia/`, `components/Ia*.jsx`, `lib/pruebas.js` | Pantalla que muestra el razonamiento y corre las pruebas en vivo. |
-| `public/sw.js`, `public/manifest.json` | Funciona sin señal (RNF-06) y se puede instalar en el celular. |
+| `public/manifest.json` | Se puede instalar en el celular. Yanapa funciona en línea: no hay modo sin señal. |
 | `tests/run-tests.js` | Casos de la propuesta, preguntas, cronograma, pago del mes, agente y RNF. |
 | `tools/generar_cronograma.py` | Vuelve a generar `data/cronograma.json` desde SUNAT. |
 
@@ -201,7 +201,7 @@ Comparada con sistemas parecidos: la app de monotributo de ARCA (Argentina), el 
 - **Cuándo se envía:** solo al tocar Sí o No. Nada se envía solo, y el pie de página lo avisa.
 - **Resumen para el informe:** `GET /api/opinion` da el total, los sí y los no, y el porcentaje útil por respuesta y por régimen.
 - **Seguridad:** la API valida el origen, el tamaño (máximo 300 bytes) y el contenido; los únicos valores aceptados son una lista cerrada de ids y regímenes, y las consultas van con parámetros. La conexión vive solo en el servidor (`lib/db.js`, `server-only`) y la contraseña está solo en `.env.local` y en Vercel, nunca en el código.
-- **Arquitectura:** las páginas siguen siendo estáticas y funcionan sin señal. Ya no se usa `output: 'export'` porque `/api/opinion` corre en Vercel con `pg` y `attachDatabasePool`, como recomienda Neon para Vercel. El service worker no intercepta `/api/`.
+- **Arquitectura:** las páginas siguen siendo estáticas y se sirven desde Vercel; para usarlas hace falta internet. Ya no se usa `output: 'export'` porque `/api/opinion` corre en Vercel con `pg` y `attachDatabasePool`, como recomienda Neon para Vercel. El service worker no intercepta `/api/`.
 - **Base de datos:**
   - migraciones en `db/migraciones/`;
   - se aplican con `npm run migrar`, por la conexión directa;

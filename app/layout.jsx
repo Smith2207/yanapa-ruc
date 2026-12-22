@@ -3,7 +3,7 @@ import { Bricolage_Grotesque } from 'next/font/google';
 import { Tema } from '@/components/Tema';
 import './globals.css';
 
-// Atkinson Hyperlegible: hecha para leer sin esfuerzo (se sirve desde la app, funciona sin señal)
+// Atkinson Hyperlegible: hecha para leer sin esfuerzo (se sirve desde la app, no desde otro sitio)
 const atkinson = localFont({
   src: './fonts/atkinson-latin.woff2',
   weight: '200 800',
@@ -15,7 +15,7 @@ const bricolage = Bricolage_Grotesque({ subsets: ['latin'], weight: ['600', '700
 
 export const metadata = {
   title: 'Yanapa RUC',
-  description: 'Qué régimen te corresponde, qué comprobantes emitir, cuándo declarar y cuánto pagar. Para emprendedores y MYPES de Puno. Funciona sin señal.',
+  description: 'Qué régimen te corresponde, qué comprobantes emitir, cuándo declarar y cuánto pagar. Para emprendedores y MYPES de Puno.',
   manifest: '/manifest.json',
   icons: { icon: '/icon.svg', apple: '/apple-icon.png' },
   appleWebApp: { capable: true, title: 'Yanapa RUC', statusBarStyle: 'default' }

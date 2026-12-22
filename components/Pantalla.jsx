@@ -42,7 +42,7 @@ export function Encabezado({ titulo, texto, volver, children }) {
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0">
         {volver && <button type="button" onClick={volver} className="mb-1 inline-flex min-h-11 cursor-pointer items-center gap-1 font-bold text-brand"><ArrowLeft className="size-4" aria-hidden="true" />Volver</button>}
-        <h1 className="text-[1.7rem] font-extrabold leading-tight sm:text-3xl">{titulo}</h1>
+        <h1 className="text-2xl font-bold leading-tight sm:text-[1.75rem]">{titulo}</h1>
         {texto && <p className="mt-0.5 text-ink-2">{texto}</p>}
       </div>
       {children}

@@ -69,7 +69,7 @@ export default function Portada() {
       <section className="grid gap-6 sm:gap-8" aria-labelledby="po-titulo">
         <div className="grid items-end gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="grid gap-3">
-            <h1 id="po-titulo" className="text-[2.5rem] font-bold leading-none sm:text-7xl">El contador de tu negocio</h1>
+            <h1 id="po-titulo" className="text-[2rem] font-bold leading-[1.05] sm:text-5xl">El contador de tu negocio</h1>
             <p className="max-w-prose text-lg text-ink-2">Yanapa RUC te dice qué régimen te toca, cuándo pagas y cuánto, y te lleva las cuentas del mes. Con la regla de SUNAT a la vista.</p>
           </div>
           <div className="grid gap-2 sm:flex lg:justify-end">
@@ -86,7 +86,7 @@ export default function Portada() {
 
       <section className="grid gap-5" aria-labelledby="po-orientacion">
         <div className="grid gap-1">
-          <h2 id="po-orientacion" className="text-2xl font-bold sm:text-3xl">Para saber qué te toca</h2>
+          <h2 id="po-orientacion" className="text-xl font-bold sm:text-2xl">Para saber qué te toca</h2>
           <p className="text-ink-2">Gratis, sin cuenta y sin tu Clave SOL.</p>
         </div>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -105,7 +105,7 @@ export default function Portada() {
       <section className="grid items-start gap-8 rounded-3xl bg-brand-soft p-5 sm:p-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-x-14 lg:p-14" aria-labelledby="po-sistema">
         <div className="grid gap-5">
           <div className="grid gap-1">
-            <h2 id="po-sistema" className="text-2xl font-bold sm:text-3xl">Para llevar tu negocio</h2>
+            <h2 id="po-sistema" className="text-xl font-bold sm:text-2xl">Para llevar tu negocio</h2>
             <p className="text-ink-2">Con tu cuenta gratis. Tus montos son tuyos: los puedes borrar cuando quieras.</p>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2">

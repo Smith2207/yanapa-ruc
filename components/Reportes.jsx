@@ -91,7 +91,9 @@ export default function Reportes() {
   const [ver, setVer] = useMemoria('contador:reporte', 'mes');
   const mes = elegido || claveMes(hoy), de = nombreMes(mes);
   const d = Contable.mes(motor, negocio, mes), r = Libros.delMes(motor, negocio, mes);
-  const mas = Logica.masVendidos(perfil.docs, mes).slice(0, 5);
+  const mas = Logica.masVendidos(perfil.docs, mes, perfil.productos).slice(0, 5);
+  const conMargen = mas.filter((x) => x.margen != null);
+  const margen = conMargen.length ? { deja: conMargen.reduce((a, x) => a + x.margen, 0), vendio: conMargen.reduce((a, x) => a + x.monto, 0) } : null;
   return (
     <div className="grid grid-cols-1 gap-5">
       <Encabezado titulo="Reportes y libros" volver={() => ir('contador')}>{(ver === 'mes' || ver === 'libros') && <ElegirMes valor={mes} onCambio={setMes} hoy={hoy} />}</Encabezado>
@@ -103,7 +105,7 @@ export default function Reportes() {
       ) : (
         <Lista className="grid items-start gap-5 lg:grid-cols-2">
           <Tarjeta titulo={(r.ganancia < 0 ? 'Perdiste en ' : 'Ganaste en ') + de}>
-            <strong className={cx('font-display text-[clamp(2rem,11vw,3rem)] font-extrabold whitespace-nowrap', r.ganancia < 0 && 'text-danger')}>{exacto(Math.abs(r.ganancia))}</strong>
+            <strong className={cx('font-display text-[clamp(1.6rem,8vw,2.2rem)] font-bold whitespace-nowrap', r.ganancia < 0 && 'text-danger')}>{exacto(Math.abs(r.ganancia))}</strong>
             <dl className="grid divide-y divide-line">
               {[[negocio.reg === 'NRUS' ? 'Vendiste' : 'Vendiste, sin IGV', r.ventas], ['Mercadería', -r.mercaderia], ['Otros gastos', -r.gastos], [negocio.reg === 'NRUS' ? 'Cuota del Nuevo RUS' : 'Impuesto a la renta', -r.renta]].map(([t, v]) => <div key={t} className="flex justify-between gap-3 py-2"><dt>{t}</dt><dd className="font-bold whitespace-nowrap">{con(v)}</dd></div>)}
             </dl>
@@ -117,11 +119,19 @@ export default function Reportes() {
           </Tarjeta>
           <div className="grid min-w-0 grid-cols-1 gap-5">
             <Tarjeta titulo="Lo que más vendiste">
+              {margen && margen.vendio > 0 && (
+                <p className="grid gap-0.5 rounded-2xl bg-surface-2 p-4 leading-tight">
+                  <span className="text-ink-2">De lo que vendiste con tus productos, te queda</span>
+                  <strong className="font-display text-2xl font-bold">{exacto(margen.deja)}</strong>
+                  <span className="text-sm text-ink-2">Es el {Math.round(margen.deja / margen.vendio * 100)} % de {exacto(margen.vendio)}: el precio menos lo que te cuesta reponerlo. Sin IGV ni gastos.</span>
+                </p>
+              )}
               {mas.length ? (
                 <ul className="grid gap-3">
                   {mas.map((x) => (
                     <li key={x.nombre} className="grid gap-1">
                       <span className="flex justify-between gap-3"><span className="min-w-0 truncate">{x.nombre} <span className="text-sm text-ink-2">({String(x.cant).replace('.', ',')})</span></span><b className="whitespace-nowrap">{exacto(x.monto)}</b></span>
+                      {x.margen != null && <span className="text-sm text-ink-2">Te deja {exacto(x.margen)}{x.monto > 0 ? ' · ' + Math.round(x.margen / x.monto * 100) + ' %' : ''}</span>}
                       <span className="block h-2 rounded-r-[4px] bg-[var(--serie-1)]" style={{ width: Math.max(1, x.monto / mas[0].monto * 100) + '%' }} aria-hidden="true" />
                     </li>
                   ))}

@@ -16,7 +16,7 @@ export function Tarjetas() {
     <div className="grid items-start gap-5 md:grid-cols-2">
       {PLANES.map((p) => (
         <Tarjeta key={p.id} destacada={p.id === 'contador'}>
-          <div className="grid gap-1"><h3 className="text-2xl font-extrabold leading-tight">{p.nombre}</h3><p className="font-display text-lg font-extrabold text-brand">{p.precio}</p><p className="text-ink-2">{p.para}</p></div>
+          <div className="grid gap-1"><h3 className="text-lg font-bold leading-tight">{p.nombre}</h3><p className="font-display text-lg font-extrabold text-brand">{p.precio}</p><p className="text-ink-2">{p.para}</p></div>
           <ul className="grid gap-2">{p.incluye.map((x) => <li key={x} className="flex gap-2"><Check className="mt-0.5 size-5 shrink-0 text-ok" strokeWidth={2.5} aria-hidden="true" />{x}</li>)}</ul>
           {p.luego && <p className="text-sm text-ink-2"><strong>Más adelante:</strong> {p.luego.map((x) => x[0].toLowerCase() + x.slice(1)).join(', ')}.</p>}
           {p.id === 'ayuda' ? <Boton variante="secundario" onClick={() => ir('regimen')}>¿Qué régimen me toca?</Boton>

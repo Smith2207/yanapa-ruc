@@ -901,30 +901,17 @@ prueba('RNF-05: no guarda conversaciones; solo el perfil de Mi contador si la pe
   cierto(/solo en memoria/.test(leerTexto('components/Preguntar.jsx')), 'el chat vive solo en memoria');
 });
 
-prueba('RNF-06: sin señal: service worker con caché de la página y de cada archivo que se usa', () => {
-  const sw = leerTexto('public/sw.js');
-  const bloque = sw.match(/const ARCHIVOS = \[([\s\S]*?)\]/);
-  cierto(bloque, 'no se encontró la lista ARCHIVOS');
-  const lista = [...bloque[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  ['/', '/manifest.json', '/icon.svg'].forEach((a) => cierto(lista.indexOf(a) >= 0, 'falta en la caché inicial: ' + a));
-  cierto(lista.indexOf('/ia') >= 0 && fs.existsSync(path.join(RAIZ, 'app/ia/page.jsx')), 'la pantalla /ia también abre sin señal');
-  lista.filter((s) => s !== '/' && s !== '/ia').forEach((a) => cierto(fs.existsSync(path.join(RAIZ, 'public', a)), 'la caché lista un archivo que no existe: ' + a));
-  cierto(/caches\.open\(CACHE\)\.then\(\(c\) => c\.put\(/.test(sw), 'guarda cada archivo que se pide (scripts, estilos, tipografías)');
-  cierto(/caches\.match\('\/'\)/.test(sw), 'sin señal, la navegación abre la página guardada');
-  cierto(/serviceWorker\.register\('\/sw\.js'\)/.test(todoUI), 'la app registra el service worker');
-  // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos y la cuenta
+prueba('RNF-06: Yanapa funciona en línea; no queda nada del modo sin señal', () => {
+  const app = leerTexto('components/App.jsx');
+  cierto(!fs.existsSync(path.join(RAIZ, 'public/sw.js')), 'el service worker ya no existe');
+  cierto(!/serviceWorker\.register/.test(todoUI), 'ninguna pantalla lo registra');
+  cierto(/getRegistrations/.test(app) && /unregister\(\)/.test(app) && /caches\.delete/.test(app), 'a quien lo tenía instalado, se le quita solo');
+  cierto(!/sin señal/i.test(todoUI.replace(/\/\/[^\n]*/g, '') + leerTexto('public/manifest.json') + leerTexto('lib/guiones.js') + leerTexto('app/layout.jsx')), 'y ya no se promete en ningún texto');
+  // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos, la cuenta y el panel
   const rutasServidor = [];
-  (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app'));
+  (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app', 'api'));
   igual(rutasServidor.sort(), ['admin', 'avisos', 'cartera', 'cron/avisos', 'cuenta', 'negocio', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
-  cierto(/startsWith\('\/api\/'\)\) return/.test(sw), 'el service worker no guarda ni intercepta los votos');
   cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
-});
-
-prueba('RNF-06: al instalarse guarda todos los archivos de la página y acepta solo rutas del mismo sitio', () => {
-  const sw = leerTexto('public/sw.js');
-  cierto(/async function archivosDeLaPagina/.test(sw) && /\\\/_next\\\/static\\\//.test(sw), 'lee los archivos de la página al instalarse');
-  cierto(/e\.data\.tipo !== 'guardar'/.test(sw) && /u\.startsWith\('\/'\) && !u\.startsWith\('\/\/'\)/.test(sw), 'mensajes: solo rutas propias');
-  cierto(/postMessage\(\{ tipo: 'guardar'/.test(leerTexto('components/App.jsx')), 'la app avisa lo que ya cargó');
 });
 
 prueba('Instalable: manifiesto con íconos PNG 192 y 512 (y maskable) e ícono para iPhone', () => {
@@ -1955,6 +1942,15 @@ prueba('Panel del sistema: cerrado por el servidor, y para los demás ni existe'
   cierto(!/ADMIN_CORREO|yanaparuc/.test(pantalla + cuenta), 'la pantalla no lleva el correo: lo decide el servidor');
   cierto(/id === yo\.id/.test(api), 'el panel no borra su propia cuenta');
   cierto(/'\/api\/admin\?ver=resumen'/.test(leerTexto('components/App.jsx')), 'la puerta al panel solo sale si el servidor contesta que sí');
+});
+
+prueba('Margen: cuánto deja cada producto, solo si escribió su costo', () => {
+  const productos = [{ id: 1, nombre: 'Chompa', precio: 160, costo: 95 }, { id: 2, nombre: 'Gorro', precio: 35, costo: null }];
+  const docs = { '2026-11': [{ id: 9, tipo: 'boleta', serie: 'B001', numero: 1, fecha: '2026-11-04', total: 390, items: [{ producto: 1, nombre: 'Chompa', precio: 160, cant: 2 }, { producto: 2, nombre: 'Gorro', precio: 35, cant: 2 }] }] };
+  const l = Ventas.masVendidos(docs, '2026-11', productos);
+  igual([l[0].nombre, l[0].monto, l[0].costo, l[0].margen], ['Chompa', 320, 190, 130], 'con costo, dice lo que deja');
+  igual([l[1].nombre, l[1].monto, l[1].margen], ['Gorro', 70, null], 'sin costo escrito, no inventa un margen');
+  igual(Ventas.masVendidos(docs, '2026-11')[0].margen, null, 'sin la lista de productos tampoco');
 });
 
 prueba('Nada de prueba se confunde con algo de verdad', () => {

@@ -1,7 +1,7 @@
 {
   "name": "Yanapa RUC",
   "short_name": "Yanapa RUC",
-  "description": "Asistente tributario para emprendedores y MYPES de Puno. Funciona sin señal.",
+  "description": "El contador de tu negocio: régimen, fechas, ventas, compras, impuestos y libros, para emprendedores y MYPES de Puno.",
   "lang": "es-PE",
   "start_url": "/",
   "scope": "/",

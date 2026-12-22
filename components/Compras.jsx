@@ -38,7 +38,7 @@ export default function Compras() {
     <div className="grid grid-cols-1 gap-5">
       <Encabezado titulo="Compras y gastos"><ElegirMes valor={mes} onCambio={(k) => { setMes(k); setVer('mes'); }} hoy={hoy} /></Encabezado>
       <section aria-label="Resumen del mes" className="grid grid-cols-1 items-end justify-between gap-4 border-b border-line pb-6 sm:flex">
-        <p className="grid leading-tight"><span className="text-ink-2">Compraste en {nombreMes(mes)}</span><strong className="font-display text-5xl font-bold">{soles(x ? x.compras : 0)}</strong>{!nrus && x && x.sinFactura > 0 && <span className="mt-1 text-ink-2">{exacto(x.sinFactura)} sin factura: no bajan tu IGV.</span>}</p>
+        <p className="grid leading-tight"><span className="text-ink-2">Compraste en {nombreMes(mes)}</span><strong className="font-display text-3xl font-bold">{soles(x ? x.compras : 0)}</strong>{!nrus && x && x.sinFactura > 0 && <span className="mt-1 text-ink-2">{exacto(x.sinFactura)} sin factura: no bajan tu IGV.</span>}</p>
         {!f && <Boton ancho={false} onClick={() => setF(nueva('compra', hoy))}><Plus className="size-5" aria-hidden="true" />Anotar una compra</Boton>}
       </section>
       <Lista className="grid items-start gap-5 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
