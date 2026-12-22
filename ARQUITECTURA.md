@@ -211,6 +211,69 @@ una transacción. Una prueba recorre todos los `acciones.ts` del proyecto y fall
 alguno le falta cualquiera de esas cinco cosas, para que una acción nueva no nazca
 abierta por descuido.
 
+### Cobrar lo fiado, que es lo que cierra el círculo
+
+Una venta al fiado deja una deuda. `lib/cobrosServidor.ts` registra la plata cuando
+entra, y el pago **no se guarda suelto**: en la misma transacción baja el saldo de la
+deuda y se recalcula su estado. Un pago anotado junto a una deuda que sigue entera es
+peor que no haber anotado nada.
+
+Tampoco se puede cobrar de más. No es escrúpulo: un saldo negativo se arrastraría a
+los totales de finanzas y nadie entendería de dónde salió. La deuda se busca siempre
+dentro de la empresa, así que el id de una deuda ajena no es un error de permisos: es
+una deuda que no existe.
+
+### El inventario se corrige contando, no editando
+
+El kárdex es un libro al que solo se añade. Por eso «corregir el stock» escribe un
+movimiento nuevo con la diferencia y no toca ninguna fila vieja: si alguien contó mal
+ayer, se ve que contó mal ayer.
+
+Se pide **lo contado**, no la diferencia. Quien hace inventario cuenta sacos; pedirle
+la resta es pedirle que se equivoque. Y el signo sigue viniendo del tipo: un ajuste
+que baja el stock se guarda como SALIDA, no como AJUSTE negativo, para no romper esa
+regla en el resto del sistema. Para poder distinguirlo igualmente de una venta, el
+movimiento lleva `referenciaTipo = 'ajuste'`: queda en una columna que se filtra, no
+perdido dentro de un texto libre.
+
+### Impuestos: aquí no se calcula ningún impuesto
+
+`lib/impuestosServidor.ts` suma filas y se las entrega al motor que ya existía
+(`lib/engine.js`), que es quien conoce las tasas, los topes y los regímenes, con sus
+fuentes en `data/reglas.json`. Si mañana cambia el IGV, ese archivo no se toca. Si
+alguna vez aparece una tasa escrita ahí, es un error.
+
+Las pruebas siguen la misma regla: **no repiten ninguna tasa**. Comprueban que lo que
+sale a pantalla sea exactamente lo que el motor calcula con esos mismos totales. Una
+prueba que repitiera el 18 % sería una segunda copia de la ley, y la copia envejece
+sola.
+
+Tres cuidados más:
+
+- Solo lo comprado **con factura** da crédito fiscal. Una boleta no, y la pantalla
+  dice cuánto se quedó fuera por eso.
+- El saldo a favor del IGV se arrastra de un mes al siguiente, y **un mes sin nada
+  anotado corta la cadena**: suponer que siguió igual sería inventar.
+- Sin régimen no se estima nada y sin RUC válido no se dan fechas. Se nombra lo que
+  falta y se enlaza dónde ponerlo. El RUC se comprueba con su dígito verificador, que
+  existe justo para cazar el error de tecleo: un RUC mal escrito daría las fechas de
+  otro contribuyente.
+
+Todo lo que sale de ahí es una **estimación**, y la pantalla lo dice con el aviso que
+está escrito en las reglas, con la fecha de las reglas. No reemplaza a un contador.
+
+### El respaldo del apagón tenía un agujero
+
+`lib/planesServidor.ts` sirve los planes de la tabla y, si la base no contesta, un
+respaldo del código. Ese respaldo salía de `lib/planes.js`, cuyo `incluye` es la lista
+que se le enseña a la gente en la página de precios, redactada para leerse. No
+coincidía con los módulos que abren pantallas, así que **cada vez que Neon tardaba un
+segundo, a un cliente de pago se le cerraban finanzas, clientes e inventario**: justo
+lo que el respaldo tenía que evitar.
+
+Ahora la lista de respaldo vive en `planesServidor.ts` y una prueba la compara con la
+semilla de la migración 007, y falla si se separan.
+
 ### Dos trampas que ya costaron caras
 
 **Un `.ts` nunca puede llamarse como un `.js` que ya existe.** Pasó con `lib/planes.ts` y
@@ -277,7 +340,7 @@ y la única que hay es el cliente de Google, que es público por diseño.
 |---|---|---|
 | 1 | Auditoría, TypeScript, Prisma, identidad visual, `proxy.ts` | **Hecha** |
 | 2 | Empresas, membresías, roles; planes leídos de la base; traspaso del `jsonb` | Hecha |
-| 3 | Rutas de los cuatro espacios y módulos sobre tablas; el resto del `jsonb` | **En curso**: el panel `/app` registra ventas, compras y gastos, y muestra resumen, productos y finanzas. Faltan clientes, inventario e impuestos, y los espacios público y administrativo |
+| 3 | Rutas de los cuatro espacios y módulos sobre tablas; el resto del `jsonb` | **En curso**: el panel `/app` está completo — resumen, ventas, productos, compras, clientes, inventario, finanzas, impuestos y los datos del negocio. Faltan los espacios público y administrativo |
 | 4 | Asistente: reglas primero, RAG con citas después | |
 | 5 | Inteligencia empresarial: hallazgos calculados en servidor | |
 | 6 | Tienda por rubro, pedidos, fotos, SEO | |
