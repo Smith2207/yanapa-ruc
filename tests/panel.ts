@@ -8,7 +8,9 @@
 import { Rol } from '../lib/generado/prisma/enums.ts';
 import { MENU, cerradoPorPlan, menuDe } from '../lib/navegacion.ts';
 import type { Ambito } from '../lib/permisos.ts';
-import { cerrarCon, cierto, igual, levantarBase, prueba } from './baseDePrueba.ts';
+import { RAIZ, cerrarCon, cierto, igual, levantarBase, prueba } from './baseDePrueba.ts';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 const PUERTO = 54332;
 const { prisma, cerrar } = await levantarBase(PUERTO);
@@ -176,7 +178,7 @@ await prueba('Al plan gratis se le dice qué le falta, y no se le ofrece lo que 
   const radar = ambitoDe(bodega.id, Rol.PROPIETARIO, ['orientacion', 'productos', 'ventas', 'tienda'], 'radar');
   igual(menuDe(radar).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos'], 'lo que Radar Free abre hoy');
   const falta = cerradoPorPlan(radar).map((e) => e.titulo);
-  igual(falta, ['Compras', 'Finanzas'], 'lo que le abriría un plan mayor');
+  igual(falta, ['Compras', 'Clientes', 'Inventario', 'Finanzas', 'Impuestos'], 'lo que le abriría un plan mayor');
   cierto(!falta.includes('Ventas') && !falta.includes('Productos'), 'no se le ofrece lo que ya tiene');
   // Y nada de lo ofrecido puede ser una pantalla que aún no exista
   cierto(cerradoPorPlan(radar).every((e) => e.listo), 'solo se ofrece lo que está construido');
@@ -199,4 +201,27 @@ await prueba('Ninguna entrada del menú apunta a una pantalla que no existe', as
 });
 
 await cerrar();
+/* ---------- el respaldo del apagón ----------
+ * Si Neon no contesta, se sirven los módulos escritos en el código. Esa lista y la
+ * semilla de la migración tienen que decir lo mismo: cuando se separaron, un plan de
+ * pago perdía finanzas, clientes e inventario cada vez que la base tardaba. */
+await prueba('El respaldo de planes dice lo mismo que la semilla de la base', async () => {
+  // Dinámico: planesServidor abre Prisma al importarse, y hasta aquí no hay base
+  const { deRespaldo } = await import('../lib/planesServidor.ts');
+  const sql = readFileSync(join(RAIZ, 'db/migraciones/007_kallpa_multiempresa.sql'), 'utf8');
+  const enLaSemilla = new Map<string, string[]>();
+  for (const m of sql.matchAll(/\('(radar|arranque|impulso|comando)',[\s\S]*?ARRAY\[([^\]]+)\]/g)) {
+    enLaSemilla.set(m[1]!, [...m[2]!.matchAll(/'([^']+)'/g)].map((x) => x[1]!).sort());
+  }
+  cierto(enLaSemilla.size === 4, 'se leyeron los cuatro planes de la migración');
+
+  for (const plan of deRespaldo()) {
+    igual(
+      [...plan.modulos].sort(),
+      enLaSemilla.get(plan.id) ?? ['(no está en la semilla)'],
+      `${plan.id}: el respaldo y la semilla coinciden`
+    );
+  }
+});
+
 cerrarCon('panel');

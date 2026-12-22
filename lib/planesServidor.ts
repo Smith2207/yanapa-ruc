@@ -66,8 +66,25 @@ function limitesDe(x: unknown): Limites {
   };
 }
 
-/** Lo que sabe el navegador, por si la base no contesta. Sin topes: no se inventan. */
-function deRespaldo(): PlanVivo[] {
+/* Los módulos de cada plan, por si la base no contesta.
+ *
+ * NO se sacan de `lib/planes.js`: su `incluye` es la lista que se le enseña a la
+ * gente en la página de precios, redactada para leerse, y no coincide con los
+ * módulos que abren pantallas. Usarla de respaldo le quitaba módulos a quien los
+ * paga cada vez que Neon tardaba un segundo, que es justo lo que el respaldo tenía
+ * que evitar. La prueba `planes de la tabla` compara esta tabla con la semilla de la
+ * migración 007 y falla si se separan.
+ *
+ * La autoridad sigue siendo la tabla `planes`: esto solo aguanta el apagón. */
+const MODULOS_DE_RESPALDO: Record<string, Modulo[]> = {
+  radar: ['orientacion', 'productos', 'ventas', 'tienda'],
+  arranque: ['orientacion', 'productos', 'ventas', 'tienda', 'compras', 'impuestos', 'libros', 'clientes', 'cobrar', 'finanzas', 'reportes'],
+  impulso: ['orientacion', 'productos', 'ventas', 'tienda', 'compras', 'impuestos', 'libros', 'clientes', 'cobrar', 'finanzas', 'reportes', 'inventario', 'proveedores', 'pagar', 'cotizador', 'inteligencia'],
+  comando: ['orientacion', 'productos', 'ventas', 'tienda', 'compras', 'impuestos', 'libros', 'clientes', 'cobrar', 'finanzas', 'reportes', 'inventario', 'proveedores', 'pagar', 'cotizador', 'inteligencia', 'almacenes', 'despachos', 'usuarios', 'contador', 'dominio', 'pedidos']
+};
+
+/** Lo que se sirve si la base no contesta. Sin topes: esos no se inventan. */
+export function deRespaldo(): PlanVivo[] {
   return JsPlanes.PLANES.map((p, i) => ({
     id: p.id,
     nombre: p.nombre,
@@ -75,7 +92,7 @@ function deRespaldo(): PlanVivo[] {
     precioMensual: typeof p.precio === 'number' ? p.precio : 0,
     moneda: 'PEN',
     nivel: p.nivel,
-    modulos: p.incluye.slice(),
+    modulos: (MODULOS_DE_RESPALDO[p.id] ?? ['orientacion']).slice(),
     limites: TOPES_VACIOS,
     activo: true,
     orden: i
