@@ -1,9 +1,9 @@
 'use client';
 /* Tu cuenta: todo lo que se cambia rara vez, en una sola pantalla. Tú, tu negocio, los avisos y tus datos.
  * Cómo se guarda en internet está en lib/nube.js */
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, CloudOff, Gauge, LoaderCircle, LogOut } from 'lucide-react';
+import { Check, CloudOff, LoaderCircle, LogOut } from 'lucide-react';
 import { motor } from '@/lib/datos';
 import Copia from '@/lib/copia';
 import Ventas from '@/lib/ventas';
@@ -11,7 +11,7 @@ import { cuadrada } from '@/lib/imagen';
 import { useNegocio } from '@/lib/negocio';
 import { pedir } from '@/lib/pedir';
 import { descargar, hoyISO, miles, nombreMes } from '@/lib/util';
-import { Alerta, Boton, Campo, Digitos, Enlace, Lista, Selector, Tarjeta, cx, resorte, useApp } from './ui';
+import { Alerta, Boton, Campo, Digitos, Lista, Selector, Tarjeta, cx, resorte, useApp } from './ui';
 import { Encabezado } from './Pantalla';
 import { REGIMENES, RUBROS } from './Empezar';
 import Avisos from './Avisos';
@@ -181,16 +181,10 @@ export function Elegir() {
   );
 }
 
-export default function MiCuenta() {
+/* Dos pantallas distintas, como en cualquier sistema: lo mío (quién soy, mi sesión, mis copias)
+ * y lo del negocio (sus datos, su régimen y sus avisos). Antes todo iba revuelto en una sola. */
+export function MiPerfil() {
   const { nube, perfil, ir, aviso } = useApp();
-  const [admin, setAdmin] = useState(false); // lo decide el servidor: si no es tu cuenta, ni se entera de que existe
-  useEffect(() => {
-    if (!nube.cuenta) { setAdmin(false); return undefined; }
-    let vivo = true;
-    pedir('/api/admin?ver=resumen', null).then((r) => vivo && setAdmin(!!r.ok));
-    return () => { vivo = false; };
-  }, [nube.cuenta]);
-  const x = useNegocio();
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const c = nube.cuenta, real = perfil.activo && !perfil.demo;
@@ -203,49 +197,55 @@ export default function MiCuenta() {
     setOcupado(false);
     if (r.ok) { aviso(accion === 'borrar' ? 'Cuenta borrada' : 'Cerraste tu sesión'); ir('inicio'); } else setError(r.texto);
   };
-  const borrarNegocio = () => { if (window.confirm('¿Borrar tu negocio y todos sus montos de este dispositivo' + (c ? ' y de tu cuenta' : '') + '? No se puede deshacer.')) { perfil.desactivar(); aviso('Negocio borrado'); ir('inicio'); } };
   return (
     <div className="grid grid-cols-1 gap-5">
-      <Encabezado titulo="Tu cuenta">
+      <Encabezado titulo="Mi perfil" texto="Quién eres y cómo entras.">
         {c && <div className="flex flex-wrap items-center gap-3"><Guardado estado={nube.estado} /><Boton variante="suave" chico ancho={false} className="min-h-11" disabled={ocupado || (nube.estado === 'guardando' && !nube.otro)} onClick={() => salir('salir')}><LogOut className="size-4" aria-hidden="true" />Cerrar sesión</Boton></div>}
       </Encabezado>
       {error && <Alerta tono="peligro">{error}</Alerta>}
       <Lista className="grid items-start gap-5 lg:grid-cols-2">
-        <div className="grid min-w-0 grid-cols-1 gap-5">
-          {c ? <Tu key={c.correo} /> : (
-            <Tarjeta titulo="Todavía no tienes cuenta">
-              <p className="text-ink-2">Con una cuenta no pierdes tus datos si cambias de celular.</p>
-              <Boton onClick={() => ir('crear')}>Crear mi cuenta</Boton>
-              <Boton variante="secundario" onClick={() => ir('entrar')}>Ya tengo una</Boton>
-            </Tarjeta>
-          )}
-          {x && <Avisos nrus={x.negocio.reg === 'NRUS'} />}
-          {admin && <Enlace Icono={Gauge} titulo="Panel del sistema" detalle="Cuentas, avisos y opiniones" onClick={() => ir('admin')} />}
-        </div>
-        <div className="grid min-w-0 grid-cols-1 gap-5">
-          <Tarjeta titulo="Tu negocio">
-            {x ? <DatosNegocio key={perfil.empresa.ruc + perfil.resultado.nombre + perfil.digito} /> : <><p className="text-ink-2">Todavía no lo registras.</p><Boton onClick={() => ir('empezar')}>Registrar mi negocio</Boton></>}
+        {c ? <Tu key={c.correo} /> : (
+          <Tarjeta titulo="Todavía no tienes cuenta">
+            <p className="text-ink-2">Con una cuenta no pierdes tus datos si cambias de celular.</p>
+            <Boton onClick={() => ir('crear')}>Crear mi cuenta</Boton>
+            <Boton variante="secundario" onClick={() => ir('entrar')}>Ya tengo una</Boton>
           </Tarjeta>
-          {!perfil.demo && (
-            <Tarjeta titulo="Tus datos guardados">
-              {real && (
-                <Interruptor id="aj-recordar" checked={perfil.recordar} onChange={(v) => { perfil.setRecordar(v); aviso(v ? 'Se guarda en este dispositivo' : 'Ya no se guarda en este dispositivo'); }}>
-                  <strong className="block">Recordar en este dispositivo</strong>
-                  <span className="text-sm text-ink-2">Tu negocio, tus clientes, productos, ventas, compras e impuestos. Nunca tus preguntas.{c ? ' Así los ves también sin señal.' : ''}</span>
-                </Interruptor>
-              )}
-              <div className="flex flex-wrap gap-2">
-                {real && <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={() => { descargar('yanapa-copia-' + hoyISO() + '.json', Copia.crear(perfil, hoyISO()), 'application/json'); aviso('Copia descargada'); }}>Descargar una copia</Boton>}
-                <AbrirCopia variante="suave" chico ancho={false} className="min-h-11">Abrir una copia</AbrirCopia>
-              </div>
-              {(real || c) && (
-                <div className="flex flex-wrap gap-x-5 border-t border-line pt-3">
-                  {real && <Boton variante="fantasma" chico ancho={false} className="px-0!" onClick={borrarNegocio}>Borrar mi negocio</Boton>}
-                  {c && <Boton variante="fantasma" chico ancho={false} className="px-0!" disabled={ocupado} onClick={() => salir('borrar')}>Borrar mi cuenta</Boton>}
-                </div>
-              )}
-            </Tarjeta>
-          )}
+        )}
+        {!perfil.demo && (
+          <Tarjeta titulo="Tus datos guardados">
+            {real && (
+              <Interruptor id="aj-recordar" checked={perfil.recordar} onChange={(v) => { perfil.setRecordar(v); aviso(v ? 'Se guarda en este dispositivo' : 'Ya no se guarda en este dispositivo'); }}>
+                <strong className="block">Recordar en este dispositivo</strong>
+                <span className="text-sm text-ink-2">Tu negocio, tus clientes, productos, ventas, compras e impuestos. Nunca tus preguntas.{c ? ' Así los ves también sin señal.' : ''}</span>
+              </Interruptor>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {real && <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={() => { descargar('yanapa-copia-' + hoyISO() + '.json', Copia.crear(perfil, hoyISO()), 'application/json'); aviso('Copia descargada'); }}>Descargar una copia</Boton>}
+              <AbrirCopia variante="suave" chico ancho={false} className="min-h-11">Abrir una copia</AbrirCopia>
+            </div>
+            {c && <div className="border-t border-line pt-3"><Boton variante="fantasma" chico ancho={false} className="px-0!" disabled={ocupado} onClick={() => salir('borrar')}>Borrar mi cuenta</Boton></div>}
+          </Tarjeta>
+        )}
+      </Lista>
+    </div>
+  );
+}
+
+export function AjustesNegocio() {
+  const { perfil, ir, aviso } = useApp();
+  const x = useNegocio();
+  const real = perfil.activo && !perfil.demo;
+  const borrarNegocio = () => { if (window.confirm('¿Borrar tu negocio y todos sus montos? No se puede deshacer.')) { perfil.desactivar(); aviso('Negocio borrado'); ir('inicio'); } };
+  return (
+    <div className="grid grid-cols-1 gap-5">
+      <Encabezado titulo="Datos del negocio" texto="Lo que sale en tus comprobantes y decide tus fechas." />
+      <Lista className="grid items-start gap-5 lg:grid-cols-2">
+        <Tarjeta titulo="Tu negocio">
+          {x ? <DatosNegocio key={perfil.empresa.ruc + perfil.resultado.nombre + perfil.digito} /> : <><p className="text-ink-2">Todavía no lo registras.</p><Boton onClick={() => ir('empezar')}>Registrar mi negocio</Boton></>}
+        </Tarjeta>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
+          {x && <Avisos nrus={x.negocio.reg === 'NRUS'} />}
+          {real && <Tarjeta titulo="Dejar de usarlo"><p className="text-ink-2">Se va tu negocio con todos sus montos, de este dispositivo y de tu cuenta.</p><Boton variante="fantasma" chico ancho={false} className="px-0!" onClick={borrarNegocio}>Borrar mi negocio</Boton></Tarjeta>}
         </div>
       </Lista>
     </div>

@@ -2,13 +2,17 @@
 /* El panel del sistema, para quien lo administra. Todo lo decide el servidor (app/api/admin):
  * si el correo no es el del administrador, esta pantalla no recibe nada. */
 import { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, RefreshCw, Trash2 } from 'lucide-react';
+import { ArrowLeft, ChartNoAxesColumn, RefreshCw, ThumbsUp, Trash2, Users } from 'lucide-react';
 import { pedir } from '@/lib/pedir';
 import { fechaCorta, mayuscula, nombrePeriodo, soles } from '@/lib/util';
-import { Alerta, Boton, Lista, Segmentado, Tarjeta, cx, useApp } from './ui';
+import { Alerta, Boton, Lista, Tarjeta, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
 
-const VISTAS = [['resumen', 'Resumen'], ['cuentas', 'Cuentas'], ['opiniones', 'Opiniones']];
+const VISTAS = [
+  ['resumen', 'Resumen', ChartNoAxesColumn, 'Cómo va todo'],
+  ['cuentas', 'Cuentas', Users, 'Quién la usa'],
+  ['opiniones', 'Opiniones', ThumbsUp, 'Qué votaron']
+];
 const TIPOS = { respuesta: 'Respuestas', regimen: 'Resultados de régimen' };
 
 function Cifra({ titulo, valor, detalle }) {
@@ -24,7 +28,7 @@ function Cifra({ titulo, valor, detalle }) {
 function Resumen({ d }) {
   const c = d.cuentas, pico = Math.max(1, ...d.enviados.map((x) => x.n));
   return (
-    <Lista className="grid items-start gap-5 lg:grid-cols-2">
+    <Lista className="grid items-start gap-5 xl:grid-cols-2">
       <Tarjeta titulo="Cuentas">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
           <Cifra titulo="En total" valor={c.total} detalle={c.semana + ' esta semana'} />
@@ -52,7 +56,7 @@ function Resumen({ d }) {
           </ul>
         ) : <p className="text-ink-2">Todavía no se envió ninguno.</p>}
       </Tarjeta>
-      <Tarjeta titulo="¿Te sirvió?" className="lg:col-span-2">
+      <Tarjeta titulo="¿Te sirvió?" className="xl:col-span-2">
         {d.opiniones.length ? (
           <ul className="grid gap-4 sm:grid-cols-2">
             {d.opiniones.map((o) => {
@@ -176,13 +180,27 @@ export default function Admin() {
   useEffect(cargar, [cargar]);
   return (
     <div className="grid grid-cols-1 gap-5">
-      <Encabezado titulo="Panel del sistema" texto="Cómo va Yanapa y quién la usa." volver={() => ir('cuenta')}>
+      <Encabezado titulo="Panel del sistema" texto="Cómo va Yanapa y quién la usa." volver={() => ir('contador')}>
         <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={cargar}><RefreshCw className={cx('size-4', !d && 'animate-spin')} aria-hidden="true" />Actualizar</Boton>
       </Encabezado>
-      <div className="max-w-md"><Segmentado etiqueta="Qué ver" valor={ver} onCambio={setVer} opciones={VISTAS} /></div>
-      {!d || d.ver !== ver ? <Tarjeta><p className="text-ink-2">Cargando…</p></Tarjeta>
-        : !d.ok ? <Tarjeta><Alerta tono="peligro">{d.error === 'nada' ? 'Este panel no es para esta cuenta.' : d.texto}</Alerta></Tarjeta>
-          : ver === 'resumen' ? <Resumen d={d} /> : ver === 'cuentas' ? <Cuentas d={d} recargar={cargar} /> : <Opiniones d={d} />}
+
+      {/* Las opciones al costado y lo elegido a la derecha; en el celular, una fila arriba */}
+      <div className="grid items-start gap-6 md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-8">
+        <nav aria-label="Qué ver" className="sin-barra -mx-1 flex gap-2 overflow-x-auto px-1 md:grid md:gap-1 md:overflow-visible">
+          {VISTAS.map(([v, t, I, d2]) => (
+            <button key={v} type="button" onClick={() => setVer(v)} aria-current={ver === v ? 'page' : undefined}
+              className={cx('flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-semibold transition-colors md:min-h-14', ver === v ? 'bg-brand-soft text-brand' : 'text-ink-2 hover:bg-surface hover:text-ink')}>
+              <I className="size-5 shrink-0" strokeWidth={ver === v ? 2.1 : 1.75} aria-hidden="true" />
+              <span className="grid leading-tight"><span>{t}</span><span className="text-sm font-normal text-ink-2 max-md:hidden">{d2}</span></span>
+            </button>
+          ))}
+        </nav>
+        <div className="grid min-w-0 gap-5">
+          {!d || d.ver !== ver ? <Tarjeta><p className="text-ink-2">Cargando…</p></Tarjeta>
+            : !d.ok ? <Tarjeta><Alerta tono="peligro">{d.error === 'nada' ? 'Este panel no es para esta cuenta.' : d.texto}</Alerta></Tarjeta>
+              : ver === 'resumen' ? <Resumen d={d} /> : ver === 'cuentas' ? <Cuentas d={d} recargar={cargar} /> : <Opiniones d={d} />}
+        </div>
+      </div>
     </div>
   );
 }

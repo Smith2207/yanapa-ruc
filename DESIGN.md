@@ -14,7 +14,14 @@ Bricolage Grotesque para títulos y montos grandes; Atkinson Hyperlegible para t
 Botones en píldora, campos con radio 16 px y alto mínimo de 44 px; tarjetas con radio 24 px, sin borde ni sombra: las separa el fondo. Sin tarjetas dentro de tarjetas.
 
 ## Distribución
-Celular: una columna y barra de pestañas abajo. Computadora, ayudas gratis: título y video a la izquierda (5/12) y la pregunta a la derecha (7/12). Negocio: arriba el total y lo que se hace, abajo la lista (8/12) y lo secundario (4/12).
+Dos lugares distintos, cada uno con su navegación:
+
+- **La página abierta** (sin cuenta): menú arriba con cinco entradas, y en el celular la barra de abajo. Es un sitio de ayuda, no un panel.
+- **El sistema** (con negocio): barra lateral a la izquierda en computadora, con las pantallas por grupos —Mi negocio, Impuestos, Ver, Ajustes, y Sistema para quien lo administra— y el contenido a la derecha. Arriba de todo, «Nueva venta». En el celular, cuatro abajo (Inicio, Ventas, Compras, Mi declaración) y el resto en «Más».
+
+Dentro de una pantalla: arriba el total y lo que se hace, abajo la lista (8/12) y lo secundario (4/12). En el panel del sistema, sus tres vistas van también al costado.
+
+Mi perfil y los datos del negocio son dos pantallas, no una: quién eres no es lo mismo que qué vendes.
 
 El inicio del negocio responde en orden: qué pago y hasta cuándo (lo único con color fuerte), cuánto me queda, qué tengo pendiente, cuánta plata hay y qué hizo solo el contador.
 

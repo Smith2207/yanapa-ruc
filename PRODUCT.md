@@ -22,7 +22,7 @@ Un sistema, no una guía: orienta y además lleva las cuentas. Cada respuesta se
 ## Capabilities and Constraints
 Un solo producto con dos partes, y así se presenta en la entrada:
 - **Para saber qué te toca** (gratis, sin cuenta): Mi régimen, Mis fechas, Mis ingresos, Mi límite y Mis dudas. No pide RUC ni DNI: solo el último número, para las fechas.
-- **Para llevar tu negocio** (con cuenta gratis): Ventas, Compras y gastos, Productos, Impuestos del mes, Reportes y libros, y Tu IA. «Mirar un ejemplo» lo abre con datos inventados que nunca se guardan.
+- **Para llevar tu negocio** (con cuenta gratis), en una barra lateral por grupos: Mi negocio (Inicio, Ventas, Compras y gastos, Productos), Impuestos (Mi declaración, Mis fechas, Mi límite, Mis otros ingresos), Ver (Reportes y libros, Tu IA) y Ajustes (Mi perfil, Datos del negocio, Mi cartera, Planes). «Mirar un ejemplo» lo abre con datos inventados que nunca se guardan.
 
 Los seis videos van primero: en la entrada, como lista, y arriba de cada ayuda.
 
@@ -37,6 +37,7 @@ Los seis videos van primero: en la entrada, como lista, y arriba de cada ayuda.
 - Los textos con datos de la persona solo los lee una voz instalada en el dispositivo.
 - Ningún monto, tasa ni fecha sin fuente oficial. Las reglas viven en `data/reglas.json` con su norma.
 - Términos: Nuevo RUS, RER, RMT, Régimen General, comprobante, período, UIT.
+- Panel del sistema: solo para el correo de `ADMIN_CORREO`, comprobado en el servidor. Cuentas, avisos enviados, votos y el resumen del negocio de cada cuenta, para dar soporte y borrar cuentas a pedido. Para cualquier otra cuenta, esa dirección contesta 404.
 - Pendiente: entrevistas a 5 emprendedores (RNF-03). No inventar sus resultados.
 
 ## Brand Commitments

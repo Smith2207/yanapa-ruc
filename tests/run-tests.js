@@ -452,8 +452,13 @@ RUC_PREGUNTAS.forEach((par, i) => {
 
 prueba('Interfaz: la página abierta y el sistema tienen cada uno su menú; guía y voz conectadas', () => {
   const app = leerTexto('components/App.jsx');
-  const menu = (n) => [...app.slice(app.indexOf('const ' + n + ' = ['), app.indexOf('];', app.indexOf('const ' + n + ' = ['))).matchAll(/texto: '([^']+)'/g)].map((m) => m[1]);
-  igual([menu('PAGINA'), menu('SISTEMA')], [['Inicio', 'Mi régimen', 'Fechas', 'Mis ingresos', 'Preguntar'], ['Inicio', 'Ventas', 'Compras', 'Productos', 'Impuestos', 'Tu IA']]);
+  const menu = (n) => [...app.slice(app.indexOf('const ' + n + ' = ['), app.indexOf('\n];', app.indexOf('const ' + n + ' = ['))).matchAll(/texto: '([^']+)'/g)].map((m) => m[1]);
+  igual(menu('PAGINA'), ['Inicio', 'Mi régimen', 'Fechas', 'Mis ingresos', 'Preguntar'], 'la página abierta');
+  // El sistema va por grupos en la barra lateral, y abajo en el celular solo los cuatro de siempre
+  const grupos = [...app.matchAll(/\n  \['([^']+)', \[/g)].map((m) => m[1]);
+  igual(grupos, ['Mi negocio', 'Impuestos', 'Ver', 'Ajustes'], 'los grupos del sistema');
+  igual(menu('MENU').length, 14, 'todas sus pantallas están en el menú');
+  cierto(/const ABAJO = \['contador', 'ventas', 'compras', 'declarar'\]/.test(app), 'la barra del celular lleva cuatro y «Más»');
   cierto((app.match(/BotonTema className/g) || []).length === 1 && !/BotonTema|ElegirTema/.test(UI.filter((x) => !/App|Tema|Inteligencia/.test(x.f)).map((x) => x.t).join('')), 'el tema se cambia en un solo lugar');
   cierto(/speechSynthesis/.test(todoUI) && /SpeechSynthesisUtterance/.test(todoUI), 'voz');
   cierto(/guia_ruc\.json/.test(leerTexto('lib/datos.js')), 'carga de la guía');
@@ -1943,13 +1948,13 @@ prueba('Libros: los que te tocan según SUNAT, y los registros de ventas y compr
 });
 
 prueba('Panel del sistema: cerrado por el servidor, y para los demás ni existe', () => {
-  const api = leerTexto('app/api/admin/route.js'), pantalla = leerTexto('components/Admin.jsx'), cuenta = leerTexto('components/Cuenta.jsx');
+  const api = leerTexto('app/api/admin/route.js'), pantalla = leerTexto('components/Admin.jsx'), cuenta = leerTexto('components/App.jsx');
   cierto(/process\.env\.ADMIN_CORREO/.test(api), 'el correo que manda sale de una variable, no del código');
   cierto((api.match(/await guardia\(\)/g) || []).length >= 2, 'cada entrada comprueba la sesión');
   cierto(/fallo\('nada', 404\)/.test(api), 'a quien no es, le contesta que no existe');
   cierto(!/ADMIN_CORREO|yanaparuc/.test(pantalla + cuenta), 'la pantalla no lleva el correo: lo decide el servidor');
   cierto(/id === yo\.id/.test(api), 'el panel no borra su propia cuenta');
-  cierto(/'\/api\/admin/.test(cuenta), 'la puerta al panel solo sale si el servidor contesta que sí');
+  cierto(/'\/api\/admin\?ver=resumen'/.test(leerTexto('components/App.jsx')), 'la puerta al panel solo sale si el servidor contesta que sí');
 });
 
 prueba('Nada de prueba se confunde con algo de verdad', () => {

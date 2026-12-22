@@ -56,7 +56,7 @@ export default function Compras() {
         <div className="grid min-w-0 grid-cols-1 gap-5">
           {perfil.fijos.length > 0 && (
             <Tarjeta titulo="Se anotan solos">
-              <ul className="grid divide-y divide-line">{perfil.fijos.map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-2"><span className="min-w-0 leading-tight"><strong className="block truncate">{x.nota}</strong><span className="text-sm text-ink-2">{exacto(x.monto)} el {x.dia} de cada mes</span></span><Boton variante="suave" chico ancho={false} onClick={() => { if (window.confirm('¿Dejar de anotar «' + x.nota + '» cada mes? Lo ya anotado se queda.')) { perfil.actualizar((p) => ({ fijos: p.fijos.filter((y) => y.id !== x.id) })); aviso('Ya no se anota solo'); } }}>Dejar</Boton></li>)}</ul>
+              <ul className="grid divide-y divide-line">{perfil.fijos.map((x) => <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2"><span className="grid min-w-0 leading-tight"><strong className="truncate">{x.nota}</strong><span className="truncate text-sm text-ink-2">{exacto(x.monto)} el {x.dia} de cada mes</span></span><Boton variante="suave" chico ancho={false} onClick={() => { if (window.confirm('¿Dejar de anotar «' + x.nota + '» cada mes? Lo ya anotado se queda.')) { perfil.actualizar((p) => ({ fijos: p.fijos.filter((y) => y.id !== x.id) })); aviso('Ya no se anota solo'); } }}>Dejar</Boton></li>)}</ul>
             </Tarjeta>
           )}
           <Comprobantes tipo="compra" nrus={nrus} onAgregar={(meses) => { if (!meses.includes(mes)) setMes(meses[meses.length - 1]); }} />
