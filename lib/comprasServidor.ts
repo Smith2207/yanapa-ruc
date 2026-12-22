@@ -15,6 +15,7 @@
  */
 import type { PrismaClient } from './generado/prisma/client.ts';
 import { deEmpresa, enEmpresa, type Ambito } from './permisos.ts';
+import { almacenDe } from './inventarioServidor.ts';
 import { comoCantidad, comoSoles, soles } from './dinero.ts';
 import { BANCARIZACION, FUENTE_BANCARIZACION } from './constantes.ts';
 
@@ -84,13 +85,6 @@ async function proveedorDe(tx: Tx, a: Ambito, p?: { nombre?: string; ruc?: strin
     data: deEmpresa(a, { nombre: nombre || ruc, tipoDocumento: ruc ? ('RUC' as const) : ('SIN_DOCUMENTO' as const), documento: ruc }),
     select: { id: true }
   });
-  return nuevo.id;
-}
-
-async function almacenDe(tx: Tx, a: Ambito): Promise<bigint> {
-  const hay = await tx.almacen.findFirst({ where: enEmpresa(a, { borradoEl: null }), orderBy: [{ principal: 'desc' }, { id: 'asc' }], select: { id: true } });
-  if (hay) return hay.id;
-  const nuevo = await tx.almacen.create({ data: deEmpresa(a, { nombre: 'Principal', principal: true }), select: { id: true } });
   return nuevo.id;
 }
 
