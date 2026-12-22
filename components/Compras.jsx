@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import { motor } from '@/lib/datos';
-import { claveMes, hoyISO, mayuscula, nombreMes, soles } from '@/lib/util';
+import { claveMes, fechaCorta, hoyISO, mayuscula, nombreMes, soles } from '@/lib/util';
 import Contable from '@/lib/contable';
 import Logica from '@/lib/ventas';
 import { useMemoria } from '@/lib/memoria';
@@ -25,6 +25,7 @@ export default function Compras() {
   useEffect(() => { if (anota) setAnota(false); }, [anota, setAnota]);
   const mes = elegido || claveMes(hoy), x = Contable.mes(motor, negocio, mes);
   const deudas = Contable.deudas(perfil.cuentas), lista = elegidas(perfil.cuentas, 'compra', mes, ver === 'debo');
+  const provs = ver === 'prov' ? Contable.proveedores(perfil.cuentas) : [];
 
   const quitar = (e) => {
     if (!window.confirm('¿Borrar esta compra de ' + exacto(e.monto) + '?' + (e.producto ? ' También se descuenta de tus productos.' : ''))) return;
@@ -45,11 +46,20 @@ export default function Compras() {
         <div className="grid min-w-0 grid-cols-1 gap-5">
           {f && <Tarjeta titulo={f.id ? 'Corregir compra' : 'Anotar una compra'}><Anotar key={f.id || 'nueva'} inicial={f} alCancelar={() => setF(null)} alGuardar={(k) => { setF(null); setMes(k); }} /></Tarjeta>}
           <Tarjeta>
-            <Segmentado etiqueta="Qué ver" valor={ver} onCambio={setVer} opciones={[['mes', 'Del mes'], ['debo', 'Lo que debo' + (deudas.nPagar ? ' (' + deudas.nPagar + ')' : '')]]} />
+            <Segmentado etiqueta="Qué ver" valor={ver} onCambio={setVer} opciones={[['mes', 'Del mes'], ['debo', 'Lo que debo' + (deudas.nPagar ? ' (' + deudas.nPagar + ')' : '')], ['prov', 'Proveedores']]} />
             {ver === 'mes' && perfil.estados[mes] && <Alerta tono="info">{mayuscula(nombreMes(mes))} ya está declarado. Si cambias algo, quizá debas corregirlo en SUNAT.</Alerta>}
             {ver === 'debo' && lista.length > 0 && <p>Debes en total <strong>{exacto(deudas.porPagar)}</strong></p>}
-            <Anotaciones lista={lista} vacio={ver === 'debo' ? 'No debes nada.' : 'Nada anotado en ' + nombreMes(mes) + '.'} detalle={(e) => (e.fijo ? 'Se anotó solo · ' : '') + (Contable.GASTOS[e.gasto] ? Contable.GASTOS[e.gasto] + ' · ' : '') + COMP[e.comprobante]}
-              onSaldar={saldar} onEditar={(e) => { setF(paraEditar(e)); window.scrollTo({ top: 0, behavior: 'smooth' }); }} onQuitar={quitar} />
+            {ver === 'prov' ? (provs.length ? (
+              <ul className="grid divide-y divide-line">
+                {provs.map((x) => (
+                  <li key={x.nombre} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3">
+                    <span className="grid min-w-0 leading-tight"><strong className="truncate">{x.nombre}</strong><span className="truncate text-sm text-ink-2">{x.veces === 1 ? '1 compra' : x.veces + ' compras'}{x.ruc ? ' · RUC ' + x.ruc : ''} · última, {fechaCorta(x.ultima).replace(/ de \d{4}$/, '')}</span></span>
+                    <span className="text-right leading-tight"><b className="whitespace-nowrap">{exacto(x.total)}</b>{x.debe > 0 && <span className="block text-sm font-bold text-warn">Le debes {exacto(x.debe)}</span>}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="rounded-2xl bg-surface-2 px-4 py-8 text-center text-ink-2">Aquí salen tus proveedores cuando pones quién te vendió, en «Datos para tus libros».</p>) : <Anotaciones lista={lista} vacio={ver === 'debo' ? 'No debes nada.' : 'Nada anotado en ' + nombreMes(mes) + '.'} detalle={(e) => (e.fijo ? 'Se anotó solo · ' : '') + (Contable.GASTOS[e.gasto] ? Contable.GASTOS[e.gasto] + ' · ' : '') + COMP[e.comprobante]}
+              onSaldar={saldar} onEditar={(e) => { setF(paraEditar(e)); window.scrollTo({ top: 0, behavior: 'smooth' }); }} onQuitar={quitar} />}
             {ver === 'mes' && lista.length > 0 && <Boton variante="suave" chico ancho={false} className="min-h-11 justify-self-start" onClick={() => { bajarExcel('yanapa-compras-' + mes, [['fecha', 'Fecha'], ['comp', 'Comprobante'], ['detalle', 'Detalle'], ['gasto', 'Gasto'], ['monto', 'Total (S/)'], ['debe', 'Pendiente']], lista.slice().reverse().map((e) => ({ fecha: e.fecha, comp: e.resta ? 'Nota de crédito' : COMP[e.comprobante], detalle: e.nota, gasto: Contable.GASTOS[e.gasto] || '', monto: e.resta ? -e.monto : e.monto, debe: e.debe ? 'Por pagar' : '' }))); aviso('Archivo descargado'); }}><Download className="size-4" aria-hidden="true" />Descargar en Excel</Boton>}
           </Tarjeta>
         </div>

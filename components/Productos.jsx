@@ -5,6 +5,8 @@ import { Pencil, Plus } from 'lucide-react';
 import { fechaCorta, numero, soles } from '@/lib/util';
 import Logica from '@/lib/ventas';
 import { useNegocio } from '@/lib/negocio';
+import { useMemoria } from '@/lib/memoria';
+import { motor } from '@/lib/datos';
 import { Boton, Campo, Lista, Tarjeta, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
 import { dosCifras, exacto } from './Cuaderno';
@@ -13,6 +15,24 @@ import { MarcaIA } from './TuIA';
 const cantidad = (n) => String(n).replace('.', ',');
 const texto = (n) => (n == null ? '' : cantidad(n));
 const VACIO = { id: null, nombre: '', precio: '', costo: '', stock: '', minimo: '', contar: true };
+
+/* A cuánto cobrar para ganar lo que quiere. Toca el porcentaje y el precio se escribe solo.
+ * El IGV sale de su régimen: en el Nuevo RUS no se suma, porque no lo cobra aparte. */
+function Sugerido({ f, poner }) {
+  const { negocio } = useNegocio();
+  const [margen, setMargen] = useMemoria('productos:margen', 35);
+  const costo = numero(f.costo), igv = negocio.reg === 'NRUS' ? 0 : motor.constantes.igv;
+  const s = Logica.precioSugerido(costo, margen, igv);
+  if (!s) return <p className="text-sm text-ink-2">Escribe lo que te cuesta y te digo a cuánto venderlo.</p>;
+  return (
+    <div className="grid gap-2 rounded-2xl bg-surface-2 p-4">
+      <label htmlFor="pr-margen" className="flex flex-wrap items-baseline justify-between gap-x-3 font-bold">Quiero que me quede<span className="text-brand">{margen} %</span></label>
+      <input id="pr-margen" type="range" min="5" max="80" step="5" value={margen} onChange={(e) => setMargen(Number(e.target.value))} className="deslizador" style={{ '--lleno': ((margen - 5) / 75 * 100) + '%' }} />
+      <p className="leading-snug">Cóbralo a <strong className="font-display text-xl">{exacto(igv ? s.conIgv : s.precio)}</strong>{igv ? <span className="text-ink-2"> con IGV ({exacto(s.precio)} sin IGV)</span> : null}. Te deja {exacto(s.deja)} por cada uno.</p>
+      <Boton variante="suave" chico ancho={false} className="justify-self-start" onClick={() => poner({ precio: String(igv ? s.conIgv : s.precio).replace('.', ',') })}>Usar este precio</Boton>
+    </div>
+  );
+}
 
 function Formulario({ inicial, alCerrar }) {
   const { perfil, aviso } = useApp();
@@ -45,6 +65,7 @@ function Formulario({ inicial, alCerrar }) {
         <Campo id="pr-precio" etiqueta="Lo vendes a" prefijo="S/" inputMode="decimal" placeholder="0" value={f.precio} onChange={(e) => poner({ precio: e.target.value })} />
         <Campo id="pr-costo" etiqueta="Te cuesta" prefijo="S/" inputMode="decimal" placeholder="0" value={f.costo} onChange={(e) => poner({ costo: e.target.value })} />
       </div>
+      <Sugerido f={f} poner={poner} />
       <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={f.contar} onChange={(e) => poner({ contar: e.target.checked })} className="size-6 accent-[var(--brand)]" />Llevar la cuenta de cuántos quedan</label>
       {f.contar && (
         <div className="grid grid-cols-2 gap-3">
@@ -119,7 +140,7 @@ export default function Productos() {
               <ul className="grid divide-y divide-line">
                 {vistos.map((q) => (
                   <li key={q.id} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 py-3">
-                    <button type="button" onClick={() => hoja('kardex', { id: q.id, nombre: q.nombre })} className="min-w-0 cursor-pointer text-left leading-tight"><strong className="block truncate text-brand underline-offset-4 hover:underline">{q.nombre}</strong><span className="text-sm text-ink-2">{exacto(q.precio)}{q.costo > 0 && <> · te cuesta {exacto(q.costo)}</>}</span></button>
+                    <button type="button" onClick={() => hoja('kardex', { id: q.id, nombre: q.nombre })} className="min-w-0 cursor-pointer text-left leading-tight"><strong className="block truncate text-brand underline-offset-4 hover:underline">{q.nombre}</strong><span className="text-sm text-ink-2">{exacto(q.precio)}{q.costo > 0 && <> · te deja {exacto(q.precio - q.costo)} <b className={cx((q.precio - q.costo) / q.precio < 0.15 ? "text-warn" : "text-ok")}>({Math.round((q.precio - q.costo) / q.precio * 100)} %)</b></>}</span></button>
                     <span className="text-right leading-tight">{q.stock == null ? <span className="text-sm text-ink-2">Sin contar</span> : <><b className={cx('block text-lg', q.stock <= 0 ? 'text-danger' : q.stock <= q.minimo && 'text-warn')}>{cantidad(q.stock)}</b><span className="text-sm text-ink-2">quedan</span></>}</span>
                     <button type="button" onClick={() => abrir(q)} aria-label={'Corregir ' + q.nombre} className="grid size-11 cursor-pointer place-items-center rounded-lg text-ink-2 hover:bg-surface-2 hover:text-ink"><Pencil className="size-4" aria-hidden="true" /></button>
                   </li>
@@ -127,6 +148,11 @@ export default function Productos() {
               </ul>
               {!vistos.length && <p className="text-ink-2">Ninguno se llama así.</p>}
               {valor > 0 && <p className="text-sm text-ink-2">En productos tienes invertidos {soles(valor)}, a precio de compra.</p>}
+              {(() => {
+                // Los que se venden pero dejan poco: es lo que un contador miraría primero
+                const flacos = l.filter((q) => q.costo > 0 && q.precio > 0 && (q.precio - q.costo) / q.precio < 0.15);
+                return flacos.length ? <p className="rounded-2xl bg-warn-soft p-3 text-sm text-warn">{flacos.length === 1 ? 'A «' + flacos[0].nombre + '» te queda' : 'A ' + flacos.length + ' productos les queda'} menos del 15 %. Revisa su precio o lo que te cuesta reponerlos.</p> : null;
+              })()}
             </>
           )}
         </Tarjeta>

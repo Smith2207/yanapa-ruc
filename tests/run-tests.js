@@ -1953,6 +1953,28 @@ prueba('Margen: cuánto deja cada producto, solo si escribió su costo', () => {
   igual(Ventas.masVendidos(docs, '2026-11')[0].margen, null, 'sin la lista de productos tampoco');
 });
 
+prueba('ERP: precio sugerido, costo promedio y cierre de mes', () => {
+  // A cuánto vender para que quede el margen que quiere, sobre el precio y no sobre el costo
+  const s1 = Ventas.precioSugerido(95, 40, 18);
+  igual([s1.precio, s1.deja, s1.conIgv], [158.33, 63.33, 186.83], '40 % de S/ 158,33 son los S/ 63,33 que le quedan');
+  igual(Ventas.precioSugerido(0, 40, 18), null, 'sin costo no inventa');
+  igual(Ventas.precioSugerido(95, 95, 18), null, 'un margen imposible tampoco');
+  // Lo que ya tenía mezclado con lo que acaba de comprar
+  igual(Ventas.costoPromedio({ stock: 10, costo: 90 }, 10, 110), 100, 'diez a 90 y diez a 110 dan 100');
+  igual(Ventas.costoPromedio({ stock: 0, costo: 90 }, 5, 120), 120, 'sin stock, manda lo nuevo');
+  igual(Ventas.costoPromedio({ stock: 10, costo: null }, 5, 120), 120, 'sin costo anterior, también');
+  // La lista antes de declarar
+  const n = { reg: 'RER', cuentas: { '2026-11': [
+    { id: 1, tipo: 'compra', comprobante: 'ninguno', monto: 300, fecha: '2026-11-03' },
+    { id: 2, tipo: 'compra', comprobante: 'factura', monto: 2360, efectivo: true, fecha: '2026-11-05' },
+    { id: 3, tipo: 'venta', comprobante: 'boleta', monto: 500, debe: true, fecha: '2026-11-09' }
+  ] } };
+  const c = Contable.cierreDeMes(motor, n, '2026-11', [{ id: 1, nombre: 'Lana', costo: null }]);
+  igual(c.filter((x) => !x.ok).length, 5, 'avisa de lo que falta: comprobante, efectivo, número, por cobrar y costo');
+  cierto(c[0].ok, 'y reconoce lo que sí está');
+  igual(Contable.cierreDeMes(motor, { reg: 'RER', cuentas: {} }, '2026-11', []).filter((x) => !x.ok).length, 1, 'un mes vacío solo avisa que no anotó nada');
+});
+
 prueba('Nada de prueba se confunde con algo de verdad', () => {
   const v = leerTexto('components/Vender.jsx'), e = leerTexto('components/EnvioSunat.jsx');
   cierto(/DE PRUEBA, SIN VALOR/.test(v) && /no se envía a SUNAT ni tiene valor/.test(v) && /de prueba, sin valor/.test(v), 'en pantalla, en papel y al compartir');

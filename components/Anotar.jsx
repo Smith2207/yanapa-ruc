@@ -14,7 +14,7 @@ import { CAMPO, COMP, dosCifras, exacto, primerDia } from './Cuaderno';
 
 const GASTOS = Object.entries(Contable.GASTOS);
 const BANCA = motor.constantes.bancarizacion; // desde aquí, pagar en efectivo quita el crédito fiscal
-export const nueva = (tipo, fecha) => ({ id: null, tipo, monto: '', comprobante: tipo === 'venta' ? 'boleta' : 'factura', gasto: 'mercaderia', nota: '', fecha, debe: false, producto: '', cant: '', ruc: '', num: '' });
+export const nueva = (tipo, fecha) => ({ id: null, tipo, monto: '', comprobante: tipo === 'venta' ? 'boleta' : 'factura', gasto: 'mercaderia', nota: '', fecha, debe: false, producto: '', cant: '', ruc: '', num: '', prov: '' });
 
 // Lo que ya aprendió de las anotaciones llena el tipo de gasto y el comprobante de siempre
 export function completar(cuentas, v, fijo = {}) {
@@ -29,7 +29,7 @@ export function completar(cuentas, v, fijo = {}) {
 }
 
 // Guarda o corrige una anotación, y mueve los productos si la compra los trajo. Devuelve los cambios del negocio
-export function guardarEn(p, e) {
+export function guardarEn(p, e, reg) {
   const destino = claveMes(e.fecha), c = { ...p.cuentas };
   const antes = Object.keys(c).find((k) => c[k].some((y) => y.id === e.id)), vieja = antes && c[antes].find((y) => y.id === e.id);
   if (antes && antes !== destino) { const l = c[antes].filter((y) => y.id !== e.id); if (l.length) c[antes] = l; else delete c[antes]; }
@@ -37,6 +37,15 @@ export function guardarEn(p, e) {
   let productos = p.productos;
   if (vieja?.producto) productos = Ventas.mover(productos, [vieja], -1);
   if (e.producto) productos = Ventas.mover(productos, [e], 1);
+  // Lo que acaba de comprar cambia lo que le cuesta: se mezcla con lo que ya tenía (costo promedio)
+  if (e.producto && e.cant > 0 && !vieja) {
+    const unidad = (e.comprobante === 'factura' && reg !== 'NRUS' ? e.monto / (1 + motor.constantes.igv / 100) : e.monto) / e.cant;
+    productos = productos.map((q) => {
+      if (q.id !== e.producto) return q;
+      const nuevo = Ventas.costoPromedio({ ...q, stock: q.stock == null ? null : q.stock - e.cant }, e.cant, unidad);
+      return nuevo == null ? q : { ...q, costo: nuevo };
+    });
+  }
   return { cuentas: c, productos };
 }
 
@@ -69,10 +78,15 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
     if (l.length >= 500 && !l.some((y) => y.id === f.id)) { setError('Llegaste al máximo de 500 anotaciones este mes.'); return; }
     const e = {
       id: f.id || Date.now() + Math.random(), tipo: f.tipo, comprobante: f.comprobante, monto: dosCifras(m), nota: f.nota.trim().slice(0, 40), fecha: f.fecha,
-      ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(!venta && f.efectivo && banca ? { efectivo: true } : {}), ...(!venta && /^\d{11}$/.test(f.ruc.trim()) ? { ruc: f.ruc.trim() } : {}), ...(!venta && f.num.trim() ? { num: f.num.trim() } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
+      ...(f.resta ? { resta: true } : {}), ...(f.debe ? { debe: true } : {}), ...(!venta && f.efectivo && banca ? { efectivo: true } : {}), ...(!venta && /^\d{11}$/.test(f.ruc.trim()) ? { ruc: f.ruc.trim() } : {}), ...(!venta && f.num.trim() ? { num: f.num.trim() } : {}), ...(!venta && f.prov.trim() ? { prov: f.prov.trim().slice(0, 40) } : {}), ...(venta || !f.gasto ? {} : { gasto: f.gasto }), ...(!venta && f.producto ? { producto: Number(f.producto), cant } : {})
     };
     const fijo = !venta && !f.id && f.repite ? { id: Math.floor(Date.now() / 1000) * 1000, nota: e.nota || Contable.GASTOS[e.gasto] || 'Gasto fijo', monto: e.monto, comprobante: e.comprobante, dia: Number(e.fecha.slice(8)), desde: destino, ...(e.gasto ? { gasto: e.gasto } : {}) } : null;
-    perfil.actualizar((p) => ({ ...guardarEn(p, fijo ? { ...e, fijo: fijo.id } : e), ...(fijo ? { fijos: (p.fijos || []).concat(fijo) } : {}) }));
+    perfil.actualizar((p) => ({ ...guardarEn(p, fijo ? { ...e, fijo: fijo.id } : e, negocio.reg), ...(fijo ? { fijos: (p.fijos || []).concat(fijo) } : {}) }));
+    if (e.producto && cant > 0 && !f.id) {
+      const q = perfil.productos.find((x) => x.id === e.producto);
+      const unidad = (e.comprobante === 'factura' && !nrus ? e.monto / (1 + motor.constantes.igv / 100) : e.monto) / cant;
+      if (q && q.costo != null && Math.abs(q.costo - unidad) > 0.01) aviso('Ahora «' + q.nombre + '» te cuesta ' + exacto(Ventas.costoPromedio({ ...q }, cant, unidad)));
+    }
     if (fijo) { aviso('Listo: lo anoto solo el ' + fijo.dia + ' de cada mes'); alGuardar(destino); return; }
     aviso((f.id ? 'Guardado: ' : venta ? 'Venta de ' : 'Compra de ') + exacto(e.monto) + (destino === claveMes(hoy) ? '' : ' en ' + nombreMes(destino)));
     alGuardar(destino);
@@ -109,6 +123,8 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
         <details className="grid gap-3">
           <summary className="min-h-11 cursor-pointer content-center font-bold text-brand">Datos para tus libros (si los tienes)</summary>
           <div className="grid gap-3 pt-1 sm:grid-cols-2">
+            <Campo id="an-prov" etiqueta="Quién te vendió" placeholder="Distribuidora Puno" maxLength={40} list="an-provs" value={f.prov} onChange={(e) => poner({ prov: e.target.value })} className="sm:col-span-2" />
+            <datalist id="an-provs">{Contable.proveedores(perfil.cuentas).map((x) => <option key={x.nombre} value={x.nombre} />)}</datalist>
             <Campo id="an-num" etiqueta="Número" placeholder="F001-123" maxLength={20} value={f.num} onChange={(e) => poner({ num: e.target.value })} />
             <Campo id="an-ruc" etiqueta="RUC de quien te vendió" inputMode="numeric" maxLength={11} placeholder="20000000001" value={f.ruc} onChange={(e) => poner({ ruc: e.target.value.replace(/\D/g, '') })} />
           </div>

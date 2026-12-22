@@ -15,7 +15,7 @@ import { Impreso } from './Impreso';
 import Anual from './Anual';
 import EnvioSunat from './EnvioSunat';
 import { Historial } from './Meses';
-import { CalendarDays, Layers, Check, Copy, ExternalLink, Gauge } from 'lucide-react';
+import { CalendarDays, CircleAlert, CircleCheck, Layers, Check, Copy, ExternalLink, Gauge, ListChecks } from 'lucide-react';
 
 const FUENTES_REG = { NRUS: ['nrus_pagina'], RER: ['rer_pago', 'tributos'], RMT: ['rmt_pago', 'tributo_rmt'], RG: ['rg', 'tributos'] };
 const fuentesDe = (reg, reducido) => FUENTES_REG[reg].concat(reducido && reg !== 'NRUS' ? ['igv_reducido'] : []).map((f) => reglas.fuentes[f]);
@@ -182,6 +182,17 @@ function Anota({ negocio, mes, b, periodo, ver }) {
               </div>
             )}
       </div>
+      <Acordeon Icono={ListChecks} titulo="Antes de declarar" detalle={(() => { const c = Contable.cierreDeMes(motor, negocio, periodo, perfil.productos); const n = c.filter((x) => !x.ok).length; return n ? n + (n === 1 ? ' cosa por revisar' : ' cosas por revisar') : 'Todo en orden'; })()}>
+        <ul className="grid gap-2.5">
+          {Contable.cierreDeMes(motor, negocio, periodo, perfil.productos).map((x) => (
+            <li key={x.texto} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+              {x.ok ? <CircleCheck className="mt-0.5 size-5 shrink-0 text-ok" aria-hidden="true" /> : <CircleAlert className="mt-0.5 size-5 shrink-0 text-warn" aria-hidden="true" />}
+              <span className="grid justify-items-start gap-1"><span>{x.texto}</span>{!x.ok && <button type="button" onClick={() => { setMes(periodo); ir(x.ir); }} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">Ir a arreglarlo</button>}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-ink-2">No te detiene: puedes declarar igual. Es lo que un contador revisaría antes de presentar.</p>
+      </Acordeon>
       {mes && !perfil.recordar && !perfil.demo && nube.cuenta === null && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
           <span className="font-semibold">Si cierras la página, esto se borra.</span>
