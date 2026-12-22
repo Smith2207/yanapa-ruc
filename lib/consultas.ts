@@ -116,7 +116,7 @@ export async function margenDelMes(a: Ambito, mes: string): Promise<Margen> {
 }
 
 export type ProductoConStock = {
-  id: bigint; sku: string; nombre: string; precio: number; costo: number;
+  id: bigint; sku: string; nombre: string; unidad: string; precio: number; costo: number;
   stock: number; stockMinimo: number; bajo: boolean;
 };
 
@@ -126,7 +126,7 @@ export async function catalogo(a: Ambito, limite = 200): Promise<ProductoConStoc
     where: enEmpresa(a, { borradoEl: null, activo: true }),
     orderBy: { nombre: 'asc' },
     take: limite,
-    select: { id: true, sku: true, nombre: true, precio: true, costo: true, stockMinimo: true }
+    select: { id: true, sku: true, nombre: true, precio: true, costo: true, stockMinimo: true, unidad: true }
   });
   if (!productos.length) return [];
 
@@ -145,7 +145,7 @@ export async function catalogo(a: Ambito, limite = 200): Promise<ProductoConStoc
     const stock = saldo.get(p.id) ?? 0;
     const minimo = num(p.stockMinimo);
     return {
-      id: p.id, sku: p.sku, nombre: p.nombre,
+      id: p.id, sku: p.sku, nombre: p.nombre, unidad: p.unidad,
       precio: num(p.precio), costo: num(p.costo),
       stock, stockMinimo: minimo,
       // Sin mínimo puesto no se avisa: avisar de todo es no avisar de nada
@@ -274,6 +274,137 @@ export async function finanzas(a: Ambito, mes: string): Promise<{
     gastoPorCategoria: porCategoria
       .map((g) => ({ categoria: g.categoria, monto: num(g._sum.monto) }))
       .sort((x, y) => y.monto - x.monto)
+  };
+}
+
+export type ClienteEnLista = {
+  id: bigint; nombre: string; documento: string; telefono: string;
+  compras: number; gastado: number; debe: number; ultima: Date | null;
+};
+
+/* Los clientes con lo que llevan comprado y lo que deben. Se arma de sus ventas:
+ * no hay un «total gastado» guardado que pueda quedarse desfasado. */
+export async function clientes(a: Ambito, { busca = '' } = {}): Promise<ClienteEnLista[]> {
+  const filas = await prisma.cliente.findMany({
+    where: enEmpresa(a, {
+      borradoEl: null,
+      ...(busca ? { OR: [{ nombre: { contains: busca, mode: 'insensitive' as const } }, { documento: { contains: busca } }] } : {})
+    }),
+    orderBy: { nombre: 'asc' },
+    take: 200,
+    select: {
+      id: true, nombre: true, documento: true, telefono: true,
+      ventas: { select: { total: true, fecha: true, comprobante: true, estado: true } }
+    }
+  });
+  if (!filas.length) return [];
+
+  const deudas = await prisma.cuentaPorCobrar.groupBy({
+    by: ['clienteId'],
+    where: enEmpresa(a, { clienteId: { in: filas.map((c) => c.id) }, estado: { in: ['PENDIENTE', 'PARCIAL'] satisfies EstadoDeuda[] } }),
+    _sum: { saldo: true }
+  });
+  const debe = new Map(deudas.map((d) => [d.clienteId, num(d._sum.saldo)]));
+
+  return filas.map((c) => {
+    const vivas = c.ventas.filter((v) => v.estado === 'EMITIDA' && v.comprobante !== 'NOTA_CREDITO');
+    const notas = c.ventas.filter((v) => v.comprobante === 'NOTA_CREDITO');
+    return {
+      id: c.id, nombre: c.nombre, documento: c.documento, telefono: c.telefono,
+      compras: vivas.length,
+      gastado: vivas.reduce((s, v) => s + num(v.total), 0) - notas.reduce((s, v) => s + num(v.total), 0),
+      debe: c.id === null ? 0 : (debe.get(c.id) ?? 0),
+      ultima: vivas.reduce<Date | null>((x, v) => (x === null || v.fecha > x ? v.fecha : x), null)
+    };
+  });
+}
+
+/* Lo fiado que no sabe a quién se le fió. Existe porque el traspaso del jsonb no
+ * pudo saberlo (ahí nunca se anotó) y porque un fiado se puede registrar sin nombre.
+ * Se enseña para que las dos pantallas cuadren: sin esto, Finanzas dice un total y
+ * Clientes otro menor, los dos ciertos, y nadie entiende la diferencia. */
+export async function deudaSinDueno(a: Ambito): Promise<{ cuantas: number; total: number }> {
+  const r = await prisma.cuentaPorCobrar.aggregate({
+    where: enEmpresa(a, { clienteId: null, estado: { in: ['PENDIENTE', 'PARCIAL'] satisfies EstadoDeuda[] } }),
+    _sum: { saldo: true }, _count: true
+  });
+  return { cuantas: r._count, total: num(r._sum.saldo) };
+}
+
+export type FichaCliente = {
+  cliente: { id: bigint; nombre: string; documento: string; telefono: string; correo: string; direccion: string };
+  ventas: VentaEnLista[];
+  deudas: { id: bigint; monto: number; saldo: number; estado: string; desde: Date | null }[];
+  gastado: number;
+  debe: number;
+};
+
+/** Todo lo de un cliente. Devuelve null si no es de esta empresa: un id ajeno no abre nada. */
+export async function fichaCliente(a: Ambito, id: bigint): Promise<FichaCliente | null> {
+  const c = await prisma.cliente.findFirst({
+    where: enEmpresa(a, { id, borradoEl: null }),
+    select: { id: true, nombre: true, documento: true, telefono: true, correo: true, direccion: true }
+  });
+  if (!c) return null;
+
+  const [ventas, deudas] = await Promise.all([
+    prisma.venta.findMany({
+      where: enEmpresa(a, { clienteId: id }), orderBy: [{ fecha: 'desc' }, { id: 'desc' }], take: 100,
+      select: { id: true, numero: true, fecha: true, total: true, comprobante: true, metodoPago: true, notas: true }
+    }),
+    prisma.cuentaPorCobrar.findMany({
+      where: enEmpresa(a, { clienteId: id }), orderBy: { id: 'desc' },
+      select: { id: true, monto: true, saldo: true, estado: true, venta: { select: { fecha: true } } }
+    })
+  ]);
+
+  const vivas = ventas.filter((v) => v.comprobante !== 'NOTA_CREDITO');
+  const notas = ventas.filter((v) => v.comprobante === 'NOTA_CREDITO');
+  return {
+    cliente: c,
+    ventas: ventas.map((v) => ({
+      id: v.id, numero: v.numero, fecha: v.fecha, total: num(v.total),
+      comprobante: v.comprobante, metodoPago: v.metodoPago, cliente: c.nombre, notas: v.notas
+    })),
+    deudas: deudas.map((d) => ({ id: d.id, monto: num(d.monto), saldo: num(d.saldo), estado: d.estado, desde: d.venta?.fecha ?? null })),
+    gastado: vivas.reduce((s, v) => s + num(v.total), 0) - notas.reduce((s, v) => s + num(v.total), 0),
+    debe: deudas.filter((d) => d.estado !== 'PAGADA' && d.estado !== 'INCOBRABLE').reduce((s, d) => s + num(d.saldo), 0)
+  };
+}
+
+export type MovimientoEnLista = {
+  id: bigint; cuando: Date; tipo: string; cantidad: number; saldo: number;
+  motivo: string; producto: string; unidad: string; porAjuste: boolean; quien: string;
+};
+
+/* El kárdex, de lo más reciente a lo más viejo. Es un libro al que sólo se añade:
+ * aquí sólo se lee. Si se filtra por producto, se acota también por empresa, para que
+ * el id de un producto ajeno no devuelva nada. */
+export async function kardex(
+  a: Ambito, { pagina = 1, porPagina = 30, productoId = null as bigint | null } = {}
+): Promise<{ filas: MovimientoEnLista[]; total: number }> {
+  const donde = enEmpresa(a, productoId === null ? {} : { productoId });
+  const [total, filas] = await Promise.all([
+    prisma.movimientoInventario.count({ where: donde }),
+    prisma.movimientoInventario.findMany({
+      where: donde, orderBy: [{ cuando: 'desc' }, { id: 'desc' }],
+      skip: (pagina - 1) * porPagina, take: porPagina,
+      select: {
+        id: true, cuando: true, tipo: true, cantidad: true, saldo: true, motivo: true, referenciaTipo: true,
+        producto: { select: { nombre: true, unidad: true } },
+        usuario: { select: { nombre: true } }
+      }
+    })
+  ]);
+  return {
+    total,
+    filas: filas.map((m) => ({
+      id: m.id, cuando: m.cuando, tipo: m.tipo,
+      cantidad: num(m.cantidad), saldo: num(m.saldo), motivo: m.motivo,
+      producto: m.producto.nombre, unidad: m.producto.unidad,
+      porAjuste: m.referenciaTipo === 'ajuste',
+      quien: m.usuario?.nombre ?? ''
+    }))
   };
 }
 
