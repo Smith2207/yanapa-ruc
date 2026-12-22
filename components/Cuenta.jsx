@@ -1,9 +1,9 @@
 'use client';
 /* Tu cuenta: todo lo que se cambia rara vez, en una sola pantalla. Tú, tu negocio, los avisos y tus datos.
  * Cómo se guarda en internet está en lib/nube.js */
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
-import { Check, CloudOff, LoaderCircle, LogOut } from 'lucide-react';
+import { Check, CloudOff, Gauge, LoaderCircle, LogOut } from 'lucide-react';
 import { motor } from '@/lib/datos';
 import Copia from '@/lib/copia';
 import Ventas from '@/lib/ventas';
@@ -11,7 +11,7 @@ import { cuadrada } from '@/lib/imagen';
 import { useNegocio } from '@/lib/negocio';
 import { pedir } from '@/lib/pedir';
 import { descargar, hoyISO, miles, nombreMes } from '@/lib/util';
-import { Alerta, Boton, Campo, Digitos, Lista, Selector, Tarjeta, cx, resorte, useApp } from './ui';
+import { Alerta, Boton, Campo, Digitos, Enlace, Lista, Selector, Tarjeta, cx, resorte, useApp } from './ui';
 import { Encabezado } from './Pantalla';
 import { REGIMENES, RUBROS } from './Empezar';
 import Avisos from './Avisos';
@@ -183,6 +183,13 @@ export function Elegir() {
 
 export default function MiCuenta() {
   const { nube, perfil, ir, aviso } = useApp();
+  const [admin, setAdmin] = useState(false); // lo decide el servidor: si no es tu cuenta, ni se entera de que existe
+  useEffect(() => {
+    if (!nube.cuenta) { setAdmin(false); return undefined; }
+    let vivo = true;
+    pedir('/api/admin?ver=resumen', null).then((r) => vivo && setAdmin(!!r.ok));
+    return () => { vivo = false; };
+  }, [nube.cuenta]);
   const x = useNegocio();
   const [error, setError] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -213,6 +220,7 @@ export default function MiCuenta() {
             </Tarjeta>
           )}
           {x && <Avisos nrus={x.negocio.reg === 'NRUS'} />}
+          {admin && <Enlace Icono={Gauge} titulo="Panel del sistema" detalle="Cuentas, avisos y opiniones" onClick={() => ir('admin')} />}
         </div>
         <div className="grid min-w-0 grid-cols-1 gap-5">
           <Tarjeta titulo="Tu negocio">

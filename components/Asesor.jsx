@@ -6,12 +6,12 @@ import { AVISOS, PAPEL, Y, cronograma, motor } from '@/lib/datos';
 import { cuando, descargar, fechaLarga, hoyISO, numero } from '@/lib/util';
 import { useMemoria } from '@/lib/memoria';
 import { Boton, Campo, Casilla, Chip, Enlace, Lista, Segmentado, Selector, Tarjeta, resorte, useApp } from './ui';
-import { Hero, Pantalla } from './Pantalla';
+import { Encabezado } from './Pantalla';
 import { Impreso } from './Impreso';
 import { Guardado } from './Cuenta';
 import Acordeon from './Acordeon';
 import { useCartera } from '@/lib/nube';
-import { ArrowLeft, KeyRound } from 'lucide-react';
+import { KeyRound, Plus, Trash2 } from 'lucide-react';
 
 const ETIQUETAS = { compras_mes: 'compras', trabajadores: 'trabajadores', activos_fijos: 'equipos', pide_factura: 'si piden factura', ventas_mes: 'ventas' };
 const FALTA = { pide_factura: 'si le piden factura', compras_mes: 'las compras del mes', ventas_mes: 'las ventas del mes' };
@@ -100,36 +100,35 @@ export default function Asesor() {
   const altos = listos.filter((e) => e.riesgo && e.riesgo.nivel === 'alto').length;
 
   return (
-    <Pantalla hero={<Hero compacto titulo="Modo asesor" texto={conCuenta ? 'Varios negocios a la vez. Tu cartera se guarda sola.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} />}>
-      <Lista className="grid gap-5">
-        <Boton variante="fantasma" ancho={false} className="justify-self-start" onClick={() => ir('contador')}><ArrowLeft className="size-4" aria-hidden="true" />Volver</Boton>
-        {conCuenta ? (
-          <Tarjeta>
-            <div className="flex flex-wrap items-center justify-between gap-2"><Guardado estado={guardado} /><Boton variante="fantasma" chico ancho={false} onClick={() => ir('cuenta')}>Tu cuenta</Boton></div>
-            <Casilla plana checked={conCuenta.avisar} onChange={(avisar) => setCuenta((c) => ({ ...c, avisar }))}>Avísame por correo cuando un cliente está por vencer</Casilla>
-          </Tarjeta>
-        ) : conCuenta === null && <Enlace Icono={KeyRound} titulo="Guardar mi cartera" detalle="Crea tu cuenta gratis" onClick={() => ir('crear')} />}
-        {listos.length > 1 && (
-          <Tarjeta titulo={listos.length + ' de ' + negocios.length + ' evaluados'}>
-            {/* Solo los grupos que tienen alguno: una fila de ceros no dice nada */}
-            <div className="flex flex-wrap gap-2" role="status">
-              {[['Nuevo RUS', cuenta('NRUS')], ['RER o RMT', cuenta('RER_RMT')], ['RMT', cuenta('RMT')], ['Régimen General', cuenta('RG')]].filter((x) => x[1]).map(([t, v]) => <Chip key={t} tono="marca">{v} en {t}</Chip>)}
-              {altos > 0 && <Chip tono="peligro">{altos} con riesgo alto</Chip>}
-            </div>
-          </Tarjeta>
-        )}
+    <div className="grid grid-cols-1 gap-5">
+      <Encabezado titulo="Mi cartera" texto={conCuenta ? 'Varios negocios a la vez. Se guarda sola en tu cuenta.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} volver={() => ir('contador')}>
+        {conCuenta && <Guardado estado={guardado} />}
+      </Encabezado>
 
-        <div className="grid gap-4">
+      {/* La cartera de un vistazo: cuántos hay, en qué régimen caen y cuántos están al borde */}
+      {listos.length > 0 && (
+        <section aria-label="Resumen de la cartera" className="grid items-end justify-between gap-4 border-b border-line pb-6 sm:flex">
+          <p className="grid leading-tight"><span className="text-ink-2">Negocios evaluados</span><strong className="font-display text-5xl font-bold">{listos.length}<span className="text-ink-2"> de {negocios.length}</span></strong></p>
+          <div className="flex flex-wrap gap-2" role="status">
+            {[['Nuevo RUS', cuenta('NRUS')], ['RER o RMT', cuenta('RER_RMT')], ['RMT', cuenta('RMT')], ['Régimen General', cuenta('RG')]].filter((x) => x[1]).map(([t, v]) => <Chip key={t} tono="marca">{v} en {t}</Chip>)}
+            {altos > 0 && <Chip tono="peligro">{altos} con riesgo alto</Chip>}
+          </div>
+        </section>
+      )}
+
+      <Lista className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="grid min-w-0 gap-4">
           <AnimatePresence initial={false}>
             {negocios.map((n, i) => {
               const e = evals[i];
               const pre = 'neg' + n.id;
               return (
                 <motion.section key={n.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={resorte}
-                  className="grid gap-4 rounded-3xl bg-surface p-5">
+                  className="grid gap-4 rounded-3xl bg-surface p-5 shadow-suave ring-1 ring-borde sm:p-6">
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="col-span-2 grid gap-1.5">
-                      <label htmlFor={pre + '-alias'} className="font-bold">Nombre o alias</label>
+                    <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-1.5">
+                      <label htmlFor={pre + '-alias'} className="font-bold">Negocio {i + 1}</label>
+                      <button type="button" aria-label={'Quitar el negocio ' + (i + 1)} onClick={() => setNegocios((l) => l.filter((x) => x.id !== n.id))} className="row-span-2 grid size-11 cursor-pointer place-items-center self-center rounded-full text-ink-2 hover:bg-danger-soft hover:text-danger"><Trash2 className="size-4" aria-hidden="true" /></button>
                       <input id={pre + '-alias'} maxLength={40} size={1} value={n.alias} placeholder="Ej.: Bodega Rosa" aria-describedby={pre + '-nota'} onChange={(x) => cambiar(n.id, { alias: x.target.value })} className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
                       <p id={pre + '-nota'} className="text-sm text-ink-2">No escribas DNI ni RUC.</p>
                     </div>
@@ -159,15 +158,22 @@ export default function Asesor() {
                       </>
                     )}
                   </motion.div>
-                  <div className="flex justify-end"><Boton variante="fantasma" chico ancho={false} onClick={() => setNegocios((l) => l.filter((x) => x.id !== n.id))}>Quitar este negocio</Boton></div>
                 </motion.section>
               );
             })}
           </AnimatePresence>
-          <Boton onClick={() => { if (negocios.length >= MAX) { aviso('Máximo ' + MAX + ' negocios'); return; } setNegocios((l) => [...l, nuevo()]); }}>Agregar otro negocio</Boton>
+          <Boton variante="secundario" onClick={() => { if (negocios.length >= MAX) { aviso('Máximo ' + MAX + ' negocios'); return; } setNegocios((l) => [...l, nuevo()]); }}><Plus className="size-5" aria-hidden="true" />Agregar otro negocio</Boton>
         </div>
 
-        {listos.length > 0 && <Tarjeta titulo="Llévate la lista">
+        <div className="grid min-w-0 gap-5">
+          {conCuenta ? (
+            <Tarjeta titulo="Tu cuenta">
+              <Casilla plana checked={conCuenta.avisar} onChange={(avisar) => setCuenta((c) => ({ ...c, avisar }))}>Avísame por correo cuando un cliente está por vencer</Casilla>
+              <Boton variante="suave" chico ancho={false} className="min-h-11 justify-self-start" onClick={() => ir('cuenta')}>Ver mi cuenta</Boton>
+            </Tarjeta>
+          ) : conCuenta === null && <Enlace Icono={KeyRound} titulo="Guardar mi cartera" detalle="Crea tu cuenta gratis" onClick={() => ir('crear')} />}
+
+          {listos.length > 0 && <Tarjeta titulo="Llévate la lista">
           <div className="grid gap-3 sm:grid-cols-2">
             <Boton variante="secundario" onClick={() => { descargar('yanapa-negocios-' + hoyISO() + '.csv', '﻿' + Y.crearCSV(COLUMNAS, negocios.map(fila)), 'text/csv;charset=utf-8'); aviso('Archivo de negocios descargado'); }}>Descargar en Excel (.csv)</Boton>
             <Boton variante="secundario" onClick={() => window.print()}>Imprimir o guardar PDF</Boton>
@@ -181,8 +187,9 @@ export default function Asesor() {
           </div>
           <Boton variante="fantasma" onClick={() => { if (window.confirm('¿Borrar todos los negocios de esta lista?' + (conCuenta ? ' También se borran de tu cuenta.' : ''))) setNegocios([nuevo()]); }}>Borrar todos los negocios</Boton>
           <p className="text-sm text-ink-2">Cada resultado es una orientación con los datos que escribiste. El asesor responde por la recomendación a su cliente.</p>
-        </Tarjeta>}
+          </Tarjeta>}
+        </div>
       </Lista>
-    </Pantalla>
+    </div>
   );
 }

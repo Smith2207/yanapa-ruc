@@ -910,7 +910,7 @@ prueba('RNF-06: sin señal: service worker con caché de la página y de cada ar
   // Las páginas siguen siendo estáticas: en el servidor solo corren los votos, los avisos y la cuenta
   const rutasServidor = [];
   (function buscar(d) { fs.readdirSync(d, { withFileTypes: true }).forEach((e) => { const p2 = path.join(d, e.name); if (e.isDirectory()) buscar(p2); else if (/^route\.(js|jsx|ts)$/.test(e.name)) rutasServidor.push(path.relative(RAIZ, p2)); }); })(path.join(RAIZ, 'app'));
-  igual(rutasServidor.sort(), ['avisos', 'cartera', 'cron/avisos', 'cuenta', 'negocio', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
+  igual(rutasServidor.sort(), ['admin', 'avisos', 'cartera', 'cron/avisos', 'cuenta', 'negocio', 'opinion'].map((r) => path.join('app', 'api', r, 'route.js')));
   cierto(/startsWith\('\/api\/'\)\) return/.test(sw), 'el service worker no guarda ni intercepta los votos');
   cierto(/localFont/.test(leerTexto('app/layout.jsx')), 'la tipografía de lectura se sirve desde la app');
 });
@@ -1940,6 +1940,16 @@ prueba('Libros: los que te tocan según SUNAT, y los registros de ventas y compr
   const g = Copia.limpiar({ ...PERFIL, cuentas: { '2026-11': [entradas[2]] } });
   igual([g.cuentas['2026-11'][0].ruc, g.cuentas['2026-11'][0].num], ['20000000001', 'F002-9'], 'se guardan');
   cierto(!Copia.limpiar({ ...PERFIL, cuentas: { '2026-11': [{ ...entradas[2], ruc: '123' }] } }).cuentas['2026-11'][0].ruc, 'un RUC que no es RUC no se guarda');
+});
+
+prueba('Panel del sistema: cerrado por el servidor, y para los demás ni existe', () => {
+  const api = leerTexto('app/api/admin/route.js'), pantalla = leerTexto('components/Admin.jsx'), cuenta = leerTexto('components/Cuenta.jsx');
+  cierto(/process\.env\.ADMIN_CORREO/.test(api), 'el correo que manda sale de una variable, no del código');
+  cierto((api.match(/await guardia\(\)/g) || []).length >= 2, 'cada entrada comprueba la sesión');
+  cierto(/fallo\('nada', 404\)/.test(api), 'a quien no es, le contesta que no existe');
+  cierto(!/ADMIN_CORREO|yanaparuc/.test(pantalla + cuenta), 'la pantalla no lleva el correo: lo decide el servidor');
+  cierto(/id === yo\.id/.test(api), 'el panel no borra su propia cuenta');
+  cierto(/'\/api\/admin/.test(cuenta), 'la puerta al panel solo sale si el servidor contesta que sí');
 });
 
 prueba('Nada de prueba se confunde con algo de verdad', () => {

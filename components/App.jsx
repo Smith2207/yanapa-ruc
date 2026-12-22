@@ -24,6 +24,7 @@ import Declarar from './Declarar';
 import Reportes from './Reportes';
 import TuIA from './TuIA';
 import Asesor from './Asesor';
+import Admin from './Admin';
 import { BotonTema } from './Tema';
 import { Logo } from './Logo';
 import { DetalleRegimen, Guia } from './Hojas';
@@ -53,11 +54,11 @@ const SISTEMA = [
   { id: 'ia', texto: 'Tu IA', Icono: BrainCircuit }
 ];
 const DEL_NEGOCIO = { contador: Panel, ventas: Ventas, vender: Vender, compras: Compras, productos: Productos, declarar: Declarar, reportes: Reportes, ia: TuIA };
-const SUELTAS = { inicio: Portada, situacion: Situacion, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiCuenta, asesor: Asesor };
+const SUELTAS = { inicio: Portada, situacion: Situacion, regimen: Regimen, riesgo: Riesgo, fechas: Fechas, preguntar: Preguntar, planes: Planes, entrar: Acceso, crear: () => <Acceso crear />, empezar: Empezar, cuenta: MiCuenta, asesor: Asesor, admin: Admin };
 const VISTAS = Object.keys(SUELTAS).concat(Object.keys(DEL_NEGOCIO));
 // Qué botón del menú se marca en las pantallas que no están en él
-const PADRE = { riesgo: 'regimen', planes: 'inicio' };
-const PADRE_NEGOCIO = { vender: 'ventas', reportes: 'contador', fechas: 'declarar', riesgo: 'declarar', regimen: 'declarar', situacion: 'declarar' };
+const PADRE = { riesgo: 'regimen', planes: 'inicio', admin: 'inicio' };
+const PADRE_NEGOCIO = { vender: 'ventas', reportes: 'contador', fechas: 'declarar', riesgo: 'declarar', regimen: 'declarar', situacion: 'declarar', admin: 'contador' };
 
 const PIE = 'justify-self-start cursor-pointer text-left font-semibold text-brand underline underline-offset-[3px]';
 const REDONDO = 'grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink cursor-pointer hover:text-brand transition-colors';
