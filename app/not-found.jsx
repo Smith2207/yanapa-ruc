@@ -1,7 +1,7 @@
 // Página para direcciones que no existen
 import Link from 'next/link';
 
-export const metadata = { title: 'Página no encontrada · Yanapa RUC' };
+export const metadata = { title: 'Página no encontrada' };
 
 export default function NoEncontrada() {
   return (

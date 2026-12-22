@@ -20,23 +20,23 @@ export function Cabecera() {
   return (
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-        <Link href="/" className="font-[family-name:var(--font-manrope)] text-lg font-extrabold tracking-tight">
+        <Link href="/" className="font-[family-name:var(--font-manrope)] text-lg font-extrabold tracking-tight no-underline text-ink">
           {marca.nombre}
         </Link>
         <nav aria-label="Secciones" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto text-sm sm:order-none sm:mx-0 sm:w-auto">
           {ENLACES.map((e) => (
-            <Link key={e.href} href={e.href} className="whitespace-nowrap rounded-lg px-2 py-1 text-ink-2 hover:bg-surface-2 hover:text-ink">
+            <Link key={e.href} href={e.href} className="whitespace-nowrap rounded-lg px-2 py-1 text-ink-2 no-underline hover:bg-surface-2 hover:text-ink">
               {e.texto}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-2 text-sm">
-          <Link href="/app" className="whitespace-nowrap rounded-lg px-2 py-1.5 text-ink-2 hover:bg-surface-2 hover:text-ink">
+          <Link href="/app" className="whitespace-nowrap rounded-lg px-2 py-1.5 text-ink-2 no-underline hover:bg-surface-2 hover:text-ink">
             Entrar
           </Link>
           <Link
             href="/asistente"
-            className="whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 font-medium text-brand-ink hover:bg-brand-2"
+            className="whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 font-medium text-brand-ink no-underline hover:bg-brand-2"
           >
             Probar gratis
           </Link>
@@ -59,10 +59,10 @@ export function Pie() {
           <nav aria-label="Producto">
             <p className="font-medium">Producto</p>
             <ul className="mt-2 space-y-1 text-ink-2">
-              <li><Link href="/funcionalidades" className="hover:text-ink hover:underline underline-offset-2">Qué hace</Link></li>
-              <li><Link href="/planes" className="hover:text-ink hover:underline underline-offset-2">Planes</Link></li>
-              <li><Link href="/asistente" className="hover:text-ink hover:underline underline-offset-2">El asistente</Link></li>
-              <li><Link href="/ia" className="hover:text-ink hover:underline underline-offset-2">Cómo decide</Link></li>
+              <li><Link href="/funcionalidades" className="no-underline text-ink-2 hover:text-ink hover:underline underline-offset-2">Qué hace</Link></li>
+              <li><Link href="/planes" className="no-underline text-ink-2 hover:text-ink hover:underline underline-offset-2">Planes</Link></li>
+              <li><Link href="/asistente" className="no-underline text-ink-2 hover:text-ink hover:underline underline-offset-2">El asistente</Link></li>
+              <li><Link href="/ia" className="no-underline text-ink-2 hover:text-ink hover:underline underline-offset-2">Cómo decide</Link></li>
             </ul>
           </nav>
           <div>

@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { Boxes, FileText, LayoutDashboard, Package, Receipt, ShoppingCart, Store, Users, Wallet } from 'lucide-react';
 import { contexto } from '@/lib/empresa';
+import { adminActual } from '@/lib/adminServidor';
 import { cerradoPorPlan, menuDe } from '@/lib/navegacion';
 import { marca } from '@/lib/marca';
 import { ROL, nombrar } from '@/lib/etiquetas';
@@ -23,6 +24,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
 
   const menu = menuDe(ctx);
   const cerrado = cerradoPorPlan(ctx);
+  /* El enlace al panel del sistema solo existe para quien manda. Esconderlo no es la
+   * seguridad —esa está en el servidor, en app/admin/layout.tsx— pero enseñárselo a
+   * todos contaría que hay un panel, y la dirección contesta 404 justamente para no
+   * contarlo. */
+  const admin = await adminActual();
 
   return (
     <div className="min-h-dvh bg-bg text-ink lg:grid lg:grid-cols-[15rem_1fr]">
@@ -68,7 +74,14 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </nav>
       </aside>
 
-      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        {admin && (
+          <p className="mb-4 text-xs text-ink-2">
+            <Link href="/admin" className="underline underline-offset-2">Panel del sistema</Link>
+          </p>
+        )}
+        {children}
+      </main>
     </div>
   );
 }

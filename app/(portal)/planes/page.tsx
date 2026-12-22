@@ -106,8 +106,8 @@ export default async function Planes() {
 
               <Link
                 href="/asistente"
-                className={`mt-5 block rounded-lg px-4 py-2.5 text-center text-sm font-medium ${
-                  p.precioMensual === 0 ? 'bg-brand text-brand-ink hover:bg-brand-2' : 'border border-borde hover:bg-surface-2'
+                className={`mt-5 block rounded-lg px-4 py-2.5 text-center text-sm font-medium no-underline ${
+                  p.precioMensual === 0 ? 'bg-brand text-brand-ink hover:bg-brand-2' : 'border border-borde text-ink hover:bg-surface-2'
                 }`}
               >
                 {p.precioMensual === 0 ? 'Empezar gratis' : 'Probarlo ahora, sin pagar'}

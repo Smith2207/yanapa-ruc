@@ -78,7 +78,7 @@ export default function Funcionalidades() {
             <Link href="/ia" className="underline underline-offset-2">Cómo decide</Link>.
           </p>
         </div>
-        <Link href="/asistente" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink hover:bg-brand-2">
+        <Link href="/asistente" className="mt-4 inline-block rounded-lg bg-brand px-4 py-2 text-sm font-medium text-brand-ink no-underline hover:bg-brand-2">
           Probarlo ahora
         </Link>
       </Bloque>

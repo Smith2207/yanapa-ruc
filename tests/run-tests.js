@@ -2259,6 +2259,35 @@ const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => n
     igual(rotos, [], 'enlaces del portal que no llevan a ninguna página');
   });
 
+  prueba('Ningún enlace con pinta de botón se queda subrayado', () => {
+    /* globals.css subraya TODO enlace, que para una frase está bien y para un botón no:
+     * un botón relleno con el texto subrayado se ve como un enlace roto. Se descubrió
+     * mirando el portal en un celular, con los seis botones subrayados. */
+    const fs = require('node:fs');
+    const sospechosos = [];
+    const buscar = (dir) => {
+      for (const e of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {
+        if (e.name.startsWith('._')) continue;
+        const ruta = dir + '/' + e.name;
+        if (e.isDirectory()) { buscar(ruta); continue; }
+        if (!/\.(tsx|jsx)$/.test(e.name)) continue;
+        const t = leerTexto(ruta);
+        // Cada <Link …>, con sus clases, aunque ocupe varias líneas
+        for (const m of t.matchAll(/<Link\b[\s\S]{0,600}?>/g)) {
+          const etiqueta = m[0];
+          const clases = /className=["'`]([\s\S]*?)["'`]/.exec(etiqueta)?.[1] ?? '';
+          const pareceBoton = /\bbg-brand\b|\bborder-borde\b/.test(clases);
+          if (pareceBoton && !/no-underline/.test(etiqueta)) {
+            sospechosos.push(ruta + ': ' + clases.slice(0, 45));
+          }
+        }
+      }
+    };
+    buscar('app/(portal)');
+    buscar('app/admin');
+    igual(sospechosos, [], 'botones que se verían subrayados');
+  });
+
   prueba('El portal dice las tres cosas que todavía no hace', () => {
     /* Quien se entera tarde de que los comprobantes no se envían puede dejar de emitir
      * por su cuenta y llevarse una multa. Por eso van en la portada, no en una página
@@ -2324,12 +2353,31 @@ const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => n
         const ruta = dir + '/' + e.name;
         if (e.isDirectory()) { buscar(ruta); continue; }
         if (e.name !== 'acciones.ts') continue;
-        const t = leerTexto(ruta);
+
+        /* Sin los comentarios. Hace falta: estos archivos EXPLICAN en su cabecera por qué
+         * puerta pasan, así que buscar «exigirAdmin()» en el texto entero lo encontraba en
+         * la explicación aunque la llamada no estuviera. Se comprobó quitando la llamada a
+         * mano: el guardián seguía pasando. Lo que se vigila es el código, no lo que el
+         * código dice de sí mismo. */
+        const t = leerTexto(ruta).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
         /* Una Server Action es una puerta abierta a la base desde internet. Las tres
          * cosas tienen que estar: validar lo que llega, saber quién es, y comprobar
          * que su rol y su plan se lo permiten. */
         if (!/'use server'/.test(t)) faltas.push(ruta + ': sin «use server»');
         if (!/safeParse/.test(t)) faltas.push(ruta + ': no valida con Zod');
+
+        /* El panel del sistema tiene otra puerta, no ninguna. `exigirContexto()`
+         * pregunta «¿cuál es tu empresa?» y el administrador no es de ninguna: lo suyo
+         * es el correo de ADMIN_CORREO. Y como esas acciones miran por encima de todas
+         * las empresas, se les exige además que no escriban la consulta aquí, sino que
+         * pasen por lib/adminServidor.ts, donde la puerta se vuelve a comprobar. */
+        if (ruta.startsWith('app/admin/')) {
+          if (!/exigirAdmin\(\)/.test(t)) faltas.push(ruta + ': no exige ser el administrador');
+          if (!/NoEsAdmin/.test(t)) faltas.push(ruta + ': no contesta «no existe» a quien no lo es');
+          if (/prisma\.\w+\.(create|update|delete|upsert)/.test(t)) faltas.push(ruta + ': escribe en la base sin pasar por adminServidor');
+          continue;
+        }
+
         if (!/exigirContexto\(\)/.test(t)) faltas.push(ruta + ': no exige sesión');
         if (!/\bexigir\(/.test(t)) faltas.push(ruta + ': no exige rol y módulo');
         if (!/\$transaction/.test(t)) faltas.push(ruta + ': escribe fuera de una transacción');

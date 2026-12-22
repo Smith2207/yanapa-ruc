@@ -11,10 +11,9 @@ import Link from 'next/link';
 import { BrainCircuit, ClipboardCheck, Store, Wallet } from 'lucide-react';
 import { marca } from '@/lib/marca';
 
-export const metadata = {
-  title: `${marca.nombre} · ${marca.descriptor}`,
-  description: marca.descripcion
-};
+/* Sin `title`: el de app/layout.jsx ya es «KALLPA · Plataforma inteligente…», y poner
+ * uno aquí hacía que la plantilla le añadiera « · KALLPA» otra vez. */
+export const metadata = { description: marca.descripcion };
 
 const CAPACIDADES = [
   {
@@ -71,10 +70,10 @@ export default function Portada() {
           y te abre una tienda en línea, todo desde el celular.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/asistente" className="rounded-lg bg-brand px-5 py-2.5 font-medium text-brand-ink hover:bg-brand-2">
+          <Link href="/asistente" className="rounded-lg bg-brand px-5 py-2.5 font-medium text-brand-ink no-underline hover:bg-brand-2">
             Probar gratis, sin cuenta
           </Link>
-          <Link href="/planes" className="rounded-lg border border-borde px-5 py-2.5 font-medium hover:bg-surface-2">
+          <Link href="/planes" className="rounded-lg border border-borde px-5 py-2.5 font-medium text-ink no-underline hover:bg-surface-2">
             Ver los planes
           </Link>
         </div>
@@ -149,7 +148,7 @@ export default function Portada() {
         <p className="mt-2 max-w-2xl leading-relaxed text-ink-2">
           Mira qué régimen te toca y cuándo declaras. No hace falta cuenta y no se te pide ningún documento.
         </p>
-        <Link href="/asistente" className="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 font-medium text-brand-ink hover:bg-brand-2">
+        <Link href="/asistente" className="mt-4 inline-block rounded-lg bg-brand px-5 py-2.5 font-medium text-brand-ink no-underline hover:bg-brand-2">
           Empezar ahora
         </Link>
       </section>

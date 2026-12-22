@@ -409,3 +409,88 @@ aparezca como un código suelto delante de quien está decidiendo si paga.
 Y la portada dice las tres cosas que no hace —no emite ante SUNAT, no presenta la
 declaración, no cobra— en la portada y no en una página de términos. Quien se entera tarde
 de la primera puede dejar de emitir por su cuenta y llevarse una multa.
+
+## El panel del sistema, y la única excepción al aislamiento
+
+`/admin` es para quien lleva KALLPA, no para quien lleva un negocio. Ya existía un panel
+así sobre el mundo heredado (`/api/admin` sobre el jsonb de `cuentas.negocio`); sigue
+donde estaba. El nuevo mira lo que mira el resto del sistema: las empresas, sus planes y
+sus suscripciones.
+
+`lib/adminServidor.ts` es **el único archivo que consulta por encima de todas las
+empresas**. Todo lo demás pasa por `enEmpresa(a, …)`, que mete el `empresaId` del contexto
+en cada `where` para que una empresa no pueda ver a otra ni equivocándose. Por eso ese
+archivo lleva tres reglas escritas en su cabecera y vigiladas por pruebas:
+
+1. **Cada consulta empieza por `exigirAdmin()`**, aunque el layout ya lo haya comprobado.
+   El layout se puede olvidar en una ruta nueva; una consulta que mira a través de todas
+   las empresas no puede fiarse de eso. Una prueba recorre las funciones exportadas y
+   falla si alguna no la llama.
+2. **Se devuelven cuentas y fichas, no contenidos.** Cuántas ventas lleva una empresa, qué
+   plan tiene y cuándo se movió: sí. Qué le vendió a quién y por cuánto: no. Hay una
+   prueba que falla si el panel empieza a pedir renglones de venta, clientes o pagos.
+   «No utilices información de una empresa en el contexto de otra» no deja de valer porque
+   quien mire sea el administrador.
+3. **Nada de lo que hace el panel borra una fila.** Una prueba busca cualquier `delete` y
+   falla si aparece.
+
+### Por qué contesta 404 y no «no tienes permiso»
+
+Un 403 confirma que ahí hay un panel; un 404 no cuenta nada. `app/admin/layout.tsx` llama
+a `notFound()`, así que para cualquiera que no sea el administrador las rutas del panel son
+indistinguibles de una inventada. Comprobado con el servidor levantado: `/admin`,
+`/admin/empresas` y `/admin/planes` contestan 404 sin sesión, igual que `/no-existe`.
+
+Esa indistinguibilidad costó un arreglo que no se veía venir. El layout tenía un
+`metadata.title`, y ese título se le ponía **también al 404** que ve quien no es
+administrador: su `<title>` quedaba distinto al de una ruta inventada, y comparando los dos
+se podía saber que `/admin` existe. El título lo pone ahora cada pantalla, y los dos 404
+salen idénticos.
+
+Quién manda sale de `ADMIN_CORREO`, una variable de entorno: no está en el código, no se
+decide en el navegador y no hay pantalla que lo regale con un clic. La decisión vive en
+`lib/admin.ts`, aparte de `lib/adminServidor.ts`, porque aquel importa `next/headers` para
+leer la sesión y un archivo que lo importa no se puede cargar en una prueba suelta. Así la
+puerta se prueba a conciencia, que es lo menos que merece el permiso más alto del sistema.
+Lo más importante que comprueba: **sin la variable configurada no entra nadie**, ni con el
+correo vacío.
+
+### Bajar de plan no borra nada: comprobado, no prometido
+
+Se movió un negocio de verdad de `impulso` a `radar` desde el panel y se contaron las filas
+antes y después:
+
+| | productos | ventas | renglones | kárdex | clientes | deudas | gastos |
+|---|---|---|---|---|---|---|---|
+| antes | 5 | 7 | 4 | 7 | 1 | 2 | 3 |
+| después | 5 | 7 | 4 | 7 | 1 | 2 | 3 |
+
+Se cerraron 12 módulos y no se borró ni una fila. `/app/inventario`, `/app/finanzas` y
+`/app/clientes` pasaron a decir «tu plan todavía no abre esta sección» —la restricción es
+real, no un menú escondido— y `/app/productos` siguió abierta, que es lo que radar incluye.
+Al devolverlo a `impulso` volvieron a abrirse las tres, con todo dentro. El cambio queda en
+`cambios_suscripcion` con quién lo hizo, por qué y qué módulos se cerraron.
+
+### Los planes se editan sin desplegar
+
+`/admin/planes` cambia precio, nombre y descripción, y abre o cierra un plan a nuevas altas.
+Lo que se cambia ahí sale al momento en `/planes`, la página pública, porque las dos leen la
+misma tabla: comprobado subiendo Arranque Perú de S/ 29 a S/ 35 y viéndolo en la página
+pública, y devuelto después. Eso obliga a llamar a `olvidarPlanes()` tras cada edición, y
+hay una prueba que falla si una función que edita un plan se olvida de hacerlo.
+
+**Los módulos no se editan desde ahí**, a propósito: son lo que decide qué ve cada negocio,
+y tocarlos con un clic le cerraría pantallas a gente que está trabajando sin que quede
+constancia de por qué. Van en una migración, que se revisa y queda escrita.
+
+### Dos guardianes que no servían
+
+Al escribir las acciones del panel, la prueba que vigila las Server Actions las pilló: les
+exigía `exigirContexto()`, que pregunta «¿cuál es tu empresa?», y el administrador no es de
+ninguna. Se le enseñó la regla que les toca en vez de dejarlas fuera.
+
+Y al comprobar que el guardián nuevo mordía —quitando la llamada a mano— resultó que **no
+mordía**: estos archivos explican en su cabecera por qué puerta pasan, y buscar
+`exigirAdmin()` en el texto entero lo encontraba en la explicación aunque la llamada no
+estuviera. El guardián viejo tenía el mismo agujero desde siempre. Ahora los dos quitan los
+comentarios antes de mirar: se vigila el código, no lo que el código dice de sí mismo.
