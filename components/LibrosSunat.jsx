@@ -57,7 +57,7 @@ export default function LibrosSunat({ mes }) {
   const anio = motor.acumulado(negocio, claveMes(hoy).slice(0, 4));
   const { libros, tramo } = Libros.obligatorios(reglas.libros_obligatorios, negocio.reg, anio.ventas || 0, motor.constantes.uit);
   return (
-    <Lista className="grid items-start gap-5">
+    <Lista className="grid items-start gap-4">
       <Tarjeta titulo="Qué libros te tocan">
         {libros.length ? (
           <>

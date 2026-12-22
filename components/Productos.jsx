@@ -89,7 +89,7 @@ export default function Productos() {
   const valor = l.reduce((a, q) => a + (q.stock > 0 && q.costo ? q.stock * q.costo : 0), 0);
   const abrir = (q) => { setF(q ? { id: q.id, nombre: q.nombre, precio: texto(q.precio), costo: texto(q.costo), stock: texto(q.stock), minimo: q.minimo ? texto(q.minimo) : '', contar: q.stock != null } : VACIO); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Productos">{l.length > 0 && !f && <Boton ancho={false} onClick={() => abrir(null)}><Plus className="size-5" aria-hidden="true" />Agregar</Boton>}</Encabezado>
       <Lista className={cx('grid items-start gap-5', (f || reponer.length > 0) && 'lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]')}>
         {(f || reponer.length > 0) && (

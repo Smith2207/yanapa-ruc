@@ -37,7 +37,7 @@ export default function Inteligencia() {
         <IaPruebas />
       </main>
       <footer className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-ink-2"><strong className="text-ink">{reglas.aviso}</strong> Reglas al {fechaCorta(reglas.actualizado)}. Lo que escribes en esta pantalla no sale de tu dispositivo.</p>
+        <p className="mx-auto max-w-[96rem] px-4 py-6 text-sm text-ink-2"><strong className="text-ink">{reglas.aviso}</strong> Reglas al {fechaCorta(reglas.actualizado)}. Lo que escribes en esta pantalla no sale de tu dispositivo.</p>
       </footer>
     </MotionConfig>
   );

@@ -257,9 +257,12 @@ export default function App() {
   const enNegocio = perfil.activo;
   const pestana = (enNegocio ? PADRE_NEGOCIO : PADRE)[vista] || vista;
   // El panel del sistema sale solo si el servidor dice que esta cuenta lo administra
-  const grupos = admin ? MENU.concat([['Sistema', [{ id: 'admin', texto: 'Panel del sistema', Icono: Gauge }]]]) : MENU;
+  /* El sistema se arma con lo que la persona contestó: quien solo da servicios no ve productos ni kárdex */
+  const soloServicios = perfil.empresa.vende === 'servicios';
+  const suyo = MENU.map(([g, l]) => [g, l.filter((x) => !(soloServicios && x.id === 'productos'))]);
+  const grupos = admin ? suyo.concat([['Sistema', [{ id: 'admin', texto: 'Panel del sistema', Icono: Gauge }]]]) : suyo;
   const abajo = enNegocio
-    ? MENU.flatMap(([, l]) => l).filter((x) => ABAJO.includes(x.id)).concat([{ id: 'mas', texto: 'Más', Icono: Menu }])
+    ? suyo.flatMap(([, l]) => l).filter((x) => ABAJO.includes(x.id)).concat([{ id: 'mas', texto: 'Más', Icono: Menu }])
     : PAGINA;
   const Pantalla = SUELTAS[vista] || (enNegocio ? DEL_NEGOCIO[vista] : nube.cuenta ? Empezar : Acceso);
   const titulosHoja = { detalle: hoja?.datos?.nombre, guia: 'Sacar tu RUC (persona natural)', elegir: 'Tienes dos registros distintos', comprobante: hoja?.datos?.recien ? 'Listo' : 'Comprobante', kardex: hoja?.datos?.nombre, menu: 'Todo el sistema' };
@@ -300,7 +303,7 @@ export default function App() {
           </p></div>
         )}
 
-        <div className={cx('mx-auto w-full px-4', enNegocio ? 'flex max-w-[82rem] gap-10' : 'max-w-6xl')}>
+        <div className={cx('mx-auto w-full px-4', enNegocio ? 'flex max-w-[110rem] gap-8' : 'max-w-[90rem]')}>
           {enNegocio && (
             <aside className="no-imprimir sticky top-[4.8rem] hidden h-[calc(100dvh-6.5rem)] w-56 shrink-0 flex-col gap-5 overflow-y-auto py-8 lg:flex xl:w-64" aria-label="Todo el sistema">
               <Boton onClick={() => ir('vender')}><Plus className="size-5" aria-hidden="true" />Nueva venta</Boton>
@@ -320,7 +323,7 @@ export default function App() {
               ))}
             </aside>
           )}
-          <main id="contenido" tabIndex={-1} className="min-w-0 flex-1 pb-8 pt-5 lg:pb-16 lg:pt-8 outline-none">
+          <main id="contenido" tabIndex={-1} className="min-w-0 flex-1 pb-8 pt-4 lg:pb-12 lg:pt-6 outline-none">
             {!listo ? <Esqueleto /> : (
               <motion.div key={vista + (DEL_NEGOCIO[vista] ? enNegocio : '')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
                 <Pantalla />

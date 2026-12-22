@@ -100,7 +100,7 @@ export default function Asesor() {
   const altos = listos.filter((e) => e.riesgo && e.riesgo.nivel === 'alto').length;
 
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Mi cartera" texto={conCuenta ? 'Varios negocios a la vez. Se guarda sola en tu cuenta.' : 'Varios negocios a la vez. Sin cuenta no se guarda nada.'} volver={() => ir('contador')}>
         {conCuenta && <Guardado estado={guardado} />}
       </Encabezado>
@@ -116,7 +116,7 @@ export default function Asesor() {
         </section>
       )}
 
-      <Lista className="grid items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <Lista className="grid items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="grid min-w-0 gap-4">
           <AnimatePresence initial={false}>
             {negocios.map((n, i) => {

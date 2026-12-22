@@ -1764,7 +1764,7 @@ prueba('Venta: se numera, se anota y descuenta el producto; al anular vuelve tod
 prueba('Copia: un comprobante o un producto dañado no entra', () => {
   const d = Ventas.emitir(NUEVO, { borrador: VENTA(), fecha: '2026-12-16', tasa: 18, id: 11 }).doc;
   const l = Copia.limpiar({ ...PERFIL, docs: { '2026-12': [d, { ...d, numero: 0 }, { ...d, serie: '<b>' }, { ...d, items: [] }, { ...d, total: 'x' }, null] }, productos: [CHOMPA, { id: 'x', nombre: 'A', precio: 1 }, { id: 3, nombre: '', precio: 1 }, { id: 4, nombre: 'B<script>', precio: 2 }], empresa: { nombre: '<b>Rosa', ruc: '1', rubro: 'banco' } });
-  igual([l.docs['2026-12'].length, l.productos.map((q) => q.nombre), l.empresa], [1, ['Chompa de alpaca', 'Bscript'], { nombre: 'bRosa', ruc: '', rubro: '', ciudad: '', direccion: '' }]);
+  igual([l.docs['2026-12'].length, l.productos.map((q) => q.nombre), l.empresa], [1, ['Chompa de alpaca', 'Bscript'], { nombre: 'bRosa', ruc: '', rubro: '', vende: '', canales: [], ciudad: '', direccion: '' }]);
 });
 prueba('Productos: calcula para cuántos días alcanza y qué reponer; con un solo día de ventas no adivina', () => {
   const uno = Ventas.emitir(NUEVO, { borrador: VENTA(), fecha: '2026-12-13', tasa: 18, id: 11 }), p = { ...NUEVO, ...uno.cambios };

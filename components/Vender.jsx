@@ -61,12 +61,12 @@ export default function Vender() {
 
   const sinEmpresa = !Logica.rucValido(perfil.empresa.ruc) || !perfil.empresa.nombre;
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Nueva venta" volver={() => ir('ventas')} />
       {sinEmpresa ? (
         <Tarjeta titulo="Antes, los datos de tu negocio" className="mx-auto w-full max-w-xl"><p className="text-ink-2">Van escritos en tus boletas y facturas. Solo una vez.</p><DatosNegocio /></Tarjeta>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           <Tarjeta titulo="¿Qué vendiste?">
             {perfil.productos.length > 0 && (
               <div className="flex flex-wrap gap-2">

@@ -1,6 +1,24 @@
-# Yanapa RUC: niveles y modelo de suscripción (hipótesis para validar)
+# Yanapa RUC: de guía tributaria a sistema del negocio
 
-> Estado: **propuesta, sin cobros en la app.** Cualquiera puede abrir una cuenta, gratis. Hoy todo es gratis. Los precios de otros sistemas son los que publican sus páginas (revisadas el 14/12/2026). Los precios de Yanapa son una hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
+> **Estado: plan, no promesa.** Hoy la app es gratis y no cobra nada. Lo que sigue es la idea ordenada, con lo que ya está hecho, lo que falta y lo que no se puede hacer sin permisos de terceros. Precios de otros sistemas: los que publican sus páginas (revisados el 14/12/2026). Los de Yanapa son hipótesis: ningún emprendedor ni contador los ha aceptado todavía.
+
+## 1. Qué hace de verdad un emprendedor en un día
+
+Antes de hablar de módulos, conviene mirar el día de una bodeguera de Puno. En orden, y sin palabras de sistema:
+
+1. **Compra mercadería.** A veces con factura, a veces con boleta, a veces sin nada.
+2. **Pone precio.** Casi siempre «a ojo»: lo que costó más algo.
+3. **Vende.** Cobra en efectivo, por Yape o fiado. Da boleta solo si se la piden.
+4. **Repone.** Se da cuenta de que se acabó algo cuando el cliente lo pide.
+5. **Paga cosas fijas:** alquiler, luz, el chico que ayuda los sábados.
+6. **A fin de mes,** junta papeles y va donde el contador, o no va y se atrasa.
+7. **Nunca sabe** cuánto ganó de verdad: sabe cuánto hay en la caja.
+
+Un ERP para ella no es «módulos». Es que esos siete pasos queden anotados una sola vez y que, de ahí, salgan solos el precio, la reposición, la declaración y la ganancia.
+
+**La idea en una línea:** se anota una vez y sirve para todo. Esa es la ventaja de Yanapa, y ningún competidor peruano la tiene completa.
+
+## 2. En qué se parece y en qué no a lo que ya existe
 
 ## Sistemas similares
 
@@ -19,92 +37,105 @@ Como referencia de un contador, una [guía comercial](https://contabuzpro.com/bl
 
 ### Qué se aprende
 
-1. **Mais MEI es el modelo más parecido:** la app es gratis y se paga por el acompañamiento. Ese orden también sirve aquí.
-2. **Los programas peruanos empiezan cuando ya sabes qué régimen tienes.** Yanapa empieza antes: dice cuál te toca, por qué y cuándo cambiar.
-3. **No conviene competir en facturación.** Emprender SUNAT ya la da gratis.
-4. **SUNAT ya propone la declaración.** El valor de Yanapa no es repetir la cuenta, es ayudar a entenderla y a revisar si está completa.
+1. **Nadie te dice qué régimen te toca ni te avisa del límite.** Todos empiezan cuando ya sabes en cuál estás. Ahí Yanapa está sola.
+2. **Nadie cierra el círculo.** Treinta anota pero no declara. Nubefact factura pero no anota. Alegra hace contabilidad pero cuesta más que la cuota del Nuevo RUS.
+3. **Mais MEI (Brasil) es el modelo:** la app gratis, el acompañamiento se paga.
+4. **No conviene competir en facturación suelta.** Emprender SUNAT la da gratis.
 
-### El plus de Yanapa
+## 3. Los módulos, y qué necesita cada uno
 
-- Explica la decisión con la regla y la norma. No pide la Clave SOL ni el RUC completo, y funciona sin señal.
-- Avisa meses antes de pasar el límite (lógica difusa).
-- Recuerda el SIRE y compara lo que anotaste con lo que tiene SUNAT.
-- **Nuevo en la 9.3:** avisa los meses vencidos con su interés, usa el IGV especial de restaurantes y hospedajes, y guarda una copia en un archivo tuyo.
-
-## Principio
-
-**El emprendedor no paga nunca por la orientación básica.** El problema que resuelve la propuesta es que los emprendedores de Puno pagan de más, los multan o no se formalizan (INEI: Juliaca fue la ciudad con más empleo informal en 2025, 82,3 %). Cobrarles frenaría el objetivo. Quien podría pagar son los que asesoran a muchos negocios, como dice la sección 2 de la propuesta: "contador, municipalidad o cámara de comercio de Puno".
-
-## La idea en una línea
-
-**Primero ayudar, gratis, a todos. Después, quien quiera más ayuda activa un servicio: "Mi negocio".** La orientación (Mi régimen, Riesgo, Fechas, Preguntar) no cambia. "Mi negocio" es un complemento opcional que acompaña al emprendedor cada mes; es lo que más adelante podría ser una suscripción.
-
-## Niveles
-
-| Nivel | Para quién | Qué incluye | Precio |
+| Módulo | Qué resuelve | Estado hoy | Qué falta |
 |---|---|---|---|
-| **Gratis** | Cualquier emprendedor | Todo lo que hoy hace la app: régimen, riesgo, fechas, preguntas, Mi negocio (panel, ventas y compras, declaración preparada), el SIRE, la comparación con SUNAT, leer comprobantes electrónicos, el borrador de la renta anual, avisos por correo, la cuenta para abrirlo en otro celular y la copia en un archivo | **S/ 0.** La orientación, siempre |
-| **Plus** | Quien declara cada mes y no quiere olvidarse | Avisos automáticos por WhatsApp | Hipótesis: **S/ 15 a S/ 25 al mes**, menos que el plan más barato de Treinta |
-| **Con contador** | Quien tiene trabajadores, detracciones o una notificación | Todo lo de Plus y un contador colegiado de la zona que revisa y responde | Lo fija el contador. Yanapa cobraría una parte |
-| **Asesor** | Contadores con varios negocios | Hoy, gratis: 40 negocios, riesgo, fechas, Excel, cartera guardada, mensaje listo para cada cliente y su logo | Por definir con 5 contadores |
-| **Institucional** | Municipalidades, cámaras, universidades | Versión con su marca, capacitación y reportes anónimos | Convenio anual, por definir |
+| **Orientación** | Qué régimen, cuándo pago, cuánto, mi límite, mis otros ingresos | **Hecho** | Nada |
+| **Ventas** | Boleta y factura, clientes, fiado, cobros | **Hecho, de prueba** | Que valgan ante SUNAT |
+| **Compras y gastos** | Gasto por tipo, IGV que se descuenta, gastos fijos automáticos, lectura de facturas XML | **Hecho** | Proveedores como ficha |
+| **Productos** | Stock, kárdex, qué reponer, margen por producto | **Hecho** | Costo promedio ponderado, varios almacenes |
+| **Impuestos** | Declaración mensual con casillas, SIRE, renta anual, libros | **Hecho** | Presentar por la persona |
+| **Reportes** | Ganancia, caja, libros descargables | **Hecho** | Estado de situación, flujo proyectado |
+| **Precios** | Cuánto cobrar para ganar lo que quiere | No existe | Fórmula con costo, IGV y margen deseado |
+| **Proveedores** | A quién le compro, cuánto le debo, cuándo paga mejor | No existe | Ficha, cuentas por pagar, historial |
+| **Caja y bancos** | Yape, efectivo y banco en un solo lugar | A medias (caja) | Conciliación, varios medios |
+| **Planilla** | Trabajadores, pagos, EsSalud | No existe | Es un mundo aparte; conviene al final |
+| **Tienda virtual** | Vender por internet con su catálogo | No existe | Dominio, catálogo, pedidos |
 
-Nada de lo que hoy es gratis pasa a ser de pago sin avisar antes en la app.
+### Lo que yo agregaría, y no está en la lista de nadie
 
-## En qué orden construirlo
+- **Precio sugerido.** Es lo que más le falta a una bodega: *si esto te cuesta S/ 95 y quieres ganar 40 %, cóbralo a S/ 160; con IGV sería S/ 189*. Sale con lo que ya hay (costo, régimen, IGV) y se nota desde el primer día.
+- **Alerta de rentabilidad:** «este producto se vende mucho pero te deja 8 %». Hoy ya calculamos el margen; falta decirlo.
+- **Cierre de mes guiado:** un botón que revisa qué falta antes de declarar (compras sin comprobante, ventas sin cobrar, meses sin cerrar).
+- **Modo contador:** el asesor ya existe; el paso siguiente es que el emprendedor le dé acceso a su negocio y el contador lo revise desde su propia cuenta.
 
-| Orden | Qué | Por qué en ese lugar | Qué necesita |
+## 4. Cómo empieza una persona (lo que falta construir)
+
+Hoy el registro pregunta nombre, RUC y rubro. Debería preguntar, en este orden, y configurar el sistema con las respuestas:
+
+1. **¿Qué vendes?** Productos, servicios o los dos. → decide si se activan productos y kárdex.
+2. **¿Dónde?** Local, mercado, por redes, a domicilio. → decide si se ofrece tienda virtual.
+3. **¿Cuánto vendes al mes, más o menos?** → el régimen y el plan sugerido.
+4. **¿Tienes gente trabajando?** → planilla (cuando exista) y el límite del RER.
+5. **¿Te piden factura?** → ya se pregunta; decide el régimen.
+
+Con eso, el sistema **se arma solo**: una bodega ve productos y kárdex; un gasfitero no los ve, ve servicios y recibos.
+
+## 5. Los planes
+
+El principio no cambia: **la orientación es gratis siempre.** Cobrarle a quien todavía no se formaliza va contra el objetivo (INEI: Juliaca, 82,3 % de empleo informal en 2025).
+
+| Plan | Para quién | Qué suma | Hipótesis de precio |
 |---|---|---|---|
-| 1 | Paso del SIRE y comparación con SUNAT | Sin eso, la guía para declarar estaba incompleta | Hecho en la 9.2 |
-| 2 | Entrevistas a 5 emprendedores y 5 contadores | Dicen si alguien pagaría y cuánto | Tiempo, nada de código |
-| 3 | Guardar y recuperar una copia de tus meses, en un archivo | Si se pierde el celular, se pierde todo | Hecho en la 9.3 |
-| 4 | Declaración anual del RMT | La piden el RMT y el Régimen General | Borrador hecho en la 10.0. Falta que lo revise un contador |
-| 5 | Leer la factura electrónica (archivo XML) | Evita escribir compra por compra | Hecho en la 10.0; los archivos no salen del dispositivo |
-| 6 | Cuenta y avisos por WhatsApp | Es lo primero que justifica una suscripción | Correo y cuenta, hechos en la 10.0 y la 10.1. Falta WhatsApp y una política de privacidad |
-| 7 | Contador de la zona dentro de la app | Cubre lo que Yanapa no calcula | Convenio con contadores colegiados |
+| **Gratis** | Cualquiera | Toda la orientación y el negocio completo: ventas, compras, productos, impuestos, reportes y libros | **S/ 0** |
+| **Al día** | Quien declara cada mes | Avisos por WhatsApp, cierre de mes guiado, precios sugeridos | S/ 15 a S/ 25 al mes |
+| **Tienda** | Quien vende por redes | Catálogo en internet con su dirección gratuita, pedidos que entran como ventas | S/ 25 a S/ 40 al mes |
+| **Con contador** | Quien tiene trabajadores o un problema | Todo lo anterior y un contador colegiado que revisa y responde | Lo fija el contador; Yanapa cobra una parte |
+| **Asesor** | Contadores con cartera | Varios negocios, riesgo, fechas, Excel | Por definir con 5 contadores |
 
-### Tres preguntas para las entrevistas
+**Cómo fijar el precio sin inventarlo:** preguntar a 5 contadores de Puno cuánto cobran al mes por un negocio pequeño, medir cuánto tiempo les ahorra la cartera, y proponer menos que ese ahorro. Si menos de 3 de 5 pagarían, el plan se queda gratis y se busca apoyo institucional.
 
-1. ¿Cuánto pagas hoy para que te ayuden con SUNAT?
-2. ¿Qué es lo que más se te olvida o te preocupa cada mes?
-3. Si un aviso por WhatsApp te evitara una multa, ¿cuánto pagarías al mes?
+## 6. La tienda virtual
 
-## Qué no se va a hacer
+La idea: que el negocio tenga su página con su catálogo, en una dirección como `rosa.yanaparuc.pe`, incluida en el plan. Un dominio propio (`tejidosrosa.com`) lo contrata el cliente aparte.
+
+**Cómo encaja con lo que ya hay:** los productos, los precios y el stock **ya están**. La tienda es una vista pública de esa misma lista. Un pedido entra como una venta normal y, por lo tanto, entra solo a la declaración. Ese círculo es el valor; la tienda por sí sola no lo tiene.
+
+**Lo que hace falta:** comprar `yanaparuc.pe` (un dominio .pe cuesta alrededor de S/ 100 al año; conviene confirmarlo), configurar subdominios, decidir si hay pago en línea (y si lo hay, la tienda factura: ahí vuelve el tema de los comprobantes con valor) y escribir los términos y la privacidad.
+
+**Mi opinión:** la tienda es lo más vistoso y lo menos urgente. Primero precios y proveedores, que ayudan todos los días; la tienda ayuda a quien ya vende por redes, que son menos.
+
+## 7. Lo que no depende de programar
+
+- **Comprobantes con valor en SUNAT.** Hay que ser proveedor autorizado (OSE/PSE) o integrarse con uno. Es contrato y trámite.
+- **Presentar la declaración.** Exige la Clave SOL, que la propuesta prohíbe pedir (RNF-05). Yanapa prepara; la persona presenta.
+- **Cobrar.** Hace falta pasarela de pago peruana, y Yanapa tendría que emitir sus propios comprobantes: usar su propia guía.
+- **Que un contador colegiado revise los cálculos.** Es el riesgo que la propuesta ya reconoce.
+
+## 8. En qué orden construirlo
+
+| Orden | Qué | Por qué ahí |
+|---|---|---|
+| 1 | **Registro que pregunta y arma el sistema** | Sin esto, todos ven todo y se pierden |
+| 2 | **Precio sugerido y alerta de margen** | Lo que más se usa, y los datos ya están |
+| 3 | **Proveedores y cuentas por pagar** | Cierra el lado de las compras |
+| 4 | **Costo promedio y cierre de mes guiado** | Hace que la ganancia sea de verdad, no aproximada |
+| 5 | **Entrevistas a 5 emprendedores y 5 contadores** | Dicen si alguien pagaría; no es código |
+| 6 | **Avisos por WhatsApp** | Primera razón real para pagar |
+| 7 | **Tienda virtual con subdominio** | Vistoso, pero vive de lo anterior |
+| 8 | **Comprobantes con valor** | Trámite largo, en paralelo desde ya |
+| 9 | **Planilla** | Lo más pesado, al final |
+
+## 9. Lo que no se va a hacer
 
 - Vender datos de los emprendedores.
-- Poner publicidad o recomendar contadores dentro de un resultado sin decirlo.
-- Pedir DNI o RUC completo (la propuesta lo prohíbe en RNF-05).
-- Cobrar por la orientación básica del emprendedor.
+- Publicidad, ni recomendar contadores dentro de un resultado sin decirlo.
+- Pedir DNI, RUC completo ni Clave SOL (RNF-05).
+- Cobrar por la orientación básica.
+- Prometer que la app declara por ti mientras no sea cierto.
 
-## Cómo funciona "Mi negocio" por dentro (y cómo crecería)
+## 10. Riesgos de este plan
 
-Hoy el agente es **determinista**: entiende la pregunta por palabras clave y usa las mismas herramientas de la app (sistema experto para el régimen, lógica difusa para el límite, cronograma oficial, cálculo del pago del mes con las tasas de gob.pe). Si la pregunta es general, responde con un fragmento de SUNAT con su fuente; si no sabe, lo dice. Por eso puede funcionar sin señal y no inventa.
-
-Si el servicio llega a cobrarse, el paso natural es un servidor con un modelo de lenguaje (por ejemplo Claude) que **use esas mismas herramientas** para los números y documentos de SUNAT para las respuestas, siempre citando la fuente. Las cuentas y los cálculos los sigue haciendo el motor probado, no el modelo.
-
-## Cómo fijar el precio sin inventarlo
-
-1. Preguntar a 5 contadores de Puno y Juliaca: cuánto cobran hoy por llevar un negocio pequeño al mes y cuántos negocios llevan.
-2. Medir cuánto tiempo les ahorra la pestaña Asesor en una cartera real de 10 negocios (con su permiso y con alias).
-3. Proponer al asesor un precio mensual **menor al valor de ese tiempo ahorrado** y pedirles su reacción: ¿lo pagarían?, ¿cuánto?
-4. Si menos de 3 de 5 dicen que pagarían, el nivel Asesor se queda gratis y se busca financiamiento institucional.
-
-## Qué hace falta para cobrar de verdad (no está construido)
-
-- Cuentas para los emprendedores: hoy solo las tiene el asesor.
-- Un procesador de pagos peruano (por ejemplo Culqi o Niubiz) y apps de pago por billetera.
-- **Emitir comprobantes de pago por lo que se cobre.** Quien cobra necesita su propio RUC y su régimen tributario. Es decir, Yanapa tendría que usar su propia guía.
-- Política de privacidad y consentimiento para cualquier dato guardado fuera del dispositivo.
-
-## Para la presentación del 22/12
-
-Mostrar este modelo como una diapositiva con la hipótesis y el plan de validación. No hace falta cobrar para aprobar el curso: la prueba de que funciona son los 5 casos y las preguntas con fuente.
-
-## Otras ideas que quedaron fuera (y por qué)
-
-| Idea | Por qué no ahora |
+| Riesgo | Qué hacer |
 |---|---|
-| Quechua y aymara | Es lo que más valor daría en Puno, pero necesita hablantes que validen cada frase. La propuesta ya descartó la plataforma de quechua por eso. |
-| Bot de WhatsApp con avisos de vencimiento | Requiere un número de WhatsApp Business y pagar por mensaje. Desde la 10.0 hay avisos por correo. |
-| Foto del comprobante para revisarlo | Necesitaría reconocimiento de imágenes y datos de prueba que no hay. |
-| Notificaciones push en la app | Necesitan servidor; el archivo de calendario (.ics) cubre el aviso sin servidor. |
+| Crecer tanto que nada quede bien hecho | Un módulo a la vez, con pruebas, y nada se publica a medias |
+| El ERP tapa lo que hoy funciona: la orientación gratis | La orientación queda siempre visible y sin cuenta |
+| Un cálculo mal hecho perjudica a alguien | Cada regla con su fuente, y un contador colegiado antes de cobrar |
+| Las normas cambian (hay propuestas de eliminar RER y RMT) | Las reglas viven en un archivo con su fecha, no en el código |
+| Una persona confía en el margen y es aproximado | Decir siempre de dónde sale y qué no incluye |

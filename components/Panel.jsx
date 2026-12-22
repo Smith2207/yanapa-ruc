@@ -63,7 +63,7 @@ export default function Panel() {
   const hayDatos = serie.some((y) => y.dato);
 
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo={perfil.empresa.nombre || 'Tu negocio'} texto={x.nombre + (perfil.empresa.ruc ? ' · RUC ' + perfil.empresa.ruc : perfil.digito != null ? ' · RUC terminado en ' + perfil.digito : '')}>
         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto">
           <Boton ancho={false} className="px-3 sm:px-5" onClick={() => ir('vender')}><Plus className="size-5 shrink-0" aria-hidden="true" />Vender</Boton>
@@ -71,7 +71,7 @@ export default function Panel() {
         </div>
       </Encabezado>
 
-      <Lista className="grid items-start gap-5 lg:grid-cols-3">
+      <Lista className="grid items-start gap-4 lg:grid-cols-3">
         {/* Lo único con color fuerte: cuánto se paga y hasta cuándo */}
         <motion.section variants={aparecer} aria-label="Qué hacer ahora" className={cx('grid items-center gap-5 rounded-3xl p-5 sm:p-8 lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto]', pagada ? 'bg-ok-soft' : frase.tono === 'peligro' ? 'bg-danger-soft' : 'bg-brand text-brand-ink')}>
           <div className="grid gap-1">

@@ -9,7 +9,7 @@ import Copia from '@/lib/copia';
 import { Boton } from './ui';
 
 export const COMP = { boleta: 'Boleta', ticket: 'Ticket', factura: 'Factura', ninguno: 'Sin comprobante' };
-export const CAMPO = 'min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:border-brand';
+export const CAMPO = 'min-h-12 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:border-brand';
 export const dosCifras = (n) => Math.round(n * 100) / 100;
 // Con céntimos siempre van dos cifras: S/ 1 850,50
 export const exacto = (n) => { const t = Y.miles(dosCifras(n)); return 'S/ ' + (/,\d$/.test(t) ? t + '0' : t); };

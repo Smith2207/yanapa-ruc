@@ -53,7 +53,7 @@ export function Encabezado({ titulo, texto, volver, children }) {
 // lado: lo secundario. En el celular va al final; en pantallas grandes, debajo del panel de marca, para no alargar
 export function Pantalla({ hero, lado, children }) {
   return (
-    <div className={cx('grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]', lado ? 'lg:grid-rows-[auto_1fr] lg:gap-x-10' : 'lg:gap-10')}>
+    <div className={cx('grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]', lado ? 'lg:grid-rows-[auto_1fr] lg:gap-x-10' : 'lg:gap-10')}>
       <div className={cx('min-w-0', !lado && 'lg:sticky lg:top-24')}>{hero}</div>
       <div className={cx('grid min-w-0 grid-cols-1 gap-5', lado && 'lg:col-start-2 lg:row-span-2 lg:row-start-1')}>{children}</div>
       {lado && <div className="min-w-0">{lado}</div>}

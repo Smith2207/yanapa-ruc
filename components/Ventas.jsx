@@ -36,7 +36,7 @@ export default function Ventas() {
   const corregir = (e) => { setF(paraEditar(e)); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Ventas"><ElegirMes valor={mes} onCambio={(k) => { setMes(k); setVer('mes'); }} hoy={hoy} /></Encabezado>
       <section aria-label="Resumen del mes" className="grid grid-cols-1 items-end justify-between gap-4 border-b border-line pb-6 sm:flex">
         <p className="grid leading-tight"><span className="text-ink-2">Vendiste en {nombreMes(mes)}</span><strong className="font-display text-3xl font-bold">{soles(x ? x.ventas : 0)}</strong></p>
@@ -45,7 +45,7 @@ export default function Ventas() {
           {!f && <Boton ancho={false} variante="secundario" onClick={() => setF(nueva('venta', hoy))}>Solo anotarla</Boton>}
         </div>
       </section>
-      <Lista className="grid items-start gap-5 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+      <Lista className="grid items-start gap-4 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
         <div className="grid min-w-0 grid-cols-1 gap-5">
           {f && <Tarjeta titulo={f.id ? 'Corregir venta' : 'Anotar una venta'}><Anotar key={f.id || 'nueva'} inicial={f} alCancelar={() => setF(null)} alGuardar={(k) => { setF(null); setMes(k); }} /></Tarjeta>}
           <Tarjeta>

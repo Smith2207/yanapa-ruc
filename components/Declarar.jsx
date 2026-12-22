@@ -37,9 +37,9 @@ export default function Declarar() {
     falta: ['Tu declaración de ' + de, e.excedido ? 'Tus ventas pasaron el límite.' : 'Escribe cuánto vendiste y la preparo.']
   }[e.tipo];
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo={titulo} texto={texto}><Meses periodo={periodo} setPeriodo={setPeriodo} mesToca={x.mesToca} atrasos={x.atrasos} hoy={x.hoy} /></Encabezado>
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
         <Tarjeta id="mi-declaracion"><Pasos key={periodo} negocio={x.negocio} mes={mes} periodo={periodo} setPeriodo={setPeriodo} atraso={x.atrasos.find((a) => a.clave === periodo)} hoy={x.hoy} /></Tarjeta>
         <div className="grid grid-cols-1 gap-3">
           <Historial negocio={x.negocio} anio={x.hoy.slice(0, 4)} onElegir={(k) => { setPeriodo(k); irADeclaracion(); }} />

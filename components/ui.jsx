@@ -32,7 +32,7 @@ export function Boton({ variante = 'primario', chico, ancho = true, className, c
       transition={resorte}
       className={cx(
         'inline-flex items-center justify-center gap-2 rounded-full font-bold cursor-pointer select-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors',
-        chico ? 'min-h-10 px-4 text-sm' : 'min-h-[52px] px-6',
+        chico ? 'min-h-10 px-4 text-sm' : 'min-h-12 px-5',
         ancho && !chico ? 'w-full' : '',
         VARIANTES[variante],
         className
@@ -61,7 +61,7 @@ export function Tarjeta({ children, className, titulo, extra, id, destacada, ...
     <motion.section
       id={id}
       variants={aparecer}
-      className={cx('min-w-0 rounded-3xl bg-surface p-5 sm:p-7 grid grid-cols-1 gap-4 shadow-suave ring-1 ring-borde', destacada && 'ring-2 ring-brand!', className)}
+      className={cx('min-w-0 rounded-3xl bg-surface p-4 sm:p-5 grid grid-cols-1 gap-3.5 shadow-suave ring-1 ring-borde', destacada && 'ring-2 ring-brand!', className)}
       {...p}
     >
       {(titulo || extra) && (
@@ -143,7 +143,7 @@ export function Selector({ id, etiqueta, opciones, value, onChange, className })
       {etiqueta && <label htmlFor={id} className="font-bold">{etiqueta}</label>}
       <span className="relative grid">
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
-          className="min-h-14 w-full min-w-0 appearance-none rounded-2xl border-2 border-line bg-surface pl-4 pr-10 font-semibold outline-none focus:border-brand cursor-pointer">
+          className="min-h-12 w-full min-w-0 appearance-none rounded-2xl border-2 border-line bg-surface pl-4 pr-10 font-semibold outline-none focus:border-brand cursor-pointer">
           {opciones.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-ink-2" aria-hidden="true" />

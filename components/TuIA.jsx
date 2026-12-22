@@ -267,12 +267,12 @@ export default function TuIA() {
   const d = datosIA(perfil, negocio, hoy);
   const quien = perfil.resultado;
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Tu IA" texto="Ocho técnicas del curso de inteligencia artificial, trabajando con los datos de tu negocio. Todas corren en tu dispositivo." />
       <ul className="flex flex-wrap gap-2" aria-label="Técnicas">
         {['Sistema experto', 'Lógica difusa', 'Red neuronal', 'Regresión lineal', 'Algoritmo genético', 'k-means', 'Árbol de decisión', 'Bayes ingenuo'].map((t) => <li key={t} className="rounded-full border border-line bg-surface px-3 py-1 text-sm font-semibold">{t}</li>)}
       </ul>
-      <Lista className="grid items-start gap-5 lg:grid-cols-2">
+      <Lista className="grid items-start gap-4 lg:grid-cols-2">
         <div className="grid min-w-0 grid-cols-1 gap-5">
           <Pronostico serie={d.serie} />
           <Clientes clientes={d.clientes} />

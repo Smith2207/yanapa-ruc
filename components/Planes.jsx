@@ -27,11 +27,31 @@ export function Tarjetas() {
   );
 }
 
+// Con lo que contestó al registrarse, cuál plan le calza. Es una sugerencia, no un cobro
+export function PlanSugerido() {
+  const { perfil } = useApp();
+  const e = perfil.empresa || {};
+  if (!perfil.activo || perfil.demo || !e.vende) return null;
+  const redes = (e.canales || []).includes('redes');
+  const [nombre, porque] = redes
+    ? ['Tienda', 'Vendes por redes: tu catálogo en internet y los pedidos entran como ventas, ya listas para tu declaración.']
+    : e.vende === 'servicios'
+      ? ['Al día', 'Das servicios: lo que más te sirve es no olvidar tus fechas y cobrar a tiempo.']
+      : ['Al día', 'Vendes productos: con tus costos puestos, te decimos a cuánto vender y cuánto te deja.'];
+  return (
+    <Tarjeta titulo={'Para tu negocio: el plan ' + nombre}>
+      <p className="text-ink-2">{porque}</p>
+      <p className="text-sm text-ink-2">Hoy no se cobra nada y todo lo que usas sigue gratis. Cuando estos planes existan, te avisamos antes.</p>
+    </Tarjeta>
+  );
+}
+
 export default function Planes() {
   const { ir } = useApp();
   return (
     <div className="mx-auto grid max-w-4xl grid-cols-1 gap-5">
       <Hero compacto titulo="Planes" texto="Hoy no se cobra nada. Si algún día tiene precio, te lo diremos antes." animacion="contador" />
+      <PlanSugerido />
       <Tarjetas />
       <Boton variante="fantasma" ancho={false} className="justify-self-start px-0!" onClick={() => ir('asesor')}>Soy contador y llevo varios negocios</Boton>
     </div>

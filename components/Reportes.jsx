@@ -47,7 +47,7 @@ function Anio() {
   const tot = (k) => filas.reduce((s, f) => s + (f[k] || 0), 0);
   if (!filas.length) return <Tarjeta><p className="text-ink-2">Todavía no hay meses anotados.</p></Tarjeta>;
   return (
-    <Lista className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <Lista className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <Tarjeta titulo="Tus últimos meses">
         <Barras2 filas={filas} a="ventas" b="compras" nombres={['Ventas', 'Compras']} />
         <Boton variante="suave" chico ancho={false} className="min-h-11 justify-self-start" onClick={() => { bajarExcel('yanapa-anio-' + hoy.slice(0, 4), [['mes', 'Mes'], ['ventas', 'Ventas (S/)'], ['compras', 'Compras (S/)'], ['ganancia', 'Ganancia aprox. (S/)']], filas.map((f) => ({ ...f, mes: nombrePeriodo(f.mes), ventas: f.ventas ?? '', compras: f.compras ?? '', ganancia: f.ganancia ?? '' }))); aviso('Archivo descargado'); }}><Download className="size-4" aria-hidden="true" />Descargar en Excel</Boton>
@@ -70,7 +70,7 @@ function Caja() {
   const c = Libros.caja(perfil.cuentas, perfil.caja), ultimos = c.movimientos.slice(-8).reverse();
   const guardar = (t) => { setTexto(t); const v = numero(t); if (t.trim() === '' || v !== null) perfil.actualizar({ caja: t.trim() === '' ? null : v }); };
   return (
-    <Lista className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+    <Lista className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <Tarjeta titulo="Dinero en caja">
         {c.saldo != null ? <strong className={cx('font-display text-5xl font-extrabold', c.saldo < 0 && 'text-danger')}>{con(c.saldo)}</strong> : <p className="text-ink-2">Escribe con cuánto empezaste y te digo cuánto deberías tener.</p>}
         <Campo id="ca-inicial" etiqueta="Tenías al empezar" prefijo="S/" inputMode="decimal" placeholder="0" value={texto} onChange={(e) => guardar(e.target.value)} />
@@ -95,7 +95,7 @@ export default function Reportes() {
   const conMargen = mas.filter((x) => x.margen != null);
   const margen = conMargen.length ? { deja: conMargen.reduce((a, x) => a + x.margen, 0), vendio: conMargen.reduce((a, x) => a + x.monto, 0) } : null;
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Reportes y libros" volver={() => ir('contador')}>{(ver === 'mes' || ver === 'libros') && <ElegirMes valor={mes} onCambio={setMes} hoy={hoy} />}</Encabezado>
       <div className="max-w-md"><Segmentado etiqueta="Qué reporte" valor={ver} onCambio={setVer} opciones={[['mes', 'El mes'], ['anio', 'El año'], ['caja', 'Caja'], ['libros', 'Libros']]} /></div>
       {ver === 'anio' ? <Anio /> : ver === 'caja' ? <Caja /> : ver === 'libros' ? <LibrosSunat mes={mes} /> : !r ? (
@@ -103,7 +103,7 @@ export default function Reportes() {
           <p className="text-ink-2">{d ? 'De ' + de + ' solo escribiste el total. Para saber cuánto ganaste, anota tus ventas y compras una por una.' : 'Nada anotado en ' + de + '.'}</p>
         </Tarjeta>
       ) : (
-        <Lista className="grid items-start gap-5 lg:grid-cols-2">
+        <Lista className="grid items-start gap-4 lg:grid-cols-2">
           <Tarjeta titulo={(r.ganancia < 0 ? 'Perdiste en ' : 'Ganaste en ') + de}>
             <strong className={cx('font-display text-[clamp(1.6rem,8vw,2.2rem)] font-bold whitespace-nowrap', r.ganancia < 0 && 'text-danger')}>{exacto(Math.abs(r.ganancia))}</strong>
             <dl className="grid divide-y divide-line">

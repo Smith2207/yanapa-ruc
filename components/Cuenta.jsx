@@ -198,12 +198,12 @@ export function MiPerfil() {
     if (r.ok) { aviso(accion === 'borrar' ? 'Cuenta borrada' : 'Cerraste tu sesión'); ir('inicio'); } else setError(r.texto);
   };
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Mi perfil" texto="Quién eres y cómo entras.">
         {c && <div className="flex flex-wrap items-center gap-3"><Guardado estado={nube.estado} /><Boton variante="suave" chico ancho={false} className="min-h-11" disabled={ocupado || (nube.estado === 'guardando' && !nube.otro)} onClick={() => salir('salir')}><LogOut className="size-4" aria-hidden="true" />Cerrar sesión</Boton></div>}
       </Encabezado>
       {error && <Alerta tono="peligro">{error}</Alerta>}
-      <Lista className="grid items-start gap-5 lg:grid-cols-2">
+      <Lista className="grid items-start gap-4 lg:grid-cols-2">
         {c ? <Tu key={c.correo} /> : (
           <Tarjeta titulo="Todavía no tienes cuenta">
             <p className="text-ink-2">Con una cuenta no pierdes tus datos si cambias de celular.</p>
@@ -237,9 +237,9 @@ export function AjustesNegocio() {
   const real = perfil.activo && !perfil.demo;
   const borrarNegocio = () => { if (window.confirm('¿Borrar tu negocio y todos sus montos? No se puede deshacer.')) { perfil.desactivar(); aviso('Negocio borrado'); ir('inicio'); } };
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Datos del negocio" texto="Lo que sale en tus comprobantes y decide tus fechas." />
-      <Lista className="grid items-start gap-5 lg:grid-cols-2">
+      <Lista className="grid items-start gap-4 lg:grid-cols-2">
         <Tarjeta titulo="Tu negocio">
           {x ? <DatosNegocio key={perfil.empresa.ruc + perfil.resultado.nombre + perfil.digito} /> : <><p className="text-ink-2">Todavía no lo registras.</p><Boton onClick={() => ir('empezar')}>Registrar mi negocio</Boton></>}
         </Tarjeta>

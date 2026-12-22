@@ -47,11 +47,11 @@ export default function Situacion() {
   const elegir = () => { sumar(elegidas.map((k) => Ingresos.TIPOS[k]).join(', '), { fuentes: elegidas }, null); setElegidas([]); };
 
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Tus ingresos" texto="Te digo qué te toca en cada uno.">
         {(s.charla.length > 0 || s.h.fuentes.length > 0) && <Boton variante="fantasma" chico ancho={false} onClick={() => setS(VACIO)}><RotateCcw className="size-4" aria-hidden="true" />Empezar de nuevo</Boton>}
       </Encabezado>
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Tarjeta className="lg:sticky lg:top-24">
           <div className="grid gap-3" aria-live="polite">
             {s.charla.map((m) => (

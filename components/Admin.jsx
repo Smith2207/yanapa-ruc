@@ -30,7 +30,7 @@ function Cifra({ titulo, valor, detalle }) {
 function Resumen({ d }) {
   const c = d.cuentas, pico = Math.max(1, ...d.enviados.map((x) => x.n));
   return (
-    <Lista className="grid items-start gap-5 xl:grid-cols-2">
+    <Lista className="grid items-start gap-4 xl:grid-cols-2">
       <Tarjeta titulo="Cuentas">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-3">
           <Cifra titulo="En total" valor={c.total} detalle={c.semana + ' esta semana'} />
@@ -155,7 +155,7 @@ function Cuentas({ d, recargar, abrir }) {
 function Todo({ d, abrir }) {
   const t = d.totales;
   return (
-    <Lista className="grid items-start gap-5">
+    <Lista className="grid items-start gap-4">
       <Tarjeta titulo="Todo el sistema">
         <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
           <Cifra titulo="Negocios" valor={t.negocios} detalle={t.productos + ' productos'} />
@@ -222,7 +222,7 @@ export default function Admin() {
   }, [ver]);
   useEffect(cargar, [cargar]);
   return (
-    <div className="grid grid-cols-1 gap-5">
+    <div className="grid grid-cols-1 gap-4">
       <Encabezado titulo="Panel del sistema" texto="Cómo va Yanapa y quién la usa." volver={() => ir('contador')}>
         <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={cargar}><RefreshCw className={cx('size-4', !d && 'animate-spin')} aria-hidden="true" />Actualizar</Boton>
       </Encabezado>
