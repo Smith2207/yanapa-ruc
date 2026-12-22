@@ -245,7 +245,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AppCtx.Provider value={ctx}>
         <Saltar />
-        <header className="sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur-xl no-imprimir">
+        <header className="sticky top-0 z-40 border-b border-borde bg-bg/70 backdrop-blur-2xl backdrop-saturate-150 no-imprimir">
           <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
             <Logo alTocar={(e) => { e.preventDefault(); ir(enNegocio ? 'contador' : 'inicio'); }} corto={enNegocio} />
             <LayoutGroup id="nav-alto">
@@ -315,7 +315,7 @@ export default function App() {
 
         {/* Barra de pestañas del celular con indicador que se desliza */}
         <LayoutGroup id="nav-bajo">
-          <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-line/70 bg-bg/85 backdrop-blur-xl pb-[env(safe-area-inset-bottom)] no-imprimir">
+          <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-40 lg:hidden border-t border-borde bg-bg/75 backdrop-blur-2xl backdrop-saturate-150 pb-[env(safe-area-inset-bottom)] no-imprimir">
             <div className="mx-auto grid max-w-xl auto-cols-fr grid-flow-col px-1">
               {pestanas.map((p) => {
                 const activo = pestana === p.id;

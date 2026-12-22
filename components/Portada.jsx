@@ -41,7 +41,7 @@ const VIDEOS = [['regimen', '¿Qué régimen me toca?'], ['ruc', 'Cómo sacar tu
 function Videos() {
   const [id, setId] = useState('regimen');
   return (
-    <div className="grid items-start gap-4 rounded-3xl bg-surface p-3 sm:p-5 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-6">
+    <div className="grid items-start gap-4 rounded-3xl bg-surface p-3 shadow-suave ring-1 ring-borde sm:p-5 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)] lg:gap-6">
       <Animacion key={id} id={id} enHoja className="min-w-0" />
       <div className="grid min-w-0 gap-2">
         <h2 className="px-1 text-lg font-bold max-lg:sr-only">Míralo en un video</h2>
@@ -92,7 +92,7 @@ export default function Portada() {
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {ORIENTACION.map(([vista, I, t, d]) => (
             <li key={vista} className="grid">
-              <button type="button" onClick={() => ir(vista)} className="group grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-surface p-5 text-left transition-colors hover:bg-brand-soft">
+              <button type="button" onClick={() => ir(vista)} className="group grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 rounded-3xl bg-surface p-5 text-left shadow-suave ring-1 ring-borde transition-all hover:-translate-y-0.5 hover:shadow-alta">
                 <I className="size-7 text-brand" strokeWidth={1.5} aria-hidden="true" />
                 <span className="min-w-0 leading-snug"><strong className="block text-lg leading-tight">{t}</strong><span className="text-ink-2">{d}</span></span>
                 <ChevronRight className="size-5 text-ink-2 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -117,7 +117,7 @@ export default function Portada() {
             ))}
           </ul>
         </div>
-        <figure className="grid gap-4 rounded-3xl bg-surface p-5 sm:p-8">
+        <figure className="grid gap-4 rounded-3xl bg-surface p-5 shadow-alta ring-1 ring-borde sm:p-8">
           <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3"><strong className="text-lg">{mayuscula(nombreMes(muestra.mes))} de Tejidos Rosa</strong><span className="text-sm text-ink-2">Negocio de ejemplo</span></figcaption>
           <Balance dato={muestra.dato} />
           <p className="text-sm text-ink-2">Así se ve un mes cerrado: lo que vendiste, lo que gastaste, lo que va a SUNAT y lo que te queda.</p>

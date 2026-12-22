@@ -15,8 +15,8 @@ export const suave = { duration: 0.35, ease: [0.2, 0.8, 0.2, 1] };
 export function cx(...c) { return c.filter(Boolean).join(' '); }
 
 const VARIANTES = {
-  primario: 'bg-brand text-brand-ink hover:bg-brand-2',
-  secundario: 'bg-surface text-ink border border-ink/25 hover:border-ink',
+  primario: 'bg-brand text-brand-ink hover:bg-brand-2 shadow-suave',
+  secundario: 'bg-surface text-ink ring-1 ring-borde shadow-suave hover:ring-ink/25',
   suave: 'bg-surface-2 text-brand hover:bg-brand-soft',
   fantasma: 'bg-transparent text-ink-2 underline underline-offset-4 hover:text-ink',
   ok: 'bg-ok-solid text-on-ok',
@@ -46,8 +46,8 @@ export function Boton({ variante = 'primario', chico, ancho = true, className, c
 
 // Tarjeta que aparece suavemente (y escalonada si va dentro de <Lista>)
 export const aparecer = {
-  oculto: { opacity: 0, y: 6 },
-  visible: { opacity: 1, y: 0, transition: suave }
+  oculto: { opacity: 0, y: 10, scale: 0.99 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 320, damping: 30 } }
 };
 export function Lista({ children, className, retraso = 0.06 }) {
   return (
@@ -61,7 +61,7 @@ export function Tarjeta({ children, className, titulo, extra, id, destacada, ...
     <motion.section
       id={id}
       variants={aparecer}
-      className={cx('min-w-0 rounded-3xl bg-surface p-5 sm:p-7 grid grid-cols-1 gap-4', destacada && 'ring-2 ring-brand', className)}
+      className={cx('min-w-0 rounded-3xl bg-surface p-5 sm:p-7 grid grid-cols-1 gap-4 shadow-suave ring-1 ring-borde', destacada && 'ring-2 ring-brand!', className)}
       {...p}
     >
       {(titulo || extra) && (
@@ -101,13 +101,13 @@ export function Segmentado({ opciones, valor, onCambio, etiqueta, envolver }) {
   const id = useId();
   const sinElegir = !opciones.some(([v]) => v === valor); // aún sin elegir, todas se ven como botones
   return (
-    <div role="group" aria-label={etiqueta} className={cx('gap-1 rounded-2xl bg-surface-2 p-1', envolver ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex')}>
+    <div role="group" aria-label={etiqueta} className={cx('gap-1 rounded-2xl bg-surface-2 p-1 ring-1 ring-borde', envolver ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex')}>
       {opciones.map(([v, t]) => {
         const activo = v === valor;
         return (
           <button key={v} type="button" aria-pressed={activo} onClick={() => onCambio(v)}
             className={cx('relative flex-1 min-w-0 min-h-11 rounded-xl px-2 sm:px-3 py-2 text-[0.8rem] sm:text-sm leading-tight font-bold cursor-pointer transition-colors', activo ? 'text-ink' : sinElegir ? 'bg-surface text-ink hover:text-brand' : 'text-ink-2 hover:text-ink')}>
-            {activo && <motion.span layoutId={'seg-' + id} transition={resorte} className="absolute inset-0 rounded-xl bg-surface shadow-suave" />}
+            {activo && <motion.span layoutId={'seg-' + id} transition={resorte} className="absolute inset-0 rounded-[14px] bg-surface shadow-suave ring-1 ring-borde" />}
             <span className="relative">{t}</span>
           </button>
         );
@@ -307,7 +307,7 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
           <motion.div className="absolute inset-0 bg-[#0a1516]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0, transition: salida }} transition={resorte}
-            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl sm:rounded-3xl bg-surface p-5 sm:p-7 shadow-2xl', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
+            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl sm:rounded-3xl bg-surface p-5 sm:p-7 shadow-alta ring-1 ring-borde', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="text-2xl font-extrabold leading-tight">{titulo}</h2>
