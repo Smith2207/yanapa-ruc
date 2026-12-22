@@ -14,7 +14,11 @@
     "esquema": "prisma validate && prisma generate",
     "sql": "prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script",
     "traspaso": "node --env-file=.env.local tools/traspaso.ts",
-    "indexar": "node --env-file=.env.local tools/indexar.ts"
+    "indexar": "node --env-file=.env.local tools/indexar.ts",
+    "postinstall": "prisma generate"
+  },
+  "engines": {
+    "node": ">=20.9"
   },
   "dependencies": {
     "@neon/config": "^1.14.17",

@@ -1735,6 +1735,20 @@ prueba('Planes: son dos, y lo que aún no existe se dice', () => {
   ['con valor en SUNAT', 'Presentar la declaración por ti', 'Avisos por WhatsApp', 'en prueba'].forEach((x) => cierto(p.includes(x), x));
 });
 
+/* El proxy no puede tumbar el sitio por una variable sin poner.
+ *
+ * Reescribía cualquier host desconocido a `tienda/_dominio/<host>`, que no existe: el
+ * día que se le ponga un dominio propio a la plataforma en Vercel, sin configurar
+ * DOMINIOS_PRINCIPALES, la portada entera daba 404. */
+prueba('Un host desconocido entra a la plataforma, no a una página que no existe', () => {
+  // Sin comentarios: la explicación de este arreglo NOMBRA la ruta, y mirarla entera
+  // hacía fallar la prueba por el texto que la documenta.
+  const t = leerTexto('proxy.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const destino = /_dominio/.test(t);
+  const existe = require('fs').existsSync(require('path').join(RAIZ, 'app/tienda/_dominio'));
+  cierto(!destino || existe, 'el proxy reescribe a tienda/_dominio, que no está construida');
+});
+
 console.log('\nEl sistema · vender, productos, libros y contador');
 
 const Ingresos = require('../lib/ingresos.js'), IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');

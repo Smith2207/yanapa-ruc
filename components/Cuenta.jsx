@@ -220,7 +220,7 @@ export function MiPerfil() {
               </Interruptor>
             )}
             <div className="flex flex-wrap gap-2">
-              {real && <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={() => { descargar('yanapa-copia-' + hoyISO() + '.json', Copia.crear(perfil, hoyISO()), 'application/json'); aviso('Copia descargada'); }}>Descargar una copia</Boton>}
+              {real && <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={() => { descargar('kallpa-copia-' + hoyISO() + '.json', Copia.crear(perfil, hoyISO()), 'application/json'); aviso('Copia descargada'); }}>Descargar una copia</Boton>}
               <AbrirCopia variante="suave" chico ancho={false} className="min-h-11">Abrir una copia</AbrirCopia>
             </div>
             {c && <div className="border-t border-line pt-3"><Boton variante="fantasma" chico ancho={false} className="px-0!" disabled={ocupado} onClick={() => salir('borrar')}>Borrar mi cuenta</Boton></div>}

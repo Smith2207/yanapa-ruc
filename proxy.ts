@@ -47,9 +47,17 @@ export function proxy(request: NextRequest): NextResponse {
     return NextResponse.rewrite(url);
   }
 
-  // Dominio propio: la página lo busca en la tabla «dominios» y, si no está, muestra 404
-  url.pathname = `${tiendas.base}/_dominio/${host}${resto}`;
-  return NextResponse.rewrite(url);
+  /* Dominio propio: todavía no existe.
+   *
+   * Aquí había una reescritura a `tienda/_dominio/<host>`, una página que nunca se
+   * construyó, así que CUALQUIER host desconocido acababa en 404. Eso incluye el
+   * dominio bueno de la plataforma el día que se le ponga uno en Vercel: la portada,
+   * el panel y todas las tiendas caían de golpe por una variable sin configurar.
+   *
+   * Mientras el módulo «dominio propio» no esté hecho, un host que no reconocemos es
+   * mucho más probable que sea la plataforma que la tienda de alguien, así que entra
+   * derecho. Cuando esa pantalla exista, aquí vuelve la reescritura. */
+  return NextResponse.next();
 }
 
 export const config = {
