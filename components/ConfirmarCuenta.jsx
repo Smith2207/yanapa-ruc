@@ -8,6 +8,7 @@ import { anotarEnMemoria } from '@/lib/memoria';
 import { pedir } from '@/lib/pedir';
 import { Alerta, Boton } from './ui';
 import { CampoClave } from './Entrar';
+import { marca } from '@/lib/marca';
 
 const TEXTOS = {
   verificar: ['Confirma tu cuenta', 'Un toque y tu cuenta queda lista.', 'Confirmar mi cuenta'],
@@ -41,7 +42,7 @@ export default function ConfirmarCuenta() {
   };
   return (
     <main className="mx-auto grid min-h-dvh max-w-md content-center gap-5 px-6 py-10">
-      <p className="font-display font-extrabold text-brand">Yanapa RUC</p>
+      <p className="font-display font-extrabold text-brand">{marca.nombre}</p>
       <h1 className="text-3xl font-extrabold">{t ? t[0] : 'Tu cuenta'}</h1>
       {enlace && !t && <p className="text-ink-2">A este enlace le falta una parte. Ábrelo otra vez desde tu correo.</p>}
       {t && (
@@ -52,7 +53,7 @@ export default function ConfirmarCuenta() {
         </form>
       )}
       <div aria-live="polite">{estado.error && <Alerta tono="peligro">{estado.error}</Alerta>}</div>
-      <Link href="/#entrar" className="justify-self-start font-bold">Ir a Yanapa RUC</Link>
+      <Link href="/asistente#entrar" className="justify-self-start font-bold">Ir a {marca.nombre}</Link>
     </main>
   );
 }

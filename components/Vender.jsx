@@ -13,6 +13,7 @@ import { Encabezado } from './Pantalla';
 import { CAMPO, dosCifras, exacto } from './Cuaderno';
 import { DatosNegocio } from './Cuenta';
 import { Impreso } from './Impreso';
+import { marca } from '@/lib/marca';
 
 const VACIO = { tipo: 'boleta', items: [], cliente: { nombre: '', doc: '' }, debe: false };
 const cantidad = (n) => String(n).replace('.', ',');
@@ -147,7 +148,7 @@ export function Comprobante({ id, recien }) {
       { titulo: e.nombre, filas: [['RUC', e.ruc]].concat(e.direccion || e.ciudad ? [['Dirección', [e.direccion, e.ciudad].filter(Boolean).join(', ')]] : [], [['Fecha', fechaCorta(d.fecha)]], d.cliente.nombre ? [['Cliente', d.cliente.nombre]] : [], d.cliente.doc ? [[d.cliente.doc.length === 11 ? 'RUC del cliente' : 'DNI', d.cliente.doc]] : []) },
       { titulo: 'Detalle', filas: d.items.map((i) => [cantidad(i.cant) + ' × ' + i.nombre, exacto(i.cant * i.precio)]).concat(conIgv ? [['Sin IGV', exacto(d.base)], ['IGV', exacto(d.igv)]] : []), total: ['Total', exacto(d.total)] }
     ],
-    aviso: 'Comprobante de prueba. No se envió a SUNAT y no tiene valor tributario.', pie: 'Hecho con Yanapa RUC'
+    aviso: 'Comprobante de prueba. No se envió a SUNAT y no tiene valor tributario.', pie: `Hecho con ${marca.nombre}`
   };
   const texto = [e.nombre, nombre + ' ' + Logica.codigo(d) + ' (de prueba, sin valor)', ...d.items.map((i) => cantidad(i.cant) + ' × ' + i.nombre + ': ' + exacto(i.cant * i.precio)), 'Total: ' + exacto(d.total)].join('\n');
   const mandar = async () => {

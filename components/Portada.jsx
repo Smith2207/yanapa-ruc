@@ -10,6 +10,7 @@ import { ejemplo } from '@/lib/ejemplo';
 import { Boton, cx, useApp } from './ui';
 import { Animacion } from './Animacion';
 import Balance from './Balance';
+import { marca } from '@/lib/marca';
 
 /* El sistema tiene dos partes, y las dos se muestran como lo que son: módulos, no una lista de ayudas.
  * Orientación: para saber qué te toca, sin cuenta. Contabilidad: para llevar el negocio, con cuenta gratis. */
@@ -70,7 +71,7 @@ export default function Portada() {
         <div className="grid items-end gap-x-10 gap-y-4 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="grid gap-3">
             <h1 id="po-titulo" className="text-[2rem] font-bold leading-[1.05] sm:text-5xl">El contador de tu negocio</h1>
-            <p className="max-w-prose text-lg text-ink-2">Yanapa RUC te dice qué régimen te toca, cuándo pagas y cuánto, y te lleva las cuentas del mes. Con la regla de SUNAT a la vista.</p>
+            <p className="max-w-prose text-lg text-ink-2">{marca.nombre} te dice qué régimen te toca, cuándo pagas y cuánto, y te lleva las cuentas del mes. Con la regla de SUNAT a la vista.</p>
           </div>
           <div className="grid gap-2 sm:flex lg:justify-end">
             {mio ? <Boton ancho={false} onClick={() => ir('contador')}>Ir a mi negocio</Boton> : (

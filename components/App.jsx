@@ -1,5 +1,5 @@
 'use client';
-// Estructura de Yanapa RUC: navegación, transiciones entre pantallas, hojas, avisos y estado compartido.
+// Estructura de KALLPA: navegación, transiciones entre pantallas, hojas, avisos y estado compartido.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LayoutGroup, MotionConfig, motion } from 'motion/react';

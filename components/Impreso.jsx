@@ -2,6 +2,7 @@
 // La hoja para papel o PDF (su contenido sale de lib/papel.js). En pantalla no se ve; al imprimir es lo único que sale.
 import { createPortal } from 'react-dom';
 import { fechaCorta, hoyISO } from '@/lib/util';
+import { marca } from '@/lib/marca';
 
 const Renglon = ({ par: [nombre, valor], className }) => <tr className={className}><th scope="row">{nombre}</th><td>{valor}</td></tr>;
 
@@ -10,7 +11,7 @@ export function Impreso({ hoja: h, aparte }) {
   return createPortal(
     <article className={aparte ? 'impreso aparte' : 'impreso'}>
       {h.logo && <img src={h.logo} alt="" className="logo" />}
-      <p>Yanapa RUC · {fechaCorta(hoyISO())}</p>
+      <p>{marca.nombre} · {fechaCorta(hoyISO())}</p>
       <h1>{h.titulo}</h1>
       {h.intro && <p>{h.intro}</p>}
       {h.bloques.map((b) => (

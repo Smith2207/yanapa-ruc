@@ -119,7 +119,7 @@ export default function IaExperto() {
   return (
     <section id="experto" aria-labelledby="t-experto" className="grid scroll-mt-28 items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
       <div className="grid gap-6">
-        <div id="t-experto"><Encabezado nivel="h1" titulo="Cómo decide Yanapa RUC">Parte de la meta, «¿qué régimen le toca?», y retrocede por las reglas de SUNAT hasta los datos del negocio. Se llama encadenamiento hacia atrás.</Encabezado></div>
+        <div id="t-experto"><Encabezado nivel="h1" titulo="Cómo decide KALLPA">Parte de la meta, «¿qué régimen le toca?», y retrocede por las reglas de SUNAT hasta los datos del negocio. Se llama encadenamiento hacia atrás.</Encabezado></div>
         <Segmentado etiqueta="Elige un negocio" valor={id} onCambio={elegir} opciones={casos.regimen.map((c) => [c.id, c.titulo])} />
         <div className="grid gap-2">
           <p className="font-semibold">{caso.detalle}.</p>
