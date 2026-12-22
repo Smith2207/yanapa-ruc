@@ -35,7 +35,7 @@ export const MODULOS: Record<string, Modulo> = {
   pagar: { nombre: 'Pagar a proveedores', listo: true },
   usuarios: { nombre: 'Varias personas con su rol', listo: true },
   almacenes: { nombre: 'Varios almacenes', listo: false },
-  inteligencia: { nombre: 'Consejos del negocio', detalle: 'Qué reponer, qué se vende mejor', listo: false },
+  inteligencia: { nombre: 'Inteligencia del negocio', detalle: 'Qué reponer, qué te deja más, cómo va el mes', listo: true },
   cotizador: { nombre: 'Cotizaciones', listo: false },
   despachos: { nombre: 'Despachos', listo: false },
   pedidos: { nombre: 'Pedidos desde la tienda', listo: false },

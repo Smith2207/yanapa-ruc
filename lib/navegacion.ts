@@ -30,6 +30,7 @@ export const MENU: Entrada[] = [
   { href: '/app/inventario', titulo: 'Inventario', modulo: 'inventario', accion: 'inventario', icono: 'Boxes', listo: true },
   { href: '/app/finanzas', titulo: 'Finanzas', modulo: 'finanzas', accion: 'finanzas', icono: 'Wallet', listo: true },
   { href: '/app/impuestos', titulo: 'Impuestos', modulo: 'impuestos', accion: 'impuestos', icono: 'FileText', listo: true },
+  { href: '/app/inteligencia', titulo: 'Inteligencia', modulo: 'inteligencia', accion: 'finanzas', icono: 'TrendingUp', listo: true },
   { href: '/app/asistente', titulo: 'Consultas', modulo: 'orientacion', accion: 'leer', icono: 'MessageCircleQuestion', listo: true },
   { href: '/app/tienda', titulo: 'Mi tienda', modulo: 'tienda', accion: 'configurar', icono: 'Store', listo: false }
 ];

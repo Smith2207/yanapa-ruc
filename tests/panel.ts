@@ -178,7 +178,7 @@ await prueba('Al plan gratis se le dice qué le falta, y no se le ofrece lo que 
   const radar = ambitoDe(bodega.id, Rol.PROPIETARIO, ['orientacion', 'productos', 'ventas', 'tienda'], 'radar');
   igual(menuDe(radar).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos', 'Consultas'], 'lo que Radar Free abre hoy');
   const falta = cerradoPorPlan(radar).map((e) => e.titulo);
-  igual(falta, ['Compras', 'Clientes', 'Inventario', 'Finanzas', 'Impuestos'], 'lo que le abriría un plan mayor');
+  igual(falta, ['Compras', 'Clientes', 'Inventario', 'Finanzas', 'Impuestos', 'Inteligencia'], 'lo que le abriría un plan mayor');
   cierto(!falta.includes('Ventas') && !falta.includes('Productos'), 'no se le ofrece lo que ya tiene');
   // Y nada de lo ofrecido puede ser una pantalla que aún no exista
   cierto(cerradoPorPlan(radar).every((e) => e.listo), 'solo se ofrece lo que está construido');

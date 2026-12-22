@@ -568,3 +568,74 @@ nombra el error contra las que se sabe que no se crearon, no se tragan los fallo
 del producto**. Si una pregunta frecuente no tiene documento, la respuesta es «no lo sé»
 hasta que alguien añada ese documento. Ampliar lo que el asistente sabe es añadir documentos,
 no ajustar un modelo.
+
+## Inteligencia del negocio: cada número con su grado
+
+El documento pide indicadores calculados en el servidor, que el modelo no invente cifras,
+y que se distinga dato de estimación, de predicción y de recomendación. Esto último no es
+un detalle de presentación: **es la funcionalidad**.
+
+### La escalera
+
+Cada cosa que se le dice a alguien sobre su negocio es de uno de cuatro tipos, y
+confundirlos es la manera más fácil de mentir sin decir una sola mentira:
+
+| grado | qué es | ejemplo |
+|---|---|---|
+| dato | pasó, está en las filas | «Tienes S/ 2 517.93 parados en mercadería» |
+| estimación | pasó, pero el cálculo supone algo | un margen sobre las ventas que sí guardaron su costo |
+| predicción | no ha pasado | «si sigues a este ritmo, el mes cerraría en…» |
+| consejo | qué conviene mirar | «repón el arroz: te queda para 4 días» |
+
+El grado viaja con cada hallazgo y la pantalla lo enseña como etiqueta. Una predicción
+pintada como dato es lo que hace que alguien compre mercadería que no va a vender.
+
+### Todo número trae sus cuentas
+
+Cada hallazgo lleva un `porque`: las cifras con las que se sacó, escritas de forma que se
+puedan rehacer a mano. `S/ 235.80 ÷ 22 × 31 = S/ 332.26` no es decoración; es la manera de
+que quien lo lee pueda no creerse el número.
+
+Hay una prueba que **resuelve esa aritmética** y comprueba que da lo que dice que da. Hizo
+falta: la primera versión solo miraba que el número apareciera escrito en el texto, y al
+inflar a propósito la proyección por 1.5 no saltó, porque el hallazgo construye su
+explicación a partir del mismo número que enseña y la mentira quedaba citada en los dos
+sitios. Un guardián que no muerde es peor que ninguno, porque da tranquilidad.
+
+### Con pocos datos no se calcula
+
+Tres ventas no son una tendencia. `SUFICIENTE` fija dónde está la raya y por qué:
+
+- **tres días distintos con venta** para hablar del ritmo de un producto. Lo que decide si
+  hay ritmo no es cuánto se vendió, sino en cuántos días: veinte unidades en una tarde es
+  un golpe, no una costumbre.
+- **diez días del mes** para proyectar el cierre. A día 3, multiplicar por diez lo que se
+  lleva convierte una buena mañana en un mes récord, y alguien compra con eso.
+
+Cuando no llega, se dice qué falta: «solo se vendió en 1 día de los últimos 30: con eso no
+hay ritmo del que fiarse». Eso es más útil que un número con dos decimales sacado de nada,
+y la pantalla lista aparte los productos de los que no puede decir nada.
+
+### Los consejos no hacen nada
+
+No cambian un precio, no encargan mercadería, no mandan mensajes. Proponen, enseñan de
+dónde salen y dejan un enlace a la pantalla donde hacerlo a mano. Hay una prueba que
+comprueba que el destino de un consejo es una ruta de la app sin parámetros: nada que
+dispare una acción al abrirse.
+
+### Dónde vive cada cosa
+
+`lib/inteligencia.ts` no toca la base: ahí está todo el criterio, y por eso se prueba
+entero con datos de mentira. `lib/inteligenciaServidor.ts` solo trae filas y las suma.
+Ningún modelo de lenguaje produce una cifra de aquí, y hay una prueba que falla si aparece
+un cliente de IA importado.
+
+La pantalla pide la acción `finanzas`, no `leer`: enseña márgenes, costos y quién debe, y
+quien atiende el mostrador no tiene por qué ver cuánto gana el negocio en cada cosa.
+
+### El aislamiento, probado
+
+La pantalla lee de seis tablas, y cualquiera mal acotada mezclaría dos negocios. Hay cinco
+pruebas con dos empresas sembradas: que la inteligencia de una no nombre ni un producto de
+la otra, que cada una saque sus propias cuentas y no las sumadas, y que un negocio recién
+abierto reciba un aviso en vez de un informe lleno de ceros.
