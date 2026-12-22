@@ -9,7 +9,7 @@ export default function NoEncontrada() {
       <div className="hero-fondo mx-auto grid size-24 place-items-center rounded-3xl font-display text-4xl font-extrabold">404</div>
       <h1 className="text-3xl font-extrabold">Esta página no existe</h1>
       <p className="text-ink-2">Puede que el enlace esté mal escrito o que la página haya cambiado de lugar.</p>
-      <Link href="/" className="justify-self-center rounded-2xl bg-brand px-6 py-3 font-bold text-brand-ink no-underline">Ir a Yanapa RUC</Link>
+      <Link href="/" className="justify-self-center rounded-2xl bg-brand px-6 py-3 font-bold text-brand-ink no-underline">Ir a KALLPA</Link>
     </main>
   );
 }

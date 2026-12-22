@@ -34,7 +34,7 @@ export default function ConfirmarCuenta() {
     const r = await pedir('/api/cuenta', nueva ? { accion: 'nueva', token: enlace.token, clave } : { accion: 'verificar', token: enlace.token });
     if (r.ok) {
       if (r.hechos) anotarEnMemoria('wizard', { hechos: r.hechos, orden: Object.keys(r.hechos), dir: 1 });
-      router.replace(r.cuenta.negocio ? '/#contador' : '/#empezar');
+      router.replace(r.cuenta.negocio ? '/asistente#contador' : '/asistente#empezar');
       return;
     }
     setEstado(r.error === 'facil' ? { clave: r.texto } : { error: r.texto });

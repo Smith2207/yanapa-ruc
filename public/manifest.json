@@ -3,7 +3,7 @@
   "short_name": "Yanapa RUC",
   "description": "El contador de tu negocio: régimen, fechas, ventas, compras, impuestos y libros, para emprendedores y MYPES de Puno.",
   "lang": "es-PE",
-  "start_url": "/",
+  "start_url": "/asistente",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f0f6f4",

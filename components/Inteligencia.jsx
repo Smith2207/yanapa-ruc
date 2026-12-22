@@ -22,7 +22,7 @@ export default function Inteligencia() {
       <header className="sticky top-0 z-40 border-b border-line bg-bg">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 px-4 pt-2.5 md:pb-2.5">
           <Logo />
-          <Link href="/" className="ml-auto inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-brand-ink no-underline hover:bg-brand-2 md:order-3 md:ml-0">Abrir la app</Link>
+          <Link href="/asistente" className="ml-auto inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-bold text-brand-ink no-underline hover:bg-brand-2 md:order-3 md:ml-0">Abrir la app</Link>
           <nav aria-label="Partes" className="sin-barra -mx-2 flex w-[calc(100%+1rem)] justify-between overflow-x-auto md:order-2 md:mx-auto md:w-auto">
             {PARTES.map(([id, t]) => <Link key={id} href={'#' + id} prefetch={false} className="inline-flex min-h-11 shrink-0 items-center px-1 text-[0.95rem] min-[360px]:px-2 text-ink-2 no-underline hover:text-brand hover:underline sm:px-3">{t}</Link>)}
           </nav>

@@ -365,3 +365,47 @@ Vale para el asistente y para la inteligencia empresarial, y el esquema lo sosti
   pruebas lo fijan («con menos de 3 meses no opina»).
 - En modo SUNAT estricto, sin documento que respalde no hay respuesta: se dice que no se
   encontró respaldo. Las fuentes no cambian según el plan.
+
+## El portal público, y por qué la app se mudó de `/`
+
+`/` era la aplicación entera: un SPA de cliente que elige pantalla por el ancla. Funciona,
+y el documento maestro prohíbe quitar lo que funciona, pero `/` también tiene que ser la
+puerta de entrada de alguien que todavía no sabe qué es esto —y una página que solo existe
+después de ejecutar JavaScript no la lee un buscador ni se ve al pegar el enlace.
+
+Se eligió mudar el SPA a `/asistente` y dejar `/` para el portal. Las otras dos opciones
+que había eran dejar `/` como estaba y colgar el portal de otra dirección (el portal
+quedaba en segundo plano, que es justo lo contrario de lo que hace falta), o que `/`
+decidiera según la galleta de sesión (deja de poder servirse estático, que es lo que hace
+que abra rápido con datos móviles).
+
+Mudarse obligó a mover con la app todo lo que apuntaba a ella, que es donde estaba el
+riesgo de romper algo sin enterarse: el `start_url` del manifiesto —si no, la app instalada
+abriría en una página de marketing—, el salto después de confirmar la cuenta, el `redirect`
+del panel cuando no hay sesión (ahora va a `/asistente#entrar`, directo al formulario, que
+es mejor que antes) y el logo. Hay una prueba, «El asistente siguió existiendo al mudarse
+de ruta», que comprueba esas cuatro: son las que al romperse no dan error, solo dejan a
+alguien en el sitio equivocado.
+
+El portal vive en un grupo de rutas, `app/(portal)/`, para compartir cabecera y pie sin que
+el paréntesis salga en la dirección. `/` y `/funcionalidades` se sirven estáticas; `/planes`
+no, porque lee la tabla `planes`.
+
+### Lo que el portal no hace, a propósito
+
+No hay botón de pagar. No hay proveedor de pagos conectado, y un botón que no cobra hace
+creer que ya se paga. Los precios no están escritos en el código: salen de la tabla, la
+misma que mira el servidor para decidir qué abre cada plan, porque si pudieran separarse
+alguien leería un precio y se le cobraría otro. Una prueba comprueba que no haya ni un
+precio literal en esa página.
+
+El listado de cada plan tampoco está escrito a mano: sale de los módulos de verdad del
+plan, pasados por `lib/modulos.ts`, que les pone nombre en castellano y dice cuáles todavía
+no se pueden abrir. Los que no, salen marcados con un reloj en vez de escondidos: esconderlos
+sería mentir sobre lo que el plan dice incluir, y enseñarlos como listos sería vender humo.
+Otra prueba comprueba que todo módulo de la semilla tenga su nombre, para que ninguno
+aparezca como un código suelto delante de quien está decidiendo si paga.
+
+Y la portada dice las tres cosas que no hace —no emite ante SUNAT, no presenta la
+declaración, no cobra— en la portada y no en una página de términos. Quien se entera tarde
+de la primera puede dejar de emitir por su cuenta y llevarse una multa.

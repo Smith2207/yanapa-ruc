@@ -19,7 +19,7 @@ const motor = Y.crearMotor(reglas);
 const papel = require('../lib/papel.js')(Y, reglas);
 const leerTexto = (p) => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 const COMPONENTES = fs.readdirSync(path.join(RAIZ, 'components')).filter((f) => /^[^.].*\.jsx$/.test(f)).map((f) => 'components/' + f);
-const UI = COMPONENTES.concat(['app/layout.jsx', 'app/page.jsx', 'lib/perfil.js', 'lib/memoria.js', 'lib/util.js', 'lib/datos.js', 'lib/voz.js', 'lib/guiones.js', 'lib/copia.js', 'lib/papel.js']).map((f) => ({ f, t: leerTexto(f) }));
+const UI = COMPONENTES.concat(['app/layout.jsx', 'app/asistente/page.jsx', 'app/(portal)/page.tsx', 'app/(portal)/_marca.tsx', 'lib/perfil.js', 'lib/memoria.js', 'lib/util.js', 'lib/datos.js', 'lib/voz.js', 'lib/guiones.js', 'lib/copia.js', 'lib/papel.js']).map((f) => ({ f, t: leerTexto(f) }));
 const todoUI = UI.map((x) => x.t).join('\n');
 const cronograma = Y.crearCronograma(crono);
 const asistente = Y.crearAsistente(frag);
@@ -964,7 +964,7 @@ prueba('Atrás: cada pantalla, hoja y respuesta es un paso; en el historial solo
 prueba('Memoria de la página: cambiar de pantalla o ir a «Cómo decide Yanapa» no borra lo que llevas, y nada se escribe', () => {
   // Un enlace común a otra página de Yanapa la recarga y borra las respuestas: todos van con <Link>
   UI.concat({ f: 'app/not-found.jsx', t: leerTexto('app/not-found.jsx') }).forEach((x) => cierto(!/<a\s[^>]*href="(?:\/(?!\/)|\.\/)/.test(x.t), x.f + ' tiene un enlace que recarga la página'));
-  cierto(/<Link href="\/ia">/.test(leerTexto('components/App.jsx')) && /<Link href="\/"/.test(leerTexto('components/Inteligencia.jsx')), 'ida y vuelta con Link');
+  cierto(/<Link href="\/ia">/.test(leerTexto('components/App.jsx')) && /<Link href="\/asistente"/.test(leerTexto('components/Inteligencia.jsx')), 'ida y vuelta con Link');
   const memoria = leerTexto('lib/memoria.js');
   cierto(!/localStorage|sessionStorage|indexedDB|cookie|fetch\(/.test(memoria), 'solo memoria');
   [['App', 'wizard'], ['App', 'vista'], ['App', 'riesgo'], ['Asesor', 'negocios'], ['Preguntar', 'preguntas'], ['Preguntar', 'contador:chat'], ['Declarar', 'contador:paso-'], ['Ventas', 'contador:mes'], ['Vender', 'contador:venta']].forEach(([f, k]) =>
@@ -2217,6 +2217,104 @@ const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => n
     igual(F.mesActual(new Date('2027-01-01T02:00:00Z')), '2026-12', 'en Lima todavía es diciembre');
   });
 
+
+  /* ---------- el espacio público ---------- */
+
+  prueba('Ningún enlace del portal lleva a una ruta que no existe', () => {
+    /* «No dejes botones sin funcionalidad.» Un enlace a una página que no existe es
+     * exactamente eso, y en el portal lo ve quien todavía no confía en el producto. */
+    const fs = require('node:fs');
+    const paginas = [];
+    // Relativas a la raíz, que es lo que leerTexto espera. Y sin los «._» que
+    // siembra el disco: no son archivos del proyecto.
+    const buscar = (dir) => {
+      for (const e of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {
+        if (e.name.startsWith('._')) continue;
+        const ruta = dir + '/' + e.name;
+        if (e.isDirectory()) { buscar(ruta); continue; }
+        if (/\.(tsx|jsx)$/.test(e.name)) paginas.push(ruta);
+      }
+    };
+    buscar('app/(portal)');
+    cierto(paginas.length >= 4, 'se encontraron las páginas del portal: ' + paginas.length);
+
+    // Una ruta existe si hay carpeta con page.* bajo app/, contando los grupos (…)
+    const existe = (href) => {
+      const limpio = href.split('#')[0].split('?')[0];
+      if (limpio === '/') return true;
+      const trozos = limpio.replace(/^\//, '').split('/');
+      for (const grupo of ['', '(portal)']) {
+        const base = path.join(RAIZ, 'app', grupo, ...trozos);
+        if (['page.tsx', 'page.jsx'].some((f) => fs.existsSync(path.join(base, f)))) return true;
+      }
+      return false;
+    };
+
+    const rotos = [];
+    for (const f of paginas) {
+      for (const m of leerTexto(f).matchAll(/href="(\/[^"]*)"/g)) {
+        if (!existe(m[1])) rotos.push(path.basename(f) + ' → ' + m[1]);
+      }
+    }
+    igual(rotos, [], 'enlaces del portal que no llevan a ninguna página');
+  });
+
+  prueba('El portal dice las tres cosas que todavía no hace', () => {
+    /* Quien se entera tarde de que los comprobantes no se envían puede dejar de emitir
+     * por su cuenta y llevarse una multa. Por eso van en la portada, no en una página
+     * de términos que nadie abre. */
+    const portada = leerTexto('app/(portal)/page.tsx');
+    cierto(/No emite ante SUNAT/.test(portada), 'que no emite ante SUNAT');
+    cierto(/No presenta tu declaraci[oó]n/.test(portada), 'que no presenta la declaración');
+    cierto(/No cobra todav[ií]a/.test(portada), 'que todavía no cobra');
+
+    const pie = leerTexto('app/(portal)/_marca.tsx');
+    cierto(/Clave SOL/.test(pie), 'y el pie recuerda que nunca se pide la Clave SOL');
+  });
+
+  prueba('La página de planes no escribe ningún precio en el código', () => {
+    /* Los precios viven en la tabla «planes», que el panel edita. Si además estuvieran
+     * escritos aquí, alguien leería un precio y se le cobraría otro. */
+    const t = leerTexto('app/(portal)/planes/page.tsx');
+    cierto(/planesServidor/.test(t), 'los lee de la base');
+    const precios = t.match(/S\/\s?\d+|\b(?:29|59|119)\b/g) || [];
+    igual(precios, [], 'precios escritos a mano en la página');
+    cierto(/no se cobra nada|propuesta/i.test(t), 'y dice que todavía no se cobra');
+    cierto(!/\bhref="[^"]*pagar|checkout|Pagar ahora/i.test(t), 'sin botón de pagar, porque no hay pago conectado');
+  });
+
+  prueba('Todo módulo que vende un plan tiene nombre en castellano', () => {
+    /* La página de planes enseña los módulos de cada plan. Si uno no está en la tabla
+     * de nombres, saldría su clave cruda («cobrar», «orientacion») en la cara de quien
+     * está decidiendo si paga. */
+    const sql = leerTexto('db/migraciones/007_kallpa_multiempresa.sql');
+    const mods = new Set();
+    for (const m of sql.matchAll(/ARRAY\[([^\]]+)\]/g)) {
+      for (const x of m[1].matchAll(/'([^']+)'/g)) mods.add(x[1]);
+    }
+    cierto(mods.size > 10, 'se leyeron los módulos de la semilla: ' + mods.size);
+
+    const tabla = leerTexto('lib/modulos.ts');
+    const faltan = [...mods].filter((m) => !new RegExp('^\\s+' + m + ':', 'm').test(tabla));
+    igual(faltan, [], 'módulos sin nombre para enseñar');
+  });
+
+  prueba('El asistente siguió existiendo al mudarse de ruta', () => {
+    /* `/` pasó a ser el portal y la app se mudó a /asistente. Lo que apuntaba a la
+     * app tuvo que mudarse con ella; si no, la cuenta se confirma y cae en el vacío. */
+    const fs = require('node:fs');
+    cierto(fs.existsSync(path.join(RAIZ, 'app/asistente/page.jsx')), 'la app vive en /asistente');
+    cierto(/components\/App/.test(leerTexto('app/asistente/page.jsx')), 'y es la misma app de siempre');
+
+    const manifiesto = JSON.parse(leerTexto('public/manifest.json'));
+    igual(manifiesto.start_url, '/asistente', 'la app instalada abre en la app, no en el portal');
+
+    const confirmar = leerTexto('components/ConfirmarCuenta.jsx');
+    cierto(/\/asistente#(contador|empezar)/.test(confirmar), 'tras confirmar la cuenta se entra a la app');
+
+    const panel = leerTexto('app/app/layout.tsx');
+    cierto(/\/asistente#entrar/.test(panel), 'y sin sesión el panel manda al formulario de entrar');
+  });
 
   prueba('Toda acción que escribe valida con Zod y pasa por las dos puertas', () => {
     const fs = require('node:fs');

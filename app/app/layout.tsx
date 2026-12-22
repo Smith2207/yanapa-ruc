@@ -19,7 +19,7 @@ const ICONOS = { LayoutDashboard, Receipt, Package, ShoppingCart, Users, Boxes, 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const ctx = await contexto();
   // Sin sesión o sin empresa: a la portada, que es donde se entra
-  if (!ctx) redirect('/?volver=/app');
+  if (!ctx) redirect('/asistente#entrar');
 
   const menu = menuDe(ctx);
   const cerrado = cerradoPorPlan(ctx);

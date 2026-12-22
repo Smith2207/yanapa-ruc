@@ -35,7 +35,7 @@ export default async function Tienda({ params }) {
       <main className="mx-auto grid min-h-dvh max-w-xl content-center gap-3 px-4 text-center">
         <h1 className="text-2xl font-bold">Esta tienda no está abierta</h1>
         <p className="text-ink-2">Puede que el enlace esté mal escrito, o que el negocio todavía no la publique.</p>
-        <Link href="/" className="justify-self-center font-bold">Ir a Yanapa RUC</Link>
+        <Link href="/" className="justify-self-center font-bold">Ir a KALLPA</Link>
       </main>
     );
   }
@@ -66,7 +66,7 @@ export default async function Tienda({ params }) {
       ) : <p className="text-ink-2">Todavía no hay productos publicados.</p>}
 
       <footer className="border-t border-line pt-4 text-sm text-ink-2">
-        <p>Precios referenciales; confírmalos con el negocio. Página hecha con <Link href="/">Yanapa RUC</Link>.</p>
+        <p>Precios referenciales; confírmalos con el negocio. Página hecha con <Link href="/">KALLPA</Link>.</p>
       </footer>
     </main>
   );

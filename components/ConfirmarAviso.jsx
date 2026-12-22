@@ -36,7 +36,7 @@ export default function ConfirmarAviso() {
         {estado.listo && <Alerta tono="ok">{t.listo}</Alerta>}
         {estado.error && <Alerta tono="peligro">{estado.error}</Alerta>}
       </div>
-      <Link href="/" className="justify-self-start font-bold">Ir a Yanapa RUC</Link>
+      <Link href="/" className="justify-self-start font-bold">Ir a KALLPA</Link>
     </main>
   );
 }
