@@ -23,6 +23,15 @@ export const numero = (n: unknown): string => enteros.format(Number(n ?? 0));
 export const fecha = (d: Date | null | undefined): string => (d ? dia.format(d) : '—');
 export const fechaCorta = (d: Date | null | undefined): string => (d ? diaCorto.format(d) : '—');
 
+/* Una fecha en palabras, para meterla DENTRO de una frase («hasta el 24 de diciembre
+ * de 2026»). Un AAAA-MM-DD crudo en medio de una oración en castellano se lee como un
+ * código, no como un día. Toma el texto ISO tal cual, que es como viaja por la API. */
+const enPalabras = new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export function fechaLarga(iso: string | null | undefined): string | null {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+  return enPalabras.format(new Date(`${iso}T00:00:00Z`));
+}
+
 /** El mes de hoy en Lima, como AAAA-MM. No vale `new Date()` a secas: el servidor está en UTC. */
 export function mesActual(hoy = new Date()): string {
   const p = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', timeZone: ZONA }).formatToParts(hoy);

@@ -2177,6 +2177,15 @@ const archivo = (name, b) => ({ name, size: b.length, arrayBuffer: async () => n
   });
 
 
+  prueba('Ninguna frase de pantalla suelta una fecha en crudo', () => {
+    /* Pasó: el motor arma «Declara y paga … hasta el {hasta}» y se le estaba pasando
+     * un 2026-12-24. Dentro de una oración en castellano eso se lee como un código.
+     * `fechaLarga` lo pone en palabras; esta prueba vigila que se siga usando. */
+    const fuente = fs.readFileSync(path.join(RAIZ, 'lib/impuestosServidor.ts'), 'utf8');
+    const linea = fuente.split('\n').find((l) => l.includes('const cuando =')) || '';
+    cierto(/fechaLarga\(/.test(linea), 'la fecha que se le da al motor va en palabras: ' + linea.trim());
+  });
+
   prueba('Ningún módulo .ts tapa a un .js del mismo nombre', () => {
     /* Pasó dos veces y las dos costó un rato: `lib/planes.ts` y `lib/ventas.ts` tapaban
      * a los `.js` que ya usaba la app, y el import se resolvía al nuevo sin avisar.

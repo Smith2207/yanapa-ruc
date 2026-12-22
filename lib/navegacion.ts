@@ -26,10 +26,10 @@ export const MENU: Entrada[] = [
   { href: '/app/ventas', titulo: 'Ventas', modulo: 'ventas', accion: 'leer', icono: 'Receipt', listo: true },
   { href: '/app/productos', titulo: 'Productos', modulo: 'productos', accion: 'leer', icono: 'Package', listo: true },
   { href: '/app/compras', titulo: 'Compras', modulo: 'compras', accion: 'comprar', icono: 'ShoppingCart', listo: true },
-  { href: '/app/clientes', titulo: 'Clientes', modulo: 'clientes', accion: 'clientes', icono: 'Users', listo: false },
-  { href: '/app/inventario', titulo: 'Inventario', modulo: 'inventario', accion: 'inventario', icono: 'Boxes', listo: false },
+  { href: '/app/clientes', titulo: 'Clientes', modulo: 'clientes', accion: 'clientes', icono: 'Users', listo: true },
+  { href: '/app/inventario', titulo: 'Inventario', modulo: 'inventario', accion: 'inventario', icono: 'Boxes', listo: true },
   { href: '/app/finanzas', titulo: 'Finanzas', modulo: 'finanzas', accion: 'finanzas', icono: 'Wallet', listo: true },
-  { href: '/app/impuestos', titulo: 'Impuestos', modulo: 'impuestos', accion: 'impuestos', icono: 'FileText', listo: false },
+  { href: '/app/impuestos', titulo: 'Impuestos', modulo: 'impuestos', accion: 'impuestos', icono: 'FileText', listo: true },
   { href: '/app/tienda', titulo: 'Mi tienda', modulo: 'tienda', accion: 'configurar', icono: 'Store', listo: false }
 ];
 

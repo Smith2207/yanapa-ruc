@@ -27,6 +27,6 @@ export function Cerrado({ e }: { e: SinPermiso }) {
 }
 
 /** Exige rol y módulo sin romper la pantalla: devuelve el error para pintarlo. */
-export function revisar(a: Ambito, accion: Accion, modulo: string): SinPermiso | null {
+export function revisar(a: Ambito, accion: Accion, modulo?: string): SinPermiso | null {
   try { exigir(a, accion, modulo); return null; } catch (e) { if (e instanceof SinPermiso) return e; throw e; }
 }
