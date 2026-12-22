@@ -125,7 +125,7 @@ export default function Portada() {
         </figure>
       </section>
 
-      <Link href="/ia" className="inline-flex min-h-11 items-center gap-2 justify-self-start font-bold"><BrainCircuit className="size-5 shrink-0" aria-hidden="true" />Cómo piensa Yanapa: 8 técnicas de inteligencia artificial<ChevronRight className="size-4 shrink-0" aria-hidden="true" /></Link>
+      <Link href="/ia" className="inline-flex min-h-11 items-center gap-2 justify-self-start font-bold"><BrainCircuit className="size-5 shrink-0" aria-hidden="true" />Cómo piensa {marca.nombre}: 8 técnicas de inteligencia artificial<ChevronRight className="size-4 shrink-0" aria-hidden="true" /></Link>
     </div>
   );
 }

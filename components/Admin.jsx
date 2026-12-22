@@ -7,6 +7,7 @@ import { pedir } from '@/lib/pedir';
 import { fechaCorta, mayuscula, nombrePeriodo, soles } from '@/lib/util';
 import { Alerta, Boton, Lista, Tarjeta, cx, useApp } from './ui';
 import { Encabezado } from './Pantalla';
+import { marca } from '@/lib/marca';
 
 const VISTAS = [
   ['resumen', 'Resumen', ChartNoAxesColumn, 'Cuentas y correos'],
@@ -263,7 +264,7 @@ export default function Admin() {
   useEffect(cargar, [cargar]);
   return (
     <div className="grid grid-cols-1 gap-4">
-      <Encabezado titulo="Panel del sistema" texto="Cómo va Yanapa y quién la usa." volver={() => ir('contador')}>
+      <Encabezado titulo="Panel del sistema" texto={`Cómo va ${marca.nombre} y quién la usa.`} volver={() => ir('contador')}>
         <Boton variante="suave" chico ancho={false} className="min-h-11" onClick={cargar}><RefreshCw className={cx('size-4', !d && 'animate-spin')} aria-hidden="true" />Actualizar</Boton>
       </Encabezado>
 

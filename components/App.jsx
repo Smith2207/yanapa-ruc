@@ -39,6 +39,7 @@ import { useMemoria } from '@/lib/memoria';
 import { useNube } from '@/lib/nube';
 import { pedir } from '@/lib/pedir';
 import Voz from '@/lib/voz';
+import { marca } from '@/lib/marca';
 
 // La página abierta a todos y el sistema son dos lugares distintos, cada uno con su menú
 const PAGINA = [
@@ -343,12 +344,12 @@ export default function App() {
           {enNegocio ? (
             <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-5 text-sm text-ink-2">
               <p><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
-              <p className="flex flex-wrap gap-x-5"><Link href="/ia">Cómo decide Yanapa</Link><button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button></p>
+              <p className="flex flex-wrap gap-x-5"><Link href="/ia">Cómo decide {marca.nombre}</Link><button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button></p>
             </div>
           ) : (
             <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-4 py-8 text-sm text-ink-2 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)]">
               <div className="col-span-2 grid content-start gap-3 lg:col-span-1">
-                <p className="font-display text-lg font-extrabold text-ink">Yanapa <span className="text-brand">RUC</span></p>
+                <p className="font-display text-lg font-extrabold text-ink">{marca.nombre}</p>
                 <p><strong className="text-ink">Es una orientación, la decisión es tuya o de tu contador.</strong> Reglas al {fechaCorta(reglas.actualizado)}.</p>
                 <p>Nunca pedimos tu Clave SOL. De tus preguntas solo se guarda sí o no si votas.</p>
               </div>
@@ -360,7 +361,7 @@ export default function App() {
                 <p className="font-bold text-ink">Tu negocio</p>
                 <button type="button" onClick={() => ir(nube.cuenta ? 'empezar' : 'crear')} className={PIE}>{nube.cuenta ? 'Registrar mi negocio' : 'Crear mi cuenta'}</button>
                 <button type="button" onClick={() => ir('planes')} className={PIE}>Planes</button>
-                <Link href="/ia" className="justify-self-start">Cómo decide Yanapa</Link>
+                <Link href="/ia" className="justify-self-start">Cómo decide {marca.nombre}</Link>
                 {listo && instalar.evento && <button type="button" className={PIE} onClick={async () => { instalar.evento.prompt(); await instalar.evento.userChoice; setInstalar((x) => ({ ...x, evento: null })); }}>Instalar la app</button>}
                 {listo && instalar.ios && <p>En iPhone o iPad: toca Compartir y luego «Agregar a inicio» para instalarla.</p>}
               </nav>

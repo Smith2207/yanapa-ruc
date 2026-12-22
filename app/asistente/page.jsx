@@ -9,7 +9,7 @@ import App from '@/components/App';
  * origen no cambia.
  */
 export const metadata = {
-  title: 'El asistente · KALLPA',
+  title: 'El asistente',
   description: 'Saber qué régimen te toca, cuándo declarar y cuánto te falta para el límite, con la regla de SUNAT a la vista.'
 };
 

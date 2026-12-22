@@ -16,6 +16,7 @@ import Anual from './Anual';
 import EnvioSunat from './EnvioSunat';
 import { Historial } from './Meses';
 import { CalendarDays, CircleAlert, CircleCheck, Layers, Check, Copy, ExternalLink, Gauge, ListChecks } from 'lucide-react';
+import { marca } from '@/lib/marca';
 
 const FUENTES_REG = { NRUS: ['nrus_pagina'], RER: ['rer_pago', 'tributos'], RMT: ['rmt_pago', 'tributo_rmt'], RG: ['rg', 'tributos'] };
 const fuentesDe = (reg, reducido) => FUENTES_REG[reg].concat(reducido && reg !== 'NRUS' ? ['igv_reducido'] : []).map((f) => reglas.fuentes[f]);
@@ -322,7 +323,7 @@ function Paga(props) {
               <li key={i} className="grid grid-cols-[auto_minmax(0,1fr)] gap-3"><span className="grid size-7 place-items-center rounded-full bg-brand-soft text-sm font-extrabold text-brand">{i + 1}</span><div>{x}</div></li>
             ))}
           </ol>
-          <p className="text-sm text-ink-2">Este último paso lo haces tú, con tu Clave SOL. Nunca se la des a nadie: Yanapa tampoco te la pide.</p>
+          <p className="text-sm text-ink-2">Este último paso lo haces tú, con tu Clave SOL. Nunca se la des a nadie: {marca.nombre} tampoco te la pide.</p>
           <a href={negocio.reg === 'NRUS' ? reglas.fuentes.nrus_pagina.url : reglas.fuentes.f621.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-brand/30 bg-surface px-5 no-underline hover:border-brand"><ExternalLink className="size-4" aria-hidden="true" />Ir a SUNAT a presentarla</a>
           {pendiente}
         </>

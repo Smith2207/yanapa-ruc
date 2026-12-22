@@ -12,6 +12,7 @@ import Acordeon from './Acordeon';
 import { Opinion } from './Opinion';
 import { useMemoria } from '@/lib/memoria';
 import { Impreso } from './Impreso';
+import { marca } from '@/lib/marca';
 
 const MAXIMO = Object.keys(reglas.preguntas).length; // según lo que contestes pueden ser menos
 const RESUMEN = { mes: Wallet, comprobante: ReceiptText, anio: CalendarCheck };
@@ -235,7 +236,7 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
           )}
           {situacion?.h?.fuentes?.length > 0 && <Boton variante="secundario" onClick={() => ir('situacion')}>Volver a mis ingresos</Boton>}
           <div className="grid gap-1">
-            <Boton onClick={() => llevarCuentas(wizard.hechos)}>{perfil.activo && !perfil.demo ? 'Usar este régimen en mi negocio' : 'Llevar mis cuentas con Yanapa'}</Boton>
+            <Boton onClick={() => llevarCuentas(wizard.hechos)}>{perfil.activo && !perfil.demo ? 'Usar este régimen en mi negocio' : `Llevar mis cuentas con ${marca.nombre}`}</Boton>
             <p className="text-center text-sm text-ink-2">{perfil.activo && !perfil.demo ? 'Tus cuentas pasan a este régimen.' : 'Te digo cuánto y cuándo pagas cada mes. Gratis.'}</p>
           </div>
         </Tarjeta>

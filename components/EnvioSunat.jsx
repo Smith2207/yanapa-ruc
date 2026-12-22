@@ -8,6 +8,7 @@ import { claveMes, mayuscula, nombreMes, soles } from '@/lib/util';
 import Ventas from '@/lib/ventas';
 import { Alerta, Boton, useApp } from './ui';
 import Acordeon from './Acordeon';
+import { marca } from '@/lib/marca';
 
 export default function EnvioSunat({ negocio, mes, periodo, hoy }) {
   const { perfil, ir } = useApp();
@@ -26,7 +27,7 @@ export default function EnvioSunat({ negocio, mes, periodo, hoy }) {
   useEffect(() => { if (va < 0 || va >= pasos.length) return undefined; const t = setTimeout(() => setVa((n) => n + 1), 900); return () => clearTimeout(t); }, [va, pasos.length]);
   return (
     <Acordeon Icono={Send} titulo="Que se presente sola" detalle="En prueba">
-      <p>Yanapa revisa {de} y muestra cómo lo presentaría por ti.</p>
+      <p>{marca.nombre} revisa {de} y muestra cómo lo presentaría por ti.</p>
       <ul className="grid gap-2">
         {revisa.map(([t, bien, vista, accion]) => (
           <li key={t} className="flex flex-wrap items-center gap-2">{bien ? <Check className="size-5 text-ok" aria-label="Listo" /> : <X className="size-5 text-danger" aria-label="Falta" />}<span>{t}</span>{!bien && vista && <button type="button" onClick={() => ir(vista)} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">{accion}</button>}</li>

@@ -8,6 +8,7 @@ import { Y, cronograma, motor } from '@/lib/datos';
 import crearGuiones from '@/lib/guiones';
 import { MESES, hoyISO, miles, partes } from '@/lib/util';
 import { BellRing, BriefcaseBusiness, CalendarDays, ChartNoAxesColumnIncreasing, Check as Visto, FileText, Fingerprint, Flag, Gift, Hand, Hash, House, IdCard, KeyRound, Landmark, MailCheck, QrCode, ReceiptText, Search, ShieldCheck, Smartphone, UserRound, WifiOff } from 'lucide-react';
+import { marca } from '@/lib/marca';
 
 const { ROSA_CRECE, JULIO } = crearGuiones;
 const TURQUESA = '#2bd4c5', MENTA = '#8af3e8', AMBAR = '#ffc566', ROJO = '#ff8a8f';
@@ -561,7 +562,7 @@ function C4() {
       </E>
       <div className="relative grid gap-[1.6cqw]">
         <E d={0.4}><Grande>Tú solo pagas</Grande></E>
-        <E d={1}><Texto>Declaras con tu Clave SOL en SUNAT. Yanapa nunca te la pide.</Texto></E>
+        <E d={1}><Texto>Declaras con tu Clave SOL en SUNAT. {marca.nombre} nunca te la pide.</Texto></E>
         <E d={2.4} s={0.7}><Pildora color="#4be39a" tinta="#052e16">¡Al día este mes!</Pildora></E>
       </div>
     </Escenario>
