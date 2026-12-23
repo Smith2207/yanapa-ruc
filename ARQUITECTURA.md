@@ -639,3 +639,45 @@ La pantalla lee de seis tablas, y cualquiera mal acotada mezclaría dos negocios
 pruebas con dos empresas sembradas: que la inteligencia de una no nombre ni un producto de
 la otra, que cada una saque sus propias cuentas y no las sumadas, y que un negocio recién
 abierto reciba un aviso en vez de un informe lleno de ceros.
+
+## El panel del sistema, ampliado: la gente y la salud
+
+El panel ya enseñaba los negocios. Faltaban las dos cosas que se preguntan cuando algo
+va mal: **quién está usando esto** y **qué está conectado**.
+
+### Gente
+
+`/admin/gente` lista a las personas con cuenta: cuándo se dieron de alta, cómo entran
+—contraseña, Google, o todavía no entraron—, si tienen la sesión abierta ahora mismo, y
+en qué negocios están con qué rol.
+
+Lo que **no** sale, a propósito: la huella de la contraseña, el identificador de Google y
+los jsonb `negocio`, `negocios` y `tienda`, que traen el negocio entero de cada persona.
+Poder ver todo el sistema no es poder leerle los papeles a nadie. Para saber el tamaño de
+un negocio está su ficha, que enseña cuentas —cuántas ventas, cuántos productos— y no sus
+datos crudos.
+
+Esto se vigila en dos niveles, porque uno solo no basta: hay pruebas que leen el código
+—que el tipo `PersonaDelSistema` no tenga esos campos, que `clave` solo se use como sí/no—
+y además se comprobó sobre el HTML que sirve la página, buscando la forma de un hash y la
+de los jsonb. Lo segundo es lo que de verdad prueba que no se filtra; lo primero es lo que
+avisa el día que alguien lo rompa sin darse cuenta.
+
+### Sistema
+
+`/admin/sistema` dice qué piezas están puestas y **qué se rompe cuando falta cada una**,
+que es lo que hace falta saber cuando algo no anda:
+
+- Firma de sesiones: sin esto nadie puede entrar, aunque la contraseña sea correcta.
+- Correo: sin esto nadie puede confirmar su cuenta ni recuperar su contraseña.
+- Administrador: sin esto este panel queda cerrado para todos.
+
+Enseña **si** una variable está puesta, nunca su valor. Un panel que imprime la cadena de
+conexión convierte una pantalla de administración en una filtración: basta con que alguien
+mire por encima del hombro. Hay una prueba que comprueba que el entorno se lee en un solo
+sitio, dentro de un `hay()` que devuelve un booleano, y otra que ninguna pantalla del panel
+toque `process.env` por su cuenta.
+
+También lleva el estado de la base: migraciones aplicadas, tamaño del corpus, sesiones
+vivas y negocios borrados —que conservan sus filas, porque en un sistema que lleva plata
+borrar de verdad es perder el rastro de lo que pasó—.

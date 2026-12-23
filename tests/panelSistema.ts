@@ -158,6 +158,69 @@ await prueba('El correo que manda no viaja al navegador', async () => {
   igual(malos, [], 'pantallas de cliente que saben quién manda');
 });
 
+/* ---------- que las pantallas nuevas no filtren ---------- */
+
+/* El código sin comentarios: lo que se vigila es lo que se ejecuta. Una explicación que
+ * nombra `clave` haría pasar una prueba que mira el archivo entero. */
+const sinComentarios = (f: string): string =>
+  readFileSync(join(RAIZ, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+
+await prueba('Las consultas nuevas también empiezan por la puerta', () => {
+  const t = sinComentarios('lib/adminServidor.ts');
+  for (const fn of ['genteDelSistema', 'saludDelSistema']) {
+    const i = t.indexOf('export async function ' + fn);
+    cierto(i > 0, 'existe ' + fn);
+    const cuerpo = t.slice(i, i + 400);
+    cierto(/exigirAdmin\(\)/.test(cuerpo), fn + ' no llama a exigirAdmin()');
+  }
+});
+
+await prueba('La lista de gente no devuelve la huella de la contraseña', () => {
+  const t = sinComentarios('lib/adminServidor.ts');
+  const i = t.indexOf('export type PersonaDelSistema');
+  const tipo = t.slice(i, t.indexOf('}', i));
+  for (const prohibido of ['clave', 'google', 'negocio', 'negocios', 'tienda', 'foto']) {
+    cierto(!new RegExp('\\b' + prohibido + '\\s*:').test(tipo), 'PersonaDelSistema expone «' + prohibido + '»');
+  }
+});
+
+await prueba('Y tampoco los trae de la base para nada', () => {
+  const t = sinComentarios('lib/adminServidor.ts');
+  const i = t.indexOf('export async function genteDelSistema');
+  const cuerpo = t.slice(i, t.indexOf('export ', i + 10));
+  // `clave` y `google` sí se consultan, pero solo para decir CÓMO entra, nunca su valor
+  cierto(/u\.clave \? /.test(cuerpo), 'clave debe usarse solo como sí/no');
+  cierto(!/clave: u\.clave/.test(cuerpo), 'la huella de la contraseña sale tal cual');
+  cierto(!/google: u\.google/.test(cuerpo), 'el identificador de Google sale tal cual');
+  for (const blob of ['negocio:', 'negocios:', 'tienda:']) {
+    cierto(!cuerpo.includes(blob + ' true'), 'se consulta el jsonb del negocio: ' + blob);
+  }
+});
+
+await prueba('La salud del sistema dice si una variable está, nunca cuánto vale', () => {
+  const t = sinComentarios('lib/adminServidor.ts');
+  const i = t.indexOf('export async function saludDelSistema');
+  const cuerpo = t.slice(i, t.length);
+  // Lo único que toca el entorno es `hay()`, y devuelve un booleano
+  cierto(/const hay = \(k: string\): boolean/.test(cuerpo), 'hay() debe devolver booleano');
+  const usos = cuerpo.match(/process\.env\[[^\]]+\]/g) ?? [];
+  igual(usos.length, 1, 'el entorno se lee en un solo sitio, dentro de hay(): ' + usos.join(', '));
+});
+
+await prueba('Ninguna pantalla del panel imprime una variable de entorno', async () => {
+  const fs = await import('node:fs');
+  const malas: string[] = [];
+  const mirar = (dir: string): void => {
+    for (const e of fs.readdirSync(join(RAIZ, dir), { withFileTypes: true })) {
+      if (e.name.startsWith('._')) continue;
+      if (e.isDirectory()) mirar(dir + '/' + e.name);
+      else if (e.name.endsWith('.tsx') && /process\.env/.test(sinComentarios(dir + '/' + e.name))) malas.push(dir + '/' + e.name);
+    }
+  };
+  mirar('app/admin');
+  igual(malas, [], 'pantallas que leen el entorno en vez de pedírselo al servidor');
+});
+
 if (guardado === undefined) delete process.env['ADMIN_CORREO'];
 else process.env['ADMIN_CORREO'] = guardado;
 

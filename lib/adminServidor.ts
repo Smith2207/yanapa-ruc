@@ -340,3 +340,113 @@ export async function moverDePlan(empresaId: string, aPlan: string, motivo: stri
 
   return { cerrados: cierra, abiertos: abre };
 }
+
+/* ---------- la gente del sistema ---------- */
+
+export type PersonaDelSistema = {
+  id: string;
+  correo: string;
+  nombre: string;
+  creada: Date;
+  /** Cómo entra: con contraseña, con Google, o las dos. */
+  entraCon: string;
+  quiereAvisos: boolean;
+  /** Sesiones abiertas que todavía no vencen. Es la señal de si sigue entrando. */
+  sesionesVivas: number;
+  empresas: { id: string; nombre: string; rol: string; estado: string }[];
+};
+
+/* Quiénes usan el sistema.
+ *
+ * Lo que NO sale de aquí, a propósito: `clave`, que es solo la huella de la contraseña
+ * y no se enseña ni en forma de huella; el identificador de Google; y los jsonb
+ * `negocio`, `negocios` y `tienda`, que traen el negocio entero de cada persona. Que el
+ * administrador pueda ver todo el sistema no significa que deba leerle los papeles a
+ * nadie: para eso está la ficha de la empresa, con sus cuentas, no sus datos crudos.
+ */
+export async function genteDelSistema({ busca = '', limite = 100 } = {}): Promise<PersonaDelSistema[]> {
+  await exigirAdmin();
+  const q = busca.trim();
+  const ahora = new Date();
+
+  const filas = await prisma.usuario.findMany({
+    where: q === '' ? {} : { OR: [{ correo: { contains: q, mode: 'insensitive' } }, { nombre: { contains: q, mode: 'insensitive' } }] },
+    orderBy: { creada: 'desc' },
+    take: Math.min(limite, 300),
+    select: {
+      id: true, correo: true, nombre: true, creada: true,
+      // Solo si existen, nunca su contenido
+      clave: true, google: true, avisar: true,
+      sesiones: { where: { vence: { gt: ahora } }, select: { huella: true } },
+      membresias: {
+        select: { rol: true, estado: true, empresa: { select: { id: true, nombre: true, borradoEl: true } } }
+      }
+    }
+  });
+
+  return filas.map((u) => ({
+    id: String(u.id),
+    correo: u.correo,
+    nombre: u.nombre,
+    creada: u.creada,
+    entraCon: [u.clave ? 'contraseña' : null, u.google ? 'Google' : null].filter(Boolean).join(' y ') || 'todavía no entró',
+    quiereAvisos: u.avisar,
+    sesionesVivas: u.sesiones.length,
+    empresas: u.membresias
+      .filter((m) => m.empresa.borradoEl === null)
+      .map((m) => ({ id: String(m.empresa.id), nombre: m.empresa.nombre, rol: m.rol, estado: m.estado }))
+  }));
+}
+
+/* ---------- la salud del sistema ---------- */
+
+export type Salud = {
+  /** Cada pieza: si está, y qué pasa si no. */
+  piezas: { nombre: string; listo: boolean; dice: string }[];
+  migraciones: { cuantas: number; ultima: string };
+  corpus: { documentos: number; fragmentos: number };
+  sesionesVivas: number;
+  empresasBorradas: number;
+};
+
+/* Qué está conectado y qué no.
+ *
+ * Enseña SI una variable está puesta, nunca su valor: un panel que imprime la cadena de
+ * conexión convierte una pantalla de administración en una filtración. Y dice qué se
+ * rompe cuando falta cada una, que es lo que de verdad hace falta saber a las dos de la
+ * mañana. */
+export async function saludDelSistema(): Promise<Salud> {
+  await exigirAdmin();
+  const hay = (k: string): boolean => (process.env[k] ?? '').trim() !== '';
+
+  const piezas = [
+    { nombre: 'Base de datos', listo: hay('DATABASE_URL'), dice: 'Sin esto no arranca nada.' },
+    { nombre: 'Firma de sesiones', listo: hay('CRON_SECRET'), dice: 'Sin esto nadie puede entrar, aunque la contraseña sea correcta.' },
+    {
+      nombre: 'Correo',
+      listo: hay('CORREO_SMTP') || (hay('GMAIL_USER') && hay('GMAIL_APP_PASSWORD')),
+      dice: 'Sin esto nadie puede confirmar su cuenta ni recuperar su contraseña.'
+    },
+    { nombre: 'Administrador', listo: hay('ADMIN_CORREO'), dice: 'Sin esto este panel queda cerrado para todos.' },
+    { nombre: 'Entrar con Google', listo: hay('NEXT_PUBLIC_GOOGLE_CLIENT_ID'), dice: 'Opcional: sin esto solo se entra con contraseña.' },
+    { nombre: 'Modelo de lenguaje', listo: hay('IA_PROVEEDOR') && hay('IA_API_KEY'), dice: 'Opcional, y hoy no hay ninguno: el asistente responde solo con documentos citados.' },
+    { nombre: 'Embeddings', listo: hay('EMBEDDINGS_MODELO'), dice: 'Opcional: sin esto el asistente busca por palabras clave.' }
+  ];
+
+  const ahora = new Date();
+  const [migs, documentos, fragmentos, sesiones, borradas] = await Promise.all([
+    prisma.$queryRaw<{ nombre: string }[]>`SELECT nombre FROM migraciones ORDER BY nombre DESC`.catch(() => []),
+    prisma.documentoSunat.count().catch(() => 0),
+    prisma.fragmentoSunat.count().catch(() => 0),
+    prisma.sesion.count({ where: { vence: { gt: ahora } } }),
+    prisma.empresa.count({ where: { borradoEl: { not: null } } })
+  ]);
+
+  return {
+    piezas,
+    migraciones: { cuantas: migs.length, ultima: migs[0]?.nombre ?? '(ninguna)' },
+    corpus: { documentos, fragmentos },
+    sesionesVivas: sesiones,
+    empresasBorradas: borradas
+  };
+}
