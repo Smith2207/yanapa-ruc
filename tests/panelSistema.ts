@@ -221,6 +221,40 @@ await prueba('Ninguna pantalla del panel imprime una variable de entorno', async
   igual(malas, [], 'pantallas que leen el entorno en vez de pedírselo al servidor');
 });
 
+/* Lo que se cambia desde el panel se puede rastrear.
+ *
+ * La tabla `auditoria` llevaba desde el principio en el esquema sin que nadie
+ * escribiera en ella: cambiar el precio de un plan, que lo ve cualquiera que entre a
+ * /planes, no dejaba ni una línea. Esto evita que vuelva a pasar con lo próximo que se
+ * añada: si una función del panel toca la base, o anota o escribe el cambio de
+ * suscripción, pero algo tiene que quedar.
+ */
+await prueba('Lo que el panel cambia en la base deja rastro', () => {
+  const t = sinComentarios('lib/adminServidor.ts');
+  /* Se corta por `export`, y además por las funciones sueltas, para que un ayudante sin
+   * exportar no se cuele en el trozo de la de arriba y le preste su rastro. */
+  const trozos = t.split(/\n(?:export )?(?:async )?function /).slice(1);
+  const sinRastro: string[] = [];
+  for (const z of trozos) {
+    const nombre = z.slice(0, z.indexOf('('));
+    if (nombre === 'anotar') continue; // es el que anota
+    const muta = /prisma\.\w+\.(update|create|delete|updateMany|deleteMany|upsert)/.test(z);
+    if (!muta) continue;
+    if (!/anotar\(/.test(z) && !/cambioSuscripcion\.create/.test(z)) sinRastro.push(nombre);
+  }
+  igual(sinRastro, [], 'funciones del panel que cambian la base sin dejar rastro');
+});
+
+/* Un apunte que no se pudo escribir no puede tumbar lo que el administrador estaba
+ * haciendo: el cambio ya ocurrió, y reventarle la pantalla encima sería peor. */
+await prueba('No poder anotar nunca rompe la operación', () => {
+  const t = sinComentarios('lib/adminServidor.ts');
+  const i = t.indexOf('async function anotar');
+  cierto(i > 0, 'existe el que anota');
+  const cuerpo = t.slice(i, t.indexOf('\n}', i));
+  cierto(/try\s*\{/.test(cuerpo) && /\}\s*catch/.test(cuerpo), 'anotar() debe tragarse su propio fallo');
+});
+
 if (guardado === undefined) delete process.env['ADMIN_CORREO'];
 else process.env['ADMIN_CORREO'] = guardado;
 

@@ -42,34 +42,52 @@ export default async function Negocios({ searchParams }: { searchParams: Promise
           {busca ? `Ningún negocio calza con «${busca}».` : 'Todavía no hay ningún negocio.'}
         </p>
       ) : (
-        <ul className="space-y-2">
-          {lista.map((e) => (
-            <li key={e.id}>
-              <Link
-                href={`/admin/empresas/${e.id}`}
-                className="block rounded-xl border border-line bg-surface p-4 no-underline hover:border-borde"
-              >
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <span className="min-w-0 font-medium">{e.nombre}</span>
-                  <span className="text-xs text-ink-2">/{e.slug}</span>
-                  {e.planId && (
-                    <span className="ml-auto rounded-full bg-surface-2 px-2 py-0.5 text-xs whitespace-nowrap">
-                      {e.planId}
-                      {e.estado && e.estado !== 'ACTIVA' && <span className="text-warn"> · {e.estado.toLowerCase()}</span>}
-                    </span>
-                  )}
-                  {!e.planId && <span className="ml-auto text-xs text-warn whitespace-nowrap">sin plan</span>}
-                </div>
-                <p className="mt-1.5 text-xs text-ink-2">
-                  {numero(e.ventas)} {e.ventas === 1 ? 'venta' : 'ventas'} · {numero(e.productos)}{' '}
-                  {e.productos === 1 ? 'producto' : 'productos'} · {numero(e.personas)}{' '}
-                  {e.personas === 1 ? 'persona' : 'personas'} · alta {fecha(e.creada)}
-                  {e.ultimaVenta ? ` · última venta ${fecha(e.ultimaVenta)}` : ' · sin ventas todavía'}
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        /* Tabla y no tarjetas: en una consola lo que se hace es comparar filas —quién
+         * vende, quién no, quién paga más— y para comparar hacen falta columnas. */
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          <table className="w-full min-w-[48rem] text-sm">
+            <thead className="bg-surface-2 text-left text-xs text-ink-2">
+              <tr>
+                <th scope="col" className="px-4 py-2.5 font-medium">Negocio</th>
+                <th scope="col" className="px-4 py-2.5 font-medium">Plan</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">Ventas</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">Productos</th>
+                <th scope="col" className="px-4 py-2.5 text-right font-medium">Personas</th>
+                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">Última venta</th>
+                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">Alta</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {lista.map((e) => (
+                <tr key={e.id} className="hover:bg-surface-2">
+                  <td className="px-4 py-2.5">
+                    <Link href={`/admin/empresas/${e.id}`} className="font-medium no-underline underline-offset-2 hover:underline">
+                      {e.nombre}
+                    </Link>
+                    <span className="block text-xs text-ink-2">/{e.slug}</span>
+                  </td>
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    {e.planId ? (
+                      <>
+                        {e.planId}
+                        {e.estado && e.estado !== 'ACTIVA' && <span className="block text-xs text-warn">{e.estado.toLowerCase()}</span>}
+                      </>
+                    ) : (
+                      <span className="text-warn">sin plan</span>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{numero(e.ventas)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{numero(e.productos)}</td>
+                  <td className="px-4 py-2.5 text-right tabular-nums">{numero(e.personas)}</td>
+                  <td className="px-4 py-2.5 text-xs whitespace-nowrap text-ink-2">
+                    {e.ultimaVenta ? fecha(e.ultimaVenta) : 'nunca'}
+                  </td>
+                  <td className="px-4 py-2.5 text-xs whitespace-nowrap text-ink-2">{fecha(e.creada)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

@@ -11,16 +11,22 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  Activity, BookOpenCheck, Boxes, Building2, CreditCard, FileText, Gauge, LayoutDashboard,
+  Activity, BookOpenCheck, Boxes, Building2, CreditCard, FileText, Gauge, History, LayoutDashboard,
   MessageCircleQuestion, Package, Receipt, ShoppingCart, Store, TrendingUp, Users, Wallet
 } from 'lucide-react';
 
 const ICONOS = {
-  Activity, BookOpenCheck, Boxes, Building2, CreditCard, FileText, Gauge, LayoutDashboard,
+  Activity, BookOpenCheck, Boxes, Building2, CreditCard, FileText, Gauge, History, LayoutDashboard,
   MessageCircleQuestion, Package, Receipt, ShoppingCart, Store, TrendingUp, Users, Wallet
 } as const;
 
-export type EntradaMenu = { href: string; titulo: string; icono: keyof typeof ICONOS };
+export type EntradaMenu = {
+  href: string;
+  titulo: string;
+  icono: keyof typeof ICONOS;
+  /** Cuántos hay, para verlo sin entrar. Opcional: el panel del negocio no lleva. */
+  cuenta?: number;
+};
 
 /* Cuál está abierta.
  *
@@ -51,6 +57,11 @@ export default function MenuPanel({ entradas, raiz, etiqueta }: { entradas: read
               >
                 <Icono aria-hidden="true" className="size-4 shrink-0" strokeWidth={aqui ? 2 : 1.75} />
                 <span className="whitespace-nowrap">{e.titulo}</span>
+                {e.cuenta !== undefined && (
+                  <span className="ml-auto hidden rounded-full bg-surface-2 px-1.5 text-xs tabular-nums text-ink-2 lg:inline">
+                    {e.cuenta}
+                  </span>
+                )}
               </Link>
             </li>
           );

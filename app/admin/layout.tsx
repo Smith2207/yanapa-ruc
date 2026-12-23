@@ -12,7 +12,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import MenuPanel, { type EntradaMenu } from '@/components/MenuPanel';
-import { adminActual } from '@/lib/adminServidor';
+import { adminActual, contadoresDelPanel } from '@/lib/adminServidor';
 import { marca } from '@/lib/marca';
 
 export const dynamic = 'force-dynamic';
@@ -32,11 +32,18 @@ const SECCIONES: EntradaMenu[] = [
   { href: '/admin/gente', titulo: 'Gente', icono: 'Users' },
   { href: '/admin/planes', titulo: 'Planes', icono: 'CreditCard' },
   { href: '/admin/documentos', titulo: 'Documentos', icono: 'BookOpenCheck' },
+  { href: '/admin/movimientos', titulo: 'Movimientos', icono: 'History' },
   { href: '/admin/sistema', titulo: 'Sistema', icono: 'Activity' }
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!(await adminActual())) notFound();
+  const cuantos = await contadoresDelPanel();
+  const secciones = SECCIONES.map((e) =>
+    e.href === '/admin/empresas' ? { ...e, cuenta: cuantos.empresas }
+    : e.href === '/admin/gente' ? { ...e, cuenta: cuantos.gente }
+    : e
+  );
 
   return (
     /* La misma estructura que el panel del negocio: barra lateral en pantalla ancha, tira
@@ -57,7 +64,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </Link>
         </div>
 
-        <MenuPanel entradas={SECCIONES} raiz="/admin" etiqueta="Secciones del sistema" />
+        <MenuPanel entradas={secciones} raiz="/admin" etiqueta="Secciones del sistema" />
       </aside>
 
       <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>

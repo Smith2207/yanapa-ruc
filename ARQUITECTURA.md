@@ -681,3 +681,38 @@ toque `process.env` por su cuenta.
 También lleva el estado de la base: migraciones aplicadas, tamaño del corpus, sesiones
 vivas y negocios borrados —que conservan sus filas, porque en un sistema que lleva plata
 borrar de verdad es perder el rastro de lo que pasó—.
+
+## El rastro de lo que se cambia desde el panel
+
+`auditoria` llevaba desde el primer esquema sin que nadie escribiera en ella. Cambiar el
+precio de un plan —que lo ve cualquiera que entre a `/planes`— no dejaba ni una línea, así
+que si mañana un precio estaba mal no había forma de saber quién lo puso ni qué había
+antes.
+
+Ahora `guardarPrecio` y `activarPlan` llaman a `anotar()`, que guarda quién, cuándo, el
+antes y el después. `anotar()` **nunca hace fallar la operación**: si no se puede escribir
+el apunte, el cambio ya ocurrió y deshacerlo por eso sería peor; se pierde el rastro de esa
+vez y se le deja la pantalla en pie a quien estaba trabajando.
+
+`/admin/movimientos` junta dos fuentes, porque así quedó escrito: los cambios de plan de una
+empresa viven en `cambios_suscripcion` desde que se construyó esa pantalla, y lo demás en
+`auditoria`. La pantalla dice en voz alta lo que **no** cubre —lo que cada negocio hace en
+el suyo—, porque un historial que parece de todo el sistema y no lo es hace que alguien
+busque ahí algo que nunca va a aparecer.
+
+Un apunte no se borra ni se corrige. Si algo se hizo mal, lo que queda es el apunte de
+haberlo deshecho; se ven los dos.
+
+Dos pruebas lo sostienen: una recorre `adminServidor.ts` y exige que toda función que toque
+la base o anote o escriba el cambio de suscripción, y otra que `anotar()` conserve su
+`try/catch`.
+
+## Los dos paneles comparten menú
+
+`components/MenuPanel.tsx` lo usan el panel del negocio y el del sistema. Marca la sección
+abierta por prefijo, para que la ficha de un negocio siga marcando «Negocios»; la raíz solo
+se marca si es exactamente ella, o sería la única entrada siempre encendida.
+
+Los iconos se indexan por nombre, así que un icono que falte compila igual y revienta al
+pintar —pasó con el de Finanzas al unificar los menús—. Hay una prueba que compara los
+iconos que los menús piden contra los que la tabla tiene.

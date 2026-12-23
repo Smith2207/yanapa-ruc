@@ -269,8 +269,37 @@ export async function planesParaEditar(): Promise<PlanVivo[]> {
 }
 
 /** Cambiar el precio o el nombre de un plan, sin desplegar. No toca sus módulos. */
+/* ---------- dejar rastro ---------- */
+
+/* Anota un cambio del panel en `auditoria`.
+ *
+ * La tabla existía desde el principio y no la escribía nadie: cambiar el precio de un
+ * plan —que lo ve todo el que entra a /planes— no dejaba ni una línea. Si mañana un
+ * precio está mal, sin esto no hay forma de saber quién lo puso ni qué había antes.
+ *
+ * Nunca hace fallar la operación. Si no se puede anotar, el cambio ya ocurrió y
+ * deshacerlo por no haber podido escribir el apunte sería peor; se pierde el rastro de
+ * esa vez, que es malo, pero no se le rompe la pantalla a quien estaba trabajando.
+ */
+async function anotar(
+  usuarioId: bigint,
+  accion: string,
+  entidad: string,
+  entidadId: string,
+  antes: unknown,
+  despues: unknown
+): Promise<void> {
+  try {
+    await prisma.auditoria.create({
+      data: { usuarioId, accion, entidad, entidadId, antes: antes as never, despues: despues as never }
+    });
+  } catch {
+    // a propósito: ver arriba
+  }
+}
+
 export async function guardarPrecio(id: string, precioMensual: number, nombre: string, descripcion: string): Promise<void> {
-  await exigirAdmin();
+  const yo = await exigirAdmin();
   if (!Number.isFinite(precioMensual) || precioMensual < 0) {
     throw new CambioInvalido('precio', 'El precio no puede ser negativo.');
   }
@@ -279,23 +308,26 @@ export async function guardarPrecio(id: string, precioMensual: number, nombre: s
      * sobra en el precio lo vería todo el mundo en la página de planes. */
     throw new CambioInvalido('precio', 'Ese precio parece un error: revísalo.');
   }
-  const existe = await prisma.plan.findUnique({ where: { id }, select: { id: true } });
-  if (!existe) throw new CambioInvalido('plan', 'Ese plan no existe.');
-
-  await prisma.plan.update({
+  const antes = await prisma.plan.findUnique({
     where: { id },
-    data: { precioMensual, nombre: nombre.trim().slice(0, 80), descripcion: descripcion.trim().slice(0, 300) }
+    select: { id: true, precioMensual: true, nombre: true, descripcion: true }
   });
+  if (!antes) throw new CambioInvalido('plan', 'Ese plan no existe.');
+
+  const despues = { precioMensual, nombre: nombre.trim().slice(0, 80), descripcion: descripcion.trim().slice(0, 300) };
+  await prisma.plan.update({ where: { id }, data: despues });
+  await anotar(yo.id, 'precio', 'plan', id, { precioMensual: Number(antes.precioMensual), nombre: antes.nombre, descripcion: antes.descripcion }, despues);
   // Si no se olvida la caché, la página de planes seguiría enseñando el precio viejo
   olvidarPlanes();
 }
 
 /** Abrir o cerrar un plan a nuevas altas. No toca a quien ya lo tiene. */
 export async function activarPlan(id: string, activo: boolean): Promise<void> {
-  await exigirAdmin();
-  const existe = await prisma.plan.findUnique({ where: { id }, select: { id: true } });
-  if (!existe) throw new CambioInvalido('plan', 'Ese plan no existe.');
+  const yo = await exigirAdmin();
+  const antes = await prisma.plan.findUnique({ where: { id }, select: { activo: true } });
+  if (!antes) throw new CambioInvalido('plan', 'Ese plan no existe.');
   await prisma.plan.update({ where: { id }, data: { activo } });
+  await anotar(yo.id, activo ? 'abrir' : 'cerrar', 'plan', id, { activo: antes.activo }, { activo });
   olvidarPlanes();
 }
 
@@ -449,4 +481,117 @@ export async function saludDelSistema(): Promise<Salud> {
     sesionesVivas: sesiones,
     empresasBorradas: borradas
   };
+}
+
+/* ---------- qué se ha tocado ---------- */
+
+export type Movimiento = {
+  cuando: Date;
+  quien: string;
+  /** Qué se hizo, en palabras. */
+  que: string;
+  /** Sobre qué. */
+  sobre: string;
+  /** El antes y el después, cuando se sabe. */
+  detalle: string;
+  /** A dónde ir a verlo, si hay dónde. */
+  href?: string;
+};
+
+const soles = (n: number): string => 'S/ ' + n.toFixed(2);
+
+/* El historial del panel: quién cambió qué y cuándo.
+ *
+ * Sale de dos sitios, porque así quedó escrito: los cambios de plan de una empresa viven
+ * en `cambios_suscripcion` desde que se construyó esa pantalla, y lo demás se anota en
+ * `auditoria`. Se juntan aquí y se ordenan por fecha.
+ *
+ * Lo que NO cubre, y la pantalla lo dice: esto son los cambios hechos DESDE EL PANEL.
+ * Lo que cada negocio hace en el suyo —vender, comprar, mover inventario— no está aquí,
+ * y hacerlo parecer un registro de todo el sistema sería mentir sobre su alcance.
+ */
+export async function movimientosDelPanel(limite = 60): Promise<Movimiento[]> {
+  await exigirAdmin();
+
+  const [planes, apuntes, nombresPlan] = await Promise.all([
+    prisma.cambioSuscripcion.findMany({
+      orderBy: { cuando: 'desc' },
+      take: limite,
+      select: {
+        cuando: true, dePlan: true, aPlan: true, motivo: true, cerrados: true, abiertos: true,
+        empresa: { select: { id: true, nombre: true } },
+        porUsuario: { select: { correo: true, nombre: true } }
+      }
+    }),
+    prisma.auditoria.findMany({
+      orderBy: { cuando: 'desc' },
+      take: limite,
+      select: { cuando: true, accion: true, entidad: true, entidadId: true, antes: true, despues: true, usuario: { select: { correo: true, nombre: true } } }
+    }),
+    prisma.plan.findMany({ select: { id: true, nombre: true } })
+  ]);
+
+  const nombreDe = new Map(nombresPlan.map((p) => [p.id, p.nombre]));
+  const quienDe = (u: { correo: string; nombre: string } | null): string => (u ? u.nombre || u.correo : 'alguien que ya no está');
+
+  const deSuscripciones: Movimiento[] = planes.map((c) => {
+    const cambios = [
+      c.cerrados.length ? `se cerraron ${c.cerrados.length}` : null,
+      c.abiertos.length ? `se abrieron ${c.abiertos.length}` : null
+    ].filter(Boolean).join(' y ');
+    return {
+      cuando: c.cuando,
+      quien: quienDe(c.porUsuario),
+      que: 'Cambió de plan',
+      sobre: c.empresa.nombre,
+      detalle:
+        `${nombreDe.get(c.dePlan) ?? c.dePlan} → ${nombreDe.get(c.aPlan) ?? c.aPlan}` +
+        (cambios ? ` · ${cambios} módulos` : '') +
+        (c.motivo ? ` · «${c.motivo}»` : ''),
+      href: `/admin/empresas/${c.empresa.id}`
+    };
+  });
+
+  const deAuditoria: Movimiento[] = apuntes.map((a) => {
+    const antes = (a.antes ?? {}) as Record<string, unknown>;
+    const despues = (a.despues ?? {}) as Record<string, unknown>;
+    let que = a.accion;
+    let detalle = '';
+    if (a.accion === 'precio') {
+      que = 'Cambió el precio';
+      const de = Number(antes['precioMensual'] ?? 0);
+      const a2 = Number(despues['precioMensual'] ?? 0);
+      detalle = de === a2 ? 'el precio no cambió' : `${soles(de)} → ${soles(a2)}`;
+      if (antes['nombre'] !== despues['nombre']) detalle += ` · se llama «${String(despues['nombre'] ?? '')}»`;
+    } else if (a.accion === 'abrir' || a.accion === 'cerrar') {
+      que = a.accion === 'abrir' ? 'Puso un plan a la venta' : 'Quitó un plan de la venta';
+      detalle = a.accion === 'abrir' ? 'ahora se puede contratar' : 'quien ya lo tiene se queda con él';
+    }
+    return {
+      cuando: a.cuando,
+      quien: quienDe(a.usuario),
+      que,
+      sobre: nombreDe.get(a.entidadId) ?? `${a.entidad} ${a.entidadId}`,
+      detalle,
+      href: a.entidad === 'plan' ? '/admin/planes' : undefined
+    };
+  });
+
+  return [...deSuscripciones, ...deAuditoria]
+    .sort((x, y) => y.cuando.getTime() - x.cuando.getTime())
+    .slice(0, limite);
+}
+
+/* Cuántos hay de cada cosa, para la barra lateral.
+ *
+ * Dos cuentas y nada más: esto corre en cada pantalla del panel, así que lo que cueste
+ * aquí lo paga todo el panel. Nada de sumas por empresa ni nada que crezca con los datos.
+ */
+export async function contadoresDelPanel(): Promise<{ empresas: number; gente: number }> {
+  await exigirAdmin();
+  const [empresas, gente] = await Promise.all([
+    prisma.empresa.count({ where: { borradoEl: null } }),
+    prisma.usuario.count()
+  ]);
+  return { empresas, gente };
 }

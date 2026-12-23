@@ -51,42 +51,57 @@ export default async function Gente({ searchParams }: { searchParams: Promise<{ 
           {busca ? `Nadie calza con «${busca}».` : 'Todavía no hay ninguna cuenta.'}
         </p>
       ) : (
-        <ul className="space-y-2">
-          {lista.map((p) => (
-            <li key={p.id} className="rounded-xl border border-line bg-surface p-4">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="min-w-0 font-medium">{p.nombre || 'Sin nombre'}</span>
-                <span className="min-w-0 truncate text-xs text-ink-2">{p.correo}</span>
-                {p.sesionesVivas > 0 && (
-                  <span className="ml-auto rounded-full bg-ok-soft px-2 py-0.5 text-xs whitespace-nowrap text-ok">
-                    dentro ahora
-                  </span>
-                )}
-              </div>
-              <p className="mt-1.5 text-xs text-ink-2">
-                alta {fecha(p.creada)} · entra con {p.entraCon}
-                {p.quiereAvisos ? ' · quiere avisos' : ''}
-              </p>
-              {p.empresas.length === 0 ? (
-                <p className="mt-2 text-xs text-warn">Sin ningún negocio todavía.</p>
-              ) : (
-                <ul className="mt-2 flex flex-wrap gap-1.5">
-                  {p.empresas.map((e) => (
-                    <li key={e.id}>
-                      <Link
-                        href={`/admin/empresas/${e.id}`}
-                        className="inline-block rounded-full bg-surface-2 px-2.5 py-0.5 text-xs no-underline hover:bg-line"
-                      >
-                        {e.nombre} <span className="text-ink-2">· {e.rol.toLowerCase().replace('_', ' ')}</span>
-                        {e.estado !== 'ACTIVA' && <span className="text-warn"> · {e.estado.toLowerCase()}</span>}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
+        <div className="overflow-x-auto rounded-xl border border-line bg-surface">
+          <table className="w-full min-w-[46rem] text-sm">
+            <thead className="bg-surface-2 text-left text-xs text-ink-2">
+              <tr>
+                <th scope="col" className="px-4 py-2.5 font-medium">Persona</th>
+                <th scope="col" className="px-4 py-2.5 font-medium">Negocios</th>
+                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">Entra con</th>
+                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">Alta</th>
+                <th scope="col" className="px-4 py-2.5 font-medium whitespace-nowrap">Ahora</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {lista.map((p) => (
+                <tr key={p.id} className="hover:bg-surface-2">
+                  <td className="px-4 py-2.5">
+                    <span className="block font-medium">{p.nombre || 'Sin nombre'}</span>
+                    <span className="block text-xs text-ink-2">{p.correo}</span>
+                  </td>
+                  <td className="px-4 py-2.5">
+                    {p.empresas.length === 0 ? (
+                      <span className="text-xs text-warn">sin ninguno</span>
+                    ) : (
+                      <ul className="flex flex-wrap gap-1">
+                        {p.empresas.map((e) => (
+                          <li key={e.id}>
+                            <Link
+                              href={`/admin/empresas/${e.id}`}
+                              className="inline-block rounded-full bg-surface-2 px-2 py-0.5 text-xs no-underline hover:bg-line"
+                            >
+                              {e.nombre} <span className="text-ink-2">· {e.rol.toLowerCase().replace('_', ' ')}</span>
+                              {e.estado !== 'ACTIVA' && <span className="text-warn"> · {e.estado.toLowerCase()}</span>}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </td>
+                  <td className="px-4 py-2.5 text-xs whitespace-nowrap text-ink-2">{p.entraCon}</td>
+                  <td className="px-4 py-2.5 text-xs whitespace-nowrap text-ink-2">{fecha(p.creada)}</td>
+                  <td className="px-4 py-2.5 whitespace-nowrap">
+                    {p.sesionesVivas > 0 ? (
+                      <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs text-ok">dentro</span>
+                    ) : (
+                      <span className="text-xs text-ink-2">—</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
