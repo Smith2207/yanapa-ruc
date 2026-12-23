@@ -1749,6 +1749,24 @@ prueba('Un host desconocido entra a la plataforma, no a una página que no exist
   cierto(!destino || existe, 'el proxy reescribe a tienda/_dominio, que no está construida');
 });
 
+/* Un icono que el menú no conoce tumba la pantalla entera.
+ *
+ * Al unificar los dos menús se quedó fuera `Wallet`, que usa Finanzas: el componente
+ * salía `undefined` y React revienta al pintarlo. Compila igual, porque la tabla se
+ * indexa por nombre. Esto lo caza antes. */
+prueba('Todo icono que pide un menú existe en la tabla del menú', () => {
+  const tabla = leerTexto('components/MenuPanel.tsx');
+  const dentro = (tabla.match(/^const ICONOS = \{([\s\S]*?)\} as const;/m) || ['', ''])[1];
+  const tiene = new Set((dentro.match(/[A-Z][A-Za-z0-9]+/g) || []));
+  const pedidos = new Set();
+  for (const f of ['lib/navegacion.ts', 'app/admin/layout.tsx']) {
+    for (const m of leerTexto(f).matchAll(/icono: '([A-Za-z0-9]+)'/g)) pedidos.add(m[1]);
+  }
+  cierto(pedidos.size > 0, 'se encontraron iconos que comprobar');
+  const faltan = [...pedidos].filter((x) => !tiene.has(x));
+  igual(faltan, [], 'iconos que un menú pide y MenuPanel no tiene');
+});
+
 console.log('\nEl sistema · vender, productos, libros y contador');
 
 const Ingresos = require('../lib/ingresos.js'), IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');

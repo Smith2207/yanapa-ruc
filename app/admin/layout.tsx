@@ -11,7 +11,7 @@
  */
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { Activity, BookOpenCheck, Building2, CreditCard, Gauge, Users } from 'lucide-react';
+import MenuPanel, { type EntradaMenu } from '@/components/MenuPanel';
 import { adminActual } from '@/lib/adminServidor';
 import { marca } from '@/lib/marca';
 
@@ -26,41 +26,41 @@ export const metadata = {
   robots: { index: false, follow: false }
 };
 
-const SECCIONES = [
-  { href: '/admin', titulo: 'Resumen', Icono: Gauge },
-  { href: '/admin/empresas', titulo: 'Negocios', Icono: Building2 },
-  { href: '/admin/gente', titulo: 'Gente', Icono: Users },
-  { href: '/admin/planes', titulo: 'Planes', Icono: CreditCard },
-  { href: '/admin/documentos', titulo: 'Documentos', Icono: BookOpenCheck },
-  { href: '/admin/sistema', titulo: 'Sistema', Icono: Activity }
+const SECCIONES: EntradaMenu[] = [
+  { href: '/admin', titulo: 'Resumen', icono: 'Gauge' },
+  { href: '/admin/empresas', titulo: 'Negocios', icono: 'Building2' },
+  { href: '/admin/gente', titulo: 'Gente', icono: 'Users' },
+  { href: '/admin/planes', titulo: 'Planes', icono: 'CreditCard' },
+  { href: '/admin/documentos', titulo: 'Documentos', icono: 'BookOpenCheck' },
+  { href: '/admin/sistema', titulo: 'Sistema', icono: 'Activity' }
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   if (!(await adminActual())) notFound();
 
   return (
-    <div className="min-h-dvh bg-bg text-ink">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-          <p className="font-[family-name:var(--font-manrope)] text-sm font-semibold">Panel del sistema</p>
-          <nav aria-label="Secciones" className="order-3 -mx-1 flex w-full gap-1 overflow-x-auto text-sm sm:order-none sm:mx-0 sm:w-auto">
-            {SECCIONES.map(({ href, titulo, Icono }) => (
-              <Link
-                key={href}
-                href={href}
-                className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1 text-ink-2 no-underline hover:bg-surface-2 hover:text-ink"
-              >
-                <Icono aria-hidden="true" className="size-4" strokeWidth={1.75} />
-                <span className="whitespace-nowrap">{titulo}</span>
-              </Link>
-            ))}
-          </nav>
-          <Link href="/app" className="ml-auto shrink-0 text-xs text-ink-2 no-underline underline-offset-2 hover:underline">
+    /* La misma estructura que el panel del negocio: barra lateral en pantalla ancha, tira
+     * que se desliza en el celular. Eran dos paneles del mismo producto con dos formas
+     * distintas, y el del sistema desperdiciaba media pantalla en un monitor. */
+    <div className="min-h-dvh bg-bg text-ink lg:grid lg:grid-cols-[15rem_1fr]">
+      <aside className="border-b border-line bg-surface lg:min-h-dvh lg:border-r lg:border-b-0">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 lg:block lg:py-5">
+          <div className="min-w-0">
+            <p className="truncate font-[family-name:var(--font-manrope)] text-sm font-semibold">Panel del sistema</p>
+            <p className="truncate text-xs text-ink-2">toda la plataforma</p>
+          </div>
+          <Link
+            href="/app"
+            className="shrink-0 rounded-lg px-2 py-1 text-xs text-ink-2 no-underline underline-offset-2 hover:underline lg:mt-3 lg:inline-block"
+          >
             Volver a {marca.nombre}
           </Link>
         </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+
+        <MenuPanel entradas={SECCIONES} raiz="/admin" etiqueta="Secciones del sistema" />
+      </aside>
+
+      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
     </div>
   );
 }

@@ -6,8 +6,8 @@
  */
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { Boxes, FileText, LayoutDashboard, MessageCircleQuestion, Package, Receipt, ShoppingCart, Store, Users, Wallet, TrendingUp } from 'lucide-react';
 import { contexto } from '@/lib/empresa';
+import MenuPanel, { type EntradaMenu } from '@/components/MenuPanel';
 import { adminActual } from '@/lib/adminServidor';
 import { cerradoPorPlan, menuDe } from '@/lib/navegacion';
 import { marca } from '@/lib/marca';
@@ -15,7 +15,6 @@ import { ROL, nombrar } from '@/lib/etiquetas';
 
 export const dynamic = 'force-dynamic';
 
-const ICONOS = { LayoutDashboard, Receipt, Package, ShoppingCart, Users, Boxes, Wallet, FileText, Store, MessageCircleQuestion, TrendingUp } as const;
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const ctx = await contexto();
@@ -43,23 +42,9 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </Link>
         </div>
 
-        <nav aria-label="Secciones del panel" className="px-2 pb-3 lg:pb-6">
-          <ul className="flex gap-1 overflow-x-auto lg:block lg:space-y-0.5 lg:overflow-visible">
-            {menu.map((e) => {
-              const Icono = ICONOS[e.icono as keyof typeof ICONOS];
-              return (
-                <li key={e.href} className="shrink-0">
-                  <Link
-                    href={e.href}
-                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink"
-                  >
-                    <Icono aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
-                    <span className="whitespace-nowrap">{e.titulo}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <div>
+          {/* El mismo menú que el panel del sistema, para que marque en qué sección estás */}
+          <MenuPanel entradas={menu.map((e) => ({ href: e.href, titulo: e.titulo, icono: e.icono as EntradaMenu['icono'] }))} raiz="/app" etiqueta="Secciones del panel" />
 
           {cerrado.length > 0 && (
             <div className="mt-4 hidden border-t border-line px-3 pt-3 lg:block">
@@ -71,7 +56,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               </Link>
             </div>
           )}
-        </nav>
+        </div>
       </aside>
 
       <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
