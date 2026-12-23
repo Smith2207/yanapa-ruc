@@ -9,7 +9,7 @@ import Copia from '@/lib/copia';
 import { Boton } from './ui';
 
 export const COMP = { boleta: 'Boleta', ticket: 'Ticket', factura: 'Factura', ninguno: 'Sin comprobante' };
-export const CAMPO = 'min-h-12 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:border-brand';
+export const CAMPO = 'min-h-12 w-full min-w-0 rounded-xl border-2 border-line bg-surface px-3 font-semibold outline-none focus:border-brand';
 export const dosCifras = (n) => Math.round(n * 100) / 100;
 // Con céntimos siempre van dos cifras: S/ 1 850,50
 export const exacto = (n) => { const t = Y.miles(dosCifras(n)); return 'S/ ' + (/,\d$/.test(t) ? t + '0' : t); };
@@ -35,7 +35,7 @@ export function elegidas(cuentas, tipo, mes, soloDeuda) {
 
 export function Anotaciones({ lista, vacio, onSaldar, onEditar, onQuitar, onVer, detalle }) {
   const [abierta, setAbierta] = useState(null); // tocar un renglón muestra qué se puede hacer con él
-  if (!lista.length) return <p className="rounded-2xl bg-surface-2 px-4 py-8 text-center text-ink-2">{vacio}</p>;
+  if (!lista.length) return <p className="rounded-xl bg-surface-2 px-4 py-8 text-center text-ink-2">{vacio}</p>;
   return (
     <ul className="grid divide-y divide-line">
       {lista.map((e) => {
@@ -43,7 +43,7 @@ export function Anotaciones({ lista, vacio, onSaldar, onEditar, onQuitar, onVer,
         return (
           <li key={e.id} className="grid py-1">
             <button type="button" onClick={() => (e.doc ? onVer(e) : setAbierta(suya ? null : e.id))} aria-expanded={e.doc ? undefined : suya}
-              className="-mx-2 grid min-h-14 cursor-pointer grid-cols-[2.6rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-surface-2">
+              className="-mx-2 grid min-h-14 cursor-pointer grid-cols-[2.6rem_minmax(0,1fr)_auto] items-center gap-x-3 rounded-xl px-2 py-2 text-left transition-colors hover:bg-surface-2">
               <span className="text-center text-sm leading-tight text-ink-2">{e.fecha ? <><b className="block text-base text-ink">{partes(e.fecha)[2]}</b>{MESES_CORTOS[partes(e.fecha)[1] - 1]}</> : '–'}</span>
               <span className="min-w-0 leading-tight">
                 <strong className="block truncate">{e.nota || (e.tipo === 'venta' ? 'Venta' : Contable.GASTOS[e.gasto] || 'Compra')}</strong>

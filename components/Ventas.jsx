@@ -62,7 +62,7 @@ export default function Ventas() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="rounded-2xl bg-surface-2 px-4 py-6 text-center text-ink-2">Aquí salen tus clientes cuando pones su nombre en una boleta o factura.</p>)
+            ) : <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-ink-2">Aquí salen tus clientes cuando pones su nombre en una boleta o factura.</p>)
               : <Anotaciones lista={lista} vacio={ver === 'deben' ? 'Nadie te debe.' : 'Nada vendido en ' + nombreMes(mes) + '.'} detalle={detalle} onSaldar={saldar} onEditar={corregir} onQuitar={quitar} onVer={(e) => abrir('comprobante', { id: e.id })} />}
             {ver === 'mes' && anuladas.length > 0 && <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-2">{anuladas.length === 1 ? 'Anulada:' : 'Anuladas:'} {anuladas.map((d) => <button key={d.id} type="button" onClick={() => abrir('comprobante', { id: d.id })} className="min-h-9 cursor-pointer font-bold text-brand underline underline-offset-4">{Logica.codigo(d)}</button>)}</p>}
             {ver === 'mes' && lista.length > 0 && (

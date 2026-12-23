@@ -59,7 +59,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         </div>
       </aside>
 
-      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {admin && (
           <p className="mb-4 text-xs text-ink-2">
             <Link href="/admin" className="underline underline-offset-2">Panel del sistema</Link>

@@ -29,7 +29,7 @@ export function Retrato({ cuenta, className }) {
 
 export function Interruptor({ id, checked, onChange, children }) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-4 rounded-2xl bg-surface-2 p-4">
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-4 rounded-xl bg-surface-2 p-4">
       <span className="relative mt-0.5 inline-flex rounded-full has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
         <input id={id} type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
         <span className={cx('h-8 w-14 rounded-full transition-colors', checked ? 'bg-ok-solid' : 'bg-line')} />
@@ -171,7 +171,7 @@ export function Elegir() {
       <div role="group" aria-label="Con cuál sigues" className="grid gap-2">
         {opciones.map(([id, titulo, datos]) => (
           <button key={id} type="button" aria-pressed={cual === id} onClick={() => setCual(id)}
-            className={cx('grid min-h-14 rounded-2xl border-2 px-4 py-2 text-left font-bold cursor-pointer', cual === id ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand/50')}>
+            className={cx('grid min-h-14 rounded-xl border-2 px-4 py-2 text-left font-bold cursor-pointer', cual === id ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand/50')}>
             {titulo}<span className="text-sm font-semibold text-ink-2">{resumen(datos)}</span>
           </button>
         ))}

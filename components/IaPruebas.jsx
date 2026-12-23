@@ -65,7 +65,7 @@ export default function IaPruebas() {
           {pruebas.grupos.map((g) => {
             const hecho = res.grupos.find((x) => x.id === g.id);
             const ok = hecho ? hecho.items.filter((x) => x.ok).length : 0;
-            if (!hecho) return <div key={g.id} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line px-5 py-3 text-ink-2"><span className="font-bold">{g.titulo}</span><span className="text-sm">{estado === 'corriendo' ? 'En espera' : 'Sin correr'}</span></div>;
+            if (!hecho) return <div key={g.id} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-line px-5 py-3 text-ink-2"><span className="font-bold">{g.titulo}</span><span className="text-sm">{estado === 'corriendo' ? 'En espera' : 'Sin correr'}</span></div>;
             return (
               <Acordeon key={g.id} titulo={<span className="flex flex-wrap items-baseline gap-x-3"><span>{g.titulo}</span><span className={ok === hecho.items.length ? 'text-ok' : 'text-danger'}>{ok} de {hecho.items.length}</span></span>}>
                 <ul className="grid gap-2">

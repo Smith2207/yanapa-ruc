@@ -20,7 +20,7 @@ export default function IaAprende() {
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="grid gap-4">
           <label htmlFor="a-texto" className="font-bold">¿Qué compraste?</label>
-          <input id="a-texto" value={nota} maxLength={40} autoComplete="off" onChange={(e) => setNota(e.target.value)} className="min-h-14 w-full rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
+          <input id="a-texto" value={nota} maxLength={40} autoComplete="off" onChange={(e) => setNota(e.target.value)} className="min-h-14 w-full rounded-xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
           <div className="flex flex-wrap gap-2">
             {EJEMPLOS.map((e) => <button key={e} type="button" onClick={() => setNota(e)} aria-pressed={e === nota} className={cx('min-h-11 rounded-full border px-4 py-2 text-sm font-semibold cursor-pointer', e === nota ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface hover:border-brand hover:text-brand')}>{e}</button>)}
           </div>
@@ -31,7 +31,7 @@ export default function IaAprende() {
             </div>
           </div>
         </div>
-        <div className="grid gap-5 rounded-3xl bg-surface p-4 sm:p-6">
+        <div className="grid gap-5 rounded-xl bg-surface p-4 sm:p-6">
           <p className="font-bold" aria-live="polite">{!r ? 'No conoce esas palabras. No adivina: espera un ejemplo.' : r.seguro ? 'Cree que es «' + Contable.GASTOS[r.gasto] + '», por la palabra «' + r.palabra + '».' : 'Duda: ninguna opción llega a 60 %, así que no llena el dato.'}</p>
           <div className="grid gap-4">
             {Aprende.CLASES.map((k) => {

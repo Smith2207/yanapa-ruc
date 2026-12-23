@@ -134,7 +134,7 @@ export default function IaExperto() {
         </div>
       </div>
       <div ref={caja} className="grid gap-4">
-        <ol aria-label="Razonamiento paso a paso" className="relative grid max-h-[62vh] min-h-[24rem] content-start gap-1 overflow-y-auto overscroll-contain rounded-3xl bg-surface p-3 sm:p-5" tabIndex={0}>
+        <ol aria-label="Razonamiento paso a paso" className="relative grid max-h-[62vh] min-h-[24rem] content-start gap-1 overflow-y-auto overscroll-contain rounded-xl bg-surface p-3 sm:p-5" tabIndex={0}>
           {pasos.slice(0, hasta).map((p, i) => <Paso key={id + i} p={p} ultimo={i === hasta - 1 && n > 1} />)}
         </ol>
         <div className="flex flex-wrap items-center gap-2">

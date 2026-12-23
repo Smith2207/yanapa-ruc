@@ -25,7 +25,7 @@ function Sugerido({ f, poner }) {
   const s = Logica.precioSugerido(costo, margen, igv);
   if (!s) return <p className="text-sm text-ink-2">Escribe lo que te cuesta y te digo a cuánto venderlo.</p>;
   return (
-    <div className="grid gap-2 rounded-2xl bg-surface-2 p-4">
+    <div className="grid gap-2 rounded-xl bg-surface-2 p-4">
       <label htmlFor="pr-margen" className="flex flex-wrap items-baseline justify-between gap-x-3 font-bold">Quiero que me quede<span className="text-brand">{margen} %</span></label>
       <input id="pr-margen" type="range" min="5" max="80" step="5" value={margen} onChange={(e) => setMargen(Number(e.target.value))} className="deslizador" style={{ '--lleno': ((margen - 5) / 75 * 100) + '%' }} />
       <p className="leading-snug">Cóbralo a <strong className="font-display text-xl">{exacto(igv ? s.conIgv : s.precio)}</strong>{igv ? <span className="text-ink-2"> con IGV ({exacto(s.precio)} sin IGV)</span> : null}. Te deja {exacto(s.deja)} por cada uno.</p>
@@ -151,7 +151,7 @@ export default function Productos() {
               {(() => {
                 // Los que se venden pero dejan poco: es lo que un contador miraría primero
                 const flacos = l.filter((q) => q.costo > 0 && q.precio > 0 && (q.precio - q.costo) / q.precio < 0.15);
-                return flacos.length ? <p className="rounded-2xl bg-warn-soft p-3 text-sm text-warn">{flacos.length === 1 ? 'A «' + flacos[0].nombre + '» te queda' : 'A ' + flacos.length + ' productos les queda'} menos del 15 %. Revisa su precio o lo que te cuesta reponerlos.</p> : null;
+                return flacos.length ? <p className="rounded-xl bg-warn-soft p-3 text-sm text-warn">{flacos.length === 1 ? 'A «' + flacos[0].nombre + '» te queda' : 'A ' + flacos.length + ' productos les queda'} menos del 15 %. Revisa su precio o lo que te cuesta reponerlos.</p> : null;
               })()}
             </>
           )}

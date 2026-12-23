@@ -273,7 +273,7 @@ export default function Admin() {
         <nav aria-label="Qué ver" className="sin-barra -mx-1 flex gap-2 overflow-x-auto px-1 md:grid md:gap-1 md:overflow-visible">
           {VISTAS.map(([v, t, I, d2]) => (
             <button key={v} type="button" onClick={() => setVer(v)} aria-current={ver === v ? 'page' : undefined}
-              className={cx('flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-semibold transition-colors md:min-h-14', ver === v ? 'bg-brand-soft text-brand' : 'text-ink-2 hover:bg-surface hover:text-ink')}>
+              className={cx('flex min-h-11 shrink-0 cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-semibold transition-colors md:min-h-14', ver === v ? 'bg-brand-soft text-brand' : 'text-ink-2 hover:bg-surface hover:text-ink')}>
               <I className="size-5 shrink-0" strokeWidth={ver === v ? 2.1 : 1.75} aria-hidden="true" />
               <span className="grid leading-tight"><span>{t}</span><span className="text-sm font-normal text-ink-2 max-md:hidden">{d2}</span></span>
             </button>

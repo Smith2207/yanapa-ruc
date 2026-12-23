@@ -79,7 +79,7 @@ export default function Tienda() {
             <Campo id="ti-slug" etiqueta="Nombre en el enlace" ayuda="Solo letras, números y guiones." maxLength={32} value={f.slug}
               onChange={(e) => setF((v) => ({ ...v, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') }))} />
             {d.slug && (
-              <p className="flex flex-wrap items-center gap-2 rounded-2xl bg-surface-2 p-3 text-sm">
+              <p className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 p-3 text-sm">
                 <span className="min-w-0 break-all font-semibold">{enlace}</span>
                 <Boton variante="suave" chico ancho={false} onClick={async () => aviso((await copiar(enlace)) ? 'Enlace copiado' : 'No se pudo copiar')}><Copy className="size-4" aria-hidden="true" />Copiar</Boton>
                 <a href={enlace} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1.5 font-bold"><ExternalLink className="size-4" aria-hidden="true" />Verla</a>

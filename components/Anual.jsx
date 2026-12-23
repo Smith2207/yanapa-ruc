@@ -44,11 +44,11 @@ export default function Anual({ negocio }) {
       <p className="text-sm text-ink-2">Suma alquiler, sueldos y luz con sustento. Lo que compraste y aún no vendes no es gasto de este año.</p>
       {campo('adelantos', 'Adelantos de renta')}
       <div className="grid gap-3" aria-live="polite">
-        {!cuenta ? <p className="rounded-2xl bg-surface-2 px-4 py-3 text-ink-2">Completa los tres montos y te digo cuánto sale.</p> : (
+        {!cuenta ? <p className="rounded-xl bg-surface-2 px-4 py-3 text-ink-2">Completa los tres montos y te digo cuánto sale.</p> : (
           <>
-            <div className="grid divide-y divide-line rounded-2xl border border-line">
+            <div className="grid divide-y divide-line rounded-xl border border-line">
               {cuenta.filas.map((x) => <div key={x.concepto} className={cx('flex items-baseline justify-between gap-3 px-4 py-2.5', x.fuerte && 'font-extrabold')}><span>{x.concepto}</span><span className="shrink-0">{x.valor < 0 ? '-' : ''}{soles(Math.abs(x.valor))}</span></div>)}
-              <div className="flex items-baseline justify-between gap-3 rounded-b-2xl bg-brand-soft px-4 py-3 text-lg font-extrabold text-brand"><span>{cuenta.aFavor > 0 ? 'Te queda a favor' : 'Pagas en la anual'}</span><span className="shrink-0">{soles(cuenta.aFavor || cuenta.porPagar)}</span></div>
+              <div className="flex items-baseline justify-between gap-3 rounded-b-xl bg-brand-soft px-4 py-3 text-lg font-extrabold text-brand"><span>{cuenta.aFavor > 0 ? 'Te queda a favor' : 'Pagas en la anual'}</span><span className="shrink-0">{soles(cuenta.aFavor || cuenta.porPagar)}</span></div>
             </div>
             {cuenta.general && negocio.reg === 'RMT' && <Alerta tono="peligro">Con esos ingresos pasaste el límite del RMT: se calcula como Régimen General.</Alerta>}
             <div className="grid grid-cols-2 gap-2">

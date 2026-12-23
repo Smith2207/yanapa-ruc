@@ -124,12 +124,12 @@ export default function Asesor() {
               const pre = 'neg' + n.id;
               return (
                 <motion.section key={n.id} layout initial={{ opacity: 0, y: 16, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={resorte}
-                  className="grid gap-4 rounded-3xl bg-surface p-5 shadow-suave ring-1 ring-borde sm:p-6">
+                  className="grid gap-4 rounded-xl bg-surface p-5 shadow-suave ring-1 ring-borde sm:p-6">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="col-span-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-1.5">
                       <label htmlFor={pre + '-alias'} className="font-bold">Negocio {i + 1}</label>
                       <button type="button" aria-label={'Quitar el negocio ' + (i + 1)} onClick={() => setNegocios((l) => l.filter((x) => x.id !== n.id))} className="row-span-2 grid size-11 cursor-pointer place-items-center self-center rounded-full text-ink-2 hover:bg-danger-soft hover:text-danger"><Trash2 className="size-4" aria-hidden="true" /></button>
-                      <input id={pre + '-alias'} maxLength={40} size={1} value={n.alias} placeholder="Ej.: Bodega Rosa" aria-describedby={pre + '-nota'} onChange={(x) => cambiar(n.id, { alias: x.target.value })} className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
+                      <input id={pre + '-alias'} maxLength={40} size={1} value={n.alias} placeholder="Ej.: Bodega Rosa" aria-describedby={pre + '-nota'} onChange={(x) => cambiar(n.id, { alias: x.target.value })} className="min-h-14 w-full min-w-0 rounded-xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
                       <p id={pre + '-nota'} className="text-sm text-ink-2">No escribas DNI ni RUC.</p>
                     </div>
                     <Selector id={pre + '-digito'} etiqueta="RUC termina en" value={n.digito} onChange={(v) => cambiar(n.id, { digito: v })} opciones={[['', 'Sin RUC']].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => [String(d), String(d)]))} />

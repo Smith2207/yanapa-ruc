@@ -61,7 +61,7 @@ export function Tarjeta({ children, className, titulo, extra, id, destacada, ...
     <motion.section
       id={id}
       variants={aparecer}
-      className={cx('min-w-0 rounded-3xl bg-surface p-4 sm:p-5 grid grid-cols-1 gap-3.5 shadow-suave ring-1 ring-borde', destacada && 'ring-2 ring-brand!', className)}
+      className={cx('min-w-0 rounded-xl bg-surface p-4 sm:p-5 grid grid-cols-1 gap-3.5 shadow-suave ring-1 ring-borde', destacada && 'ring-2 ring-brand!', className)}
       {...p}
     >
       {(titulo || extra) && (
@@ -90,7 +90,7 @@ export function Chip({ tono = 'neutro', children, className }) {
 export function Alerta({ tono = 'aviso', children }) {
   const t = { aviso: 'bg-warn-soft text-warn', peligro: 'bg-danger-soft text-danger', ok: 'bg-ok-soft text-ok', info: 'bg-brand-soft text-brand' }[tono];
   return (
-    <motion.p initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={suave} className={cx('rounded-2xl px-4 py-3 font-semibold', t)} role={tono === 'peligro' ? 'alert' : undefined}>
+    <motion.p initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} transition={suave} className={cx('rounded-xl px-4 py-3 font-semibold', t)} role={tono === 'peligro' ? 'alert' : undefined}>
       {children}
     </motion.p>
   );
@@ -101,7 +101,7 @@ export function Segmentado({ opciones, valor, onCambio, etiqueta, envolver }) {
   const id = useId();
   const sinElegir = !opciones.some(([v]) => v === valor); // aún sin elegir, todas se ven como botones
   return (
-    <div role="group" aria-label={etiqueta} className={cx('gap-1 rounded-2xl bg-surface-2 p-1 ring-1 ring-borde', envolver ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex')}>
+    <div role="group" aria-label={etiqueta} className={cx('gap-1 rounded-xl bg-surface-2 p-1 ring-1 ring-borde', envolver ? 'grid grid-cols-2 sm:grid-cols-4' : 'flex')}>
       {opciones.map(([v, t]) => {
         const activo = v === valor;
         return (
@@ -121,7 +121,7 @@ export function Campo({ id, etiqueta, ayuda, prefijo, sufijo, error, enFila, cla
   return (
     <div className={cx('grid', enFila ? 'grid-cols-[minmax(0,1fr)_minmax(0,10.5rem)] items-center gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] [&>p]:col-span-2' : 'min-w-0 gap-1.5', className)}>
       {etiqueta && <label htmlFor={id} className={cx('font-bold', enFila && 'leading-tight')}>{etiqueta}</label>}
-      <div className="flex items-center rounded-2xl border-2 border-line bg-surface hover:border-ink-2/40 focus-within:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent transition-colors overflow-hidden">
+      <div className="flex items-center rounded-xl border-2 border-line bg-surface hover:border-ink-2/40 focus-within:border-brand has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent transition-colors overflow-hidden">
         {prefijo && <span className="pl-4 font-bold text-ink-2">{prefijo}</span>}
         <input id={id} autoComplete="off" size={1} className="w-0 flex-1 min-w-0 min-h-14 bg-transparent px-4 text-xl font-bold outline-none! placeholder:text-ink-2/50" {...p} />
         {sufijo && <span className="pr-4 font-bold text-ink-2">{sufijo}</span>}
@@ -143,7 +143,7 @@ export function Selector({ id, etiqueta, opciones, value, onChange, className })
       {etiqueta && <label htmlFor={id} className="font-bold">{etiqueta}</label>}
       <span className="relative grid">
         <select id={id} value={value} onChange={(e) => onChange(e.target.value)}
-          className="min-h-12 w-full min-w-0 appearance-none rounded-2xl border-2 border-line bg-surface pl-4 pr-10 font-semibold outline-none focus:border-brand cursor-pointer">
+          className="min-h-12 w-full min-w-0 appearance-none rounded-xl border-2 border-line bg-surface pl-4 pr-10 font-semibold outline-none focus:border-brand cursor-pointer">
           {opciones.map(([v, t]) => <option key={v} value={v}>{t}</option>)}
         </select>
         <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-5 -translate-y-1/2 text-ink-2" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function Digitos({ valor, onElegir }) {
     <div role="group" aria-label="Último dígito de tu RUC" className="grid grid-cols-5 gap-2 sm:grid-cols-10">
       {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
         <motion.button key={d} type="button" whileTap={{ scale: 0.92 }} onClick={() => onElegir(d)} aria-pressed={valor === d} aria-label={'Termina en ' + d}
-          className={cx('relative min-h-14 rounded-2xl border-2 text-xl font-extrabold cursor-pointer', valor === d ? 'border-brand text-brand-ink' : 'border-line bg-surface hover:border-brand/50')}>
+          className={cx('relative min-h-14 rounded-xl border-2 text-xl font-extrabold cursor-pointer', valor === d ? 'border-brand text-brand-ink' : 'border-line bg-surface hover:border-brand/50')}>
           {valor === d && <motion.span layoutId={'dig-' + id} transition={resorte} className="absolute inset-0 rounded-xl bg-brand" />}
           <span className="relative">{d}</span>
         </motion.button>
@@ -171,7 +171,7 @@ export function Digitos({ valor, onElegir }) {
 // Casilla grande con tachado animado; plana: una preferencia, que no se tacha
 export function Casilla({ checked, onChange, children, disabled, plana }) {
   return (
-    <label className={cx('flex items-start gap-3 rounded-2xl px-4 py-3 cursor-pointer transition-colors', checked ? 'bg-ok-soft' : 'bg-surface-2 hover:bg-brand-soft/60')}>
+    <label className={cx('flex items-start gap-3 rounded-xl px-4 py-3 cursor-pointer transition-colors', checked ? 'bg-ok-soft' : 'bg-surface-2 hover:bg-brand-soft/60')}>
       <span className="relative mt-0.5 grid place-items-center">
         <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} className="peer size-6 appearance-none rounded-lg border-2 border-ink-2/40 bg-surface checked:border-ok-solid checked:bg-ok-solid cursor-pointer" />
         <motion.svg viewBox="0 0 24 24" className="pointer-events-none absolute size-4 text-on-ok" initial={false} animate={{ opacity: checked ? 1 : 0, scale: checked ? 1 : 0.5 }} transition={resorte} aria-hidden="true">
@@ -216,7 +216,7 @@ export function Fuentes({ lista }) {
 // Renglón que lleva a otra pantalla; hace juego con Acordeon
 export function Enlace({ Icono, titulo, detalle, onClick }) {
   return (
-    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3 text-left font-bold cursor-pointer hover:border-brand/50 transition-colors">
+    <button type="button" onClick={onClick} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 py-3 text-left font-bold cursor-pointer hover:border-brand/50 transition-colors">
       <span className="flex min-w-0 items-center gap-3">
         <Icono className="size-6 shrink-0 text-brand" strokeWidth={1.75} aria-hidden="true" />
         <span className="grid min-w-0 leading-tight"><span>{titulo}</span>{detalle && <span className="text-sm font-semibold text-ink-2">{detalle}</span>}</span>
@@ -304,10 +304,10 @@ export function Hoja({ abierta, onCerrar, titulo, ancha, children }) {
     <AnimatePresence>
       {abierta && (
         <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center no-imprimir" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: salida }}>
-          <motion.div className="absolute inset-0 bg-[#0a1516]/60 backdrop-blur-sm" onClick={onCerrar} />
+          <motion.div className="absolute inset-0 bg-[#0a1119]/60 backdrop-blur-sm" onClick={onCerrar} />
           <motion.div ref={ref} role="dialog" aria-modal="true" aria-label={titulo}
             initial={{ y: 60, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 40, opacity: 0, transition: salida }} transition={resorte}
-            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-3xl sm:rounded-3xl bg-surface p-5 sm:p-7 shadow-alta ring-1 ring-borde', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
+            className={cx('relative w-full max-h-[92dvh] overflow-auto rounded-t-xl sm:rounded-xl bg-surface p-5 sm:p-7 shadow-alta ring-1 ring-borde', ancha ? 'sm:max-w-5xl' : 'sm:max-w-xl')}>
             <div className="mx-auto mb-3 h-1.5 w-12 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <div className="mb-4 flex items-start justify-between gap-4">
               <h2 className="text-lg font-bold leading-tight">{titulo}</h2>

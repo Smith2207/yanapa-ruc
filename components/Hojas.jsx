@@ -19,7 +19,7 @@ export function DetalleRegimen({ clave, estado }) {
         <Chip tono="marca">Límite al año: {paso.limite.replace('Sin tope', 'sin tope')}</Chip>
       </div>
       {f.filas.concat([{ titulo: 'Comprobantes', texto: c.texto }]).map((x, i) => (
-        <motion.div key={x.titulo} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...suave, delay: i * 0.05 }} className="rounded-2xl bg-surface-2 px-4 py-3">
+        <motion.div key={x.titulo} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ ...suave, delay: i * 0.05 }} className="rounded-xl bg-surface-2 px-4 py-3">
           <strong className="block">{x.titulo}</strong>{x.texto}
         </motion.div>
       ))}

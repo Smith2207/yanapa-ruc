@@ -97,8 +97,8 @@ const camino = { pasos: [VACIO], paso: 0 };
 function Esqueleto() {
   return (
     <div className="mx-auto grid max-w-6xl gap-5 px-4 py-6 lg:grid-cols-[5fr_7fr]" aria-busy="true" aria-label="Cargando">
-      <div className="brillo h-64 rounded-3xl" />
-      <div className="grid gap-4"><div className="brillo h-10 w-2/3 rounded-2xl" /><div className="brillo h-16 rounded-2xl" /><div className="brillo h-16 rounded-2xl" /></div>
+      <div className="brillo h-64 rounded-xl" />
+      <div className="grid gap-4"><div className="brillo h-10 w-2/3 rounded-xl" /><div className="brillo h-16 rounded-xl" /><div className="brillo h-16 rounded-xl" /></div>
     </div>
   );
 }
@@ -322,7 +322,7 @@ export default function App() {
                     const activo = pestana === x.id;
                     return (
                       <button key={x.id} type="button" onClick={() => ir(x.id)} aria-current={activo ? 'page' : undefined}
-                        className={cx('flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-semibold transition-colors', activo ? 'bg-brand-soft text-brand' : 'text-ink-2 hover:bg-surface hover:text-ink')}>
+                        className={cx('flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-semibold transition-colors', activo ? 'bg-brand-soft text-brand' : 'text-ink-2 hover:bg-surface hover:text-ink')}>
                         <x.Icono className="size-5 shrink-0" strokeWidth={activo ? 2.1 : 1.75} aria-hidden="true" />{x.texto}
                       </button>
                     );
@@ -378,7 +378,7 @@ export default function App() {
                 return (
                   <button key={p.id} type="button" onClick={() => (p.id === 'mas' ? abrir('menu') : ir(p.id))} aria-current={activo ? 'page' : undefined}
                     className={cx('relative grid min-h-16 place-items-center content-center gap-0.5 px-0.5 py-2 text-[0.63rem] min-[360px]:text-[0.68rem] min-[400px]:text-[0.72rem] font-bold cursor-pointer transition-colors', activo ? 'text-brand' : 'text-ink-2')}>
-                    {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-0 inset-y-1.5 rounded-2xl bg-brand-soft sm:inset-x-2" />}
+                    {activo && <motion.span layoutId="pildora-baja" transition={resorte} className="absolute inset-x-0 inset-y-1.5 rounded-xl bg-brand-soft sm:inset-x-2" />}
                     <motion.span className="relative" ><p.Icono className="size-6" strokeWidth={activo ? 2.2 : 1.75} aria-hidden="true" /></motion.span>
                     <span className="relative whitespace-nowrap">{p.texto}</span>
                   </button>
@@ -399,7 +399,7 @@ export default function App() {
                   <p className="pb-1 text-xs font-bold uppercase tracking-wide text-ink-2">{grupo}</p>
                   {items.map((x) => (
                     <button key={x.id} type="button" onClick={() => { cerrar(); ir(x.id); }} aria-current={pestana === x.id ? 'page' : undefined}
-                      className={cx('flex min-h-13 cursor-pointer items-center gap-3 rounded-2xl px-3 text-left font-semibold', pestana === x.id ? 'bg-brand-soft text-brand' : 'hover:bg-surface-2')}>
+                      className={cx('flex min-h-13 cursor-pointer items-center gap-3 rounded-xl px-3 text-left font-semibold', pestana === x.id ? 'bg-brand-soft text-brand' : 'hover:bg-surface-2')}>
                       <x.Icono className="size-5 shrink-0" strokeWidth={1.75} aria-hidden="true" />{x.texto}
                     </button>
                   ))}

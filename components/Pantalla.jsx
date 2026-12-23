@@ -27,11 +27,11 @@ export function Hero({ previo, titulo, texto, children, compacto, enfocar, anima
         </div>
       )}
       {animacion && oculta && (
-        <button type="button" onClick={() => setOculta(false)} className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-2xl bg-brand-soft px-4 text-sm font-bold text-brand cursor-pointer">
+        <button type="button" onClick={() => setOculta(false)} className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl bg-brand-soft px-4 text-sm font-bold text-brand cursor-pointer">
           <Play className="size-4" fill="currentColor" aria-hidden="true" />Ver el video
         </button>
       )}
-      {children && <div className="hero-fondo rounded-3xl p-5 sm:p-6">{children}</div>}
+      {children && <div className="hero-fondo rounded-xl p-5 sm:p-6">{children}</div>}
     </motion.div>
   );
 }

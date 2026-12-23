@@ -56,17 +56,17 @@ export default function Situacion() {
           <div className="grid gap-3" aria-live="polite">
             {s.charla.map((m) => (
               <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={suave} className="grid gap-2">
-                <p className="max-w-[88%] justify-self-end rounded-3xl rounded-br-lg bg-brand px-4 py-3 font-semibold text-brand-ink">{m.yo}</p>
-                {m.entendi && <p className="max-w-[94%] rounded-3xl rounded-bl-lg border border-line bg-surface px-4 py-3">{m.entendi}</p>}
+                <p className="max-w-[88%] justify-self-end rounded-xl rounded-br-lg bg-brand px-4 py-3 font-semibold text-brand-ink">{m.yo}</p>
+                {m.entendi && <p className="max-w-[94%] rounded-xl rounded-bl-lg border border-line bg-surface px-4 py-3">{m.entendi}</p>}
               </motion.div>
             ))}
-            {p && <p className="max-w-[94%] rounded-3xl rounded-bl-lg border border-line bg-surface px-4 py-3 font-bold">{p.texto}</p>}
+            {p && <p className="max-w-[94%] rounded-xl rounded-bl-lg border border-line bg-surface px-4 py-3 font-bold">{p.texto}</p>}
             <div ref={fin} />
           </div>
           {p?.tipo === 'varias' && (
             <div className="grid gap-2">
               <div role="group" aria-label={p.texto} className="grid gap-2">
-                {p.opciones.map(([k, t]) => <button key={k} type="button" aria-pressed={elegidas.includes(k)} onClick={() => setElegidas((l) => (l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)))} className={cx('flex min-h-12 items-center gap-3 rounded-2xl border-2 px-4 text-left font-bold cursor-pointer transition-colors', elegidas.includes(k) ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand/50')}><span className={cx('grid size-6 shrink-0 place-items-center rounded-lg border-2', elegidas.includes(k) ? 'border-brand bg-brand text-brand-ink' : 'border-line')} aria-hidden="true">{elegidas.includes(k) && <Check className="size-4" strokeWidth={3} />}</span>{t}</button>)}
+                {p.opciones.map(([k, t]) => <button key={k} type="button" aria-pressed={elegidas.includes(k)} onClick={() => setElegidas((l) => (l.includes(k) ? l.filter((x) => x !== k) : l.concat(k)))} className={cx('flex min-h-12 items-center gap-3 rounded-xl border-2 px-4 text-left font-bold cursor-pointer transition-colors', elegidas.includes(k) ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand/50')}><span className={cx('grid size-6 shrink-0 place-items-center rounded-lg border-2', elegidas.includes(k) ? 'border-brand bg-brand text-brand-ink' : 'border-line')} aria-hidden="true">{elegidas.includes(k) && <Check className="size-4" strokeWidth={3} />}</span>{t}</button>)}
               </div>
               <Boton disabled={!elegidas.length} onClick={elegir}>Listo</Boton>
             </div>
@@ -82,7 +82,7 @@ export default function Situacion() {
           <form onSubmit={contar} className="grid gap-1.5 border-t border-line pt-4">
             <label htmlFor="si-texto" className="font-bold">{p ? 'O escríbelo como lo dirías' : '¿Algo más?'}</label>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <input id="si-texto" value={texto} maxLength={300} autoComplete="off" placeholder={s.charla.length ? 'También alquilo un cuarto en 600' : 'Doy recibos a una empresa por 3 000'} onChange={(e) => setTexto(e.target.value)} className="min-h-14 w-full min-w-0 rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
+              <input id="si-texto" value={texto} maxLength={300} autoComplete="off" placeholder={s.charla.length ? 'También alquilo un cuarto en 600' : 'Doy recibos a una empresa por 3 000'} onChange={(e) => setTexto(e.target.value)} className="min-h-14 w-full min-w-0 rounded-xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
               <Boton type="submit" ancho={false} disabled={!texto.trim()}>Enviar</Boton>
             </div>
           </form>

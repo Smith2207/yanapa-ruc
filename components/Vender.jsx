@@ -72,7 +72,7 @@ export default function Vender() {
             {perfil.productos.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {perfil.productos.map((q) => (
-                  <button key={q.id} type="button" onClick={() => sumar(q)} aria-label={'Agregar ' + q.nombre} className="grid min-h-14 cursor-pointer content-center rounded-2xl border-2 border-line bg-surface px-4 py-1.5 text-left leading-tight hover:border-brand/60">
+                  <button key={q.id} type="button" onClick={() => sumar(q)} aria-label={'Agregar ' + q.nombre} className="grid min-h-14 cursor-pointer content-center rounded-xl border-2 border-line bg-surface px-4 py-1.5 text-left leading-tight hover:border-brand/60">
                     <strong>{q.nombre}</strong><span className="text-sm text-ink-2">{exacto(q.precio)}{q.stock != null && ' · quedan ' + cantidad(q.stock)}</span>
                   </button>
                 ))}
@@ -106,7 +106,7 @@ export default function Vender() {
                   </li>
                 ))}
               </ul>
-            ) : <p className="rounded-2xl bg-surface-2 px-4 py-6 text-center text-ink-2">Agrega lo que vendiste.</p>}
+            ) : <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-ink-2">Agrega lo que vendiste.</p>}
 
             {!nrus && <Segmentado etiqueta="Comprobante" valor={b.tipo} onCambio={(tipo) => poner({ tipo, cliente: { nombre: '', doc: '' } })} opciones={[['boleta', 'Boleta'], ['factura', 'Factura']]} />}
             <div className="grid gap-4 sm:grid-cols-[10.5rem_minmax(0,1fr)]">
@@ -121,7 +121,7 @@ export default function Vender() {
               <div className="flex items-baseline justify-between"><dt className="font-bold">Total</dt><dd className="font-display text-3xl font-extrabold">{exacto(k.total)}</dd></div>
             </dl>
             {factura && k.total > reglas.constantes.detraccion_desde && (
-              <div className="grid gap-1 rounded-2xl bg-surface-2 p-4 text-sm">
+              <div className="grid gap-1 rounded-xl bg-surface-2 p-4 text-sm">
                 <p><b>Si es un servicio</b>, pasa de S/ {reglas.constantes.detraccion_desde}: tu cliente deposita el {reglas.constantes.detraccion_tasa} % (unos {exacto(k.total * reglas.constantes.detraccion_tasa / 100)}) en tu cuenta de detracciones del Banco de la Nación y te paga el resto.</p>
                 <Fuente fuente={reglas.fuentes.detracciones} />
               </div>
@@ -163,7 +163,7 @@ export function Comprobante({ id, recien }) {
   return (
     <div className="grid gap-5">
       {d.anulado && <Alerta tono="peligro">Anulada. No cuenta como venta.</Alerta>}
-      <div className="grid gap-4 rounded-2xl border border-line p-4">
+      <div className="grid gap-4 rounded-xl border border-line p-4">
         <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0 leading-tight"><strong className="block">{e.nombre}</strong><span className="text-sm text-ink-2">RUC {e.ruc}</span></div><div className="text-right leading-tight"><strong className="block">{Logica.codigo(d)}</strong><span className="text-sm text-ink-2">{fechaCorta(d.fecha)}</span></div></div>
         {(d.cliente.nombre || d.cliente.doc) && <p className="text-sm"><span className="text-ink-2">Cliente:</span> {d.cliente.nombre} {d.cliente.doc && <span className="whitespace-nowrap">({d.cliente.doc.length === 11 ? 'RUC' : 'DNI'} {d.cliente.doc})</span>}</p>}
         <ul className="grid divide-y divide-line border-y border-line">{d.items.map((i, j) => <li key={j} className="flex justify-between gap-3 py-2"><span>{cantidad(i.cant)} × {i.nombre}</span><b className="whitespace-nowrap">{exacto(i.cant * i.precio)}</b></li>)}</ul>

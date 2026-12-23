@@ -92,7 +92,7 @@ export function Animacion({ id, className, enHoja }) {
   return (
     <div ref={ref} className={cx(enHoja ? 'grid gap-2' : 'mt-4 grid gap-2', className)}>
       <p className="sr-only">{'Animación «' + titulo + '». ' + escenas.flat().map((f) => f[1]).join(' ')}</p>
-      <div className={cx('relative @container aspect-[16/10] w-full overflow-hidden rounded-3xl select-none', enHoja ? 'hero-fondo shadow-alta ring-1 ring-borde' : 'bg-[#0a1516]/25 ring-1 ring-white/15')}>
+      <div className={cx('relative @container aspect-[16/10] w-full overflow-hidden rounded-xl select-none', enHoja ? 'hero-fondo shadow-alta ring-1 ring-borde' : 'bg-[#0a1119]/25 ring-1 ring-white/15')}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={pos.escena + '-' + pos.vuelta} className="absolute inset-0" aria-hidden="true"
             initial={{ opacity: 0, scale: 1.04, filter: 'blur(6px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}

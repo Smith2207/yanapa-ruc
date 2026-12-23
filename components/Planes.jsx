@@ -22,7 +22,7 @@ export function Niveles() {
         const antes = i > 0 ? PLANES2.PLANES[i - 1].incluye : [];
         const nuevos = p.incluye.filter((m) => !antes.includes(m));
         return (
-          <li key={p.id} className={cx('grid content-start gap-3 rounded-3xl bg-surface p-5 ring-1', p.id === mio ? 'ring-2 ring-brand' : 'ring-borde')}>
+          <li key={p.id} className={cx('grid content-start gap-3 rounded-xl bg-surface p-5 ring-1', p.id === mio ? 'ring-2 ring-brand' : 'ring-borde')}>
             <div className="grid gap-0.5">
               <strong className="font-display text-xl font-bold">{p.nombre}</strong>
               <span className="text-brand">{p.precio === 0 ? 'Gratis, siempre' : 'Hoy no se cobra'}</span>

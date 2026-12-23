@@ -9,7 +9,7 @@ export default function Acordeon({ titulo, detalle, Icono, abierto: inicial = fa
   const [abierto, setAbierto] = useState(inicial);
   const id = useId();
   return (
-    <div className={cx('min-w-0 rounded-2xl border border-line bg-surface', className)}>
+    <div className={cx('min-w-0 rounded-xl border border-line bg-surface', className)}>
       <button type="button" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto(!abierto)}
         className={cx('flex w-full min-h-14 items-center justify-between gap-3 py-3 text-left font-bold cursor-pointer', Icono ? 'px-4' : 'px-5')}>
         <span className="flex min-w-0 items-center gap-3">

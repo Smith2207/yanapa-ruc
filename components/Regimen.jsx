@@ -106,7 +106,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
         <motion.div key={p.hecho} custom={dir}
           variants={{ entra: (d) => ({ opacity: 0, x: 40 * d }), centro: { opacity: 1, x: 0 }, sale: (d) => ({ opacity: 0, x: -40 * d }) }}
           initial="entra" animate="centro" exit="sale" transition={{ duration: 0.3, ease: [0.2, 0.8, 0.2, 1] }}
-          className="grid gap-4 rounded-3xl bg-surface p-5 sm:p-7 shadow-suave">
+          className="grid gap-4 rounded-xl bg-surface p-5 sm:p-7 shadow-suave">
           <h2 ref={titulo} tabIndex={-1} className="text-2xl sm:text-3xl font-extrabold leading-tight outline-none">{p.texto}</h2>
           {p.ayuda && <p className="text-ink-2">{p.ayuda}</p>}
 
@@ -115,10 +115,10 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
               {p.opciones.map((o) => (
                 <motion.button key={o.valor} type="button" disabled={!!elegida} whileTap={{ scale: 0.97 }} whileHover={elegida ? undefined : { y: -2 }} transition={resorte}
                   onClick={() => { setElegida(o.valor); setTimeout(() => responder(p.hecho, o.valor), window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 200); }}
-                  className={cx('flex min-h-20 items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left text-lg font-bold cursor-pointer transition-colors',
+                  className={cx('flex min-h-20 items-center gap-4 rounded-xl border-2 px-5 py-4 text-left text-lg font-bold cursor-pointer transition-colors',
                     elegida === o.valor ? 'border-brand bg-brand text-brand-ink' : 'border-line bg-surface-2/60 hover:border-brand/60')}>
                   {(() => { const I = ICONOS[o.valor] || CircleDot; return (
-                    <span className={cx('grid size-12 shrink-0 place-items-center rounded-2xl transition-colors', elegida === o.valor ? 'bg-white/20 text-brand-ink' : 'bg-brand-soft text-brand')} aria-hidden="true">
+                    <span className={cx('grid size-12 shrink-0 place-items-center rounded-xl transition-colors', elegida === o.valor ? 'bg-white/20 text-brand-ink' : 'bg-brand-soft text-brand')} aria-hidden="true">
                       <I className="size-6" strokeWidth={1.75} />
                     </span>
                   ); })()}
@@ -144,7 +144,7 @@ function Pregunta({ p, n, dir, ventas, movil, responder, atras, cambia, saltarTo
 
       {n === 1 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...suave, delay: 0.2 }}
-          className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-surface p-5">
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-surface p-5">
           <div>
             <p className="font-bold">¿Todavía no tienes RUC?</p>
             <p className="text-sm text-ink-2">Los pasos oficiales de SUNAT, con una lista para ir marcando.</p>
@@ -229,7 +229,7 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
             })}
           </dl>
           {falta && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-soft px-4 py-3 text-warn">
               <p className="min-w-0 flex-1 basis-48 font-semibold">{falta}</p>
               <Boton variante="secundario" chico ancho={false} onClick={completar}>Completar</Boton>
             </div>
@@ -254,7 +254,7 @@ function Resultado({ r, movil, cambiar, reiniciar }) {
         </Tarjeta>
 
         <motion.div variants={{ oculto: { opacity: 0 }, visible: { opacity: 1 } }} className="grid gap-2">
-          <Opinion tipo="regimen" clave={r.regimen} pregunta="¿Te sirvió este resultado?" className="rounded-2xl border border-line bg-surface px-4 py-3" />
+          <Opinion tipo="regimen" clave={r.regimen} pregunta="¿Te sirvió este resultado?" className="rounded-xl border border-line bg-surface px-4 py-3" />
           <Boton variante="fantasma" chico ancho={false} className="justify-self-start px-1!" onClick={reiniciar}>Empezar de nuevo</Boton>
         </motion.div>
       </Lista>
@@ -271,14 +271,14 @@ function Comparador({ c }) {
       <p className="text-ink-2">De renta, con ventas de {soles(ventasMes)}, cada mes pagarías:</p>
       <div className="grid grid-cols-2 gap-3">
         {[['RER', c.rerMes, 'Y ya no declaras renta al año.'], ['RMT', c.rmtAdelantoMes, 'Y al año, ' + K.rmt_renta_t1 + '\u00a0% de tu ganancia.']].map(([n, v, t]) => (
-          <div key={n} className="grid content-start gap-1 rounded-2xl bg-surface-2 p-4">
+          <div key={n} className="grid content-start gap-1 rounded-xl bg-surface-2 p-4">
             <span className="font-bold">{n}</span>
             <span className="font-display text-3xl font-extrabold">{soles(v)}</span>
             <span className="text-sm text-ink-2">{t}</span>
           </div>
         ))}
       </div>
-      {c.valido && <p className="rounded-2xl bg-accent-soft px-4 py-3 font-semibold">El RMT te sale más barato si en el año ganas menos de {soles(c.umbralGananciaAnio)}, el {miles(c.umbralPct)}&nbsp;% de tus ventas.</p>}
+      {c.valido && <p className="rounded-xl bg-accent-soft px-4 py-3 font-semibold">El RMT te sale más barato si en el año ganas menos de {soles(c.umbralGananciaAnio)}, el {miles(c.umbralPct)}&nbsp;% de tus ventas.</p>}
       <Acordeon titulo="Probar con mi ganancia"><Prueba c={c} ventasMes={ventasMes} /></Acordeon>
       <p className="text-sm text-ink-2">Solo compara la renta. El RMT pide además declaración anual y libros según tus ingresos.</p>
     </Tarjeta>
@@ -298,7 +298,7 @@ function Prueba({ c, ventasMes }) {
       </div>
       <div className="grid grid-cols-2 gap-3">
         {[['RER', k.rer], ['RMT', k.rmt]].map(([n, v]) => (
-          <motion.div key={n} layout transition={resorte} className={cx('grid gap-1 rounded-2xl border-2 p-4 transition-colors', k.masBarato === n ? 'border-ok-solid bg-ok-soft' : 'border-line')}>
+          <motion.div key={n} layout transition={resorte} className={cx('grid gap-1 rounded-xl border-2 p-4 transition-colors', k.masBarato === n ? 'border-ok-solid bg-ok-soft' : 'border-line')}>
             <span className="font-bold">{n}</span>
             <Monto valor={v} className="font-display text-2xl font-extrabold" />
             <span className="text-sm text-ink-2">de renta al año</span>

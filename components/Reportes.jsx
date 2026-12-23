@@ -111,7 +111,7 @@ export default function Reportes() {
             </dl>
             <p className="text-sm text-ink-2">Es un cálculo aproximado: cuenta la mercadería cuando la compras, aunque todavía no la vendas.</p>
             {negocio.reg !== 'NRUS' && r.sinComprobante > 0 && (
-              <div className="grid gap-1 rounded-2xl bg-warn-soft p-4 text-sm">
+              <div className="grid gap-1 rounded-xl bg-warn-soft p-4 text-sm">
                 <p className="text-warn"><b>{exacto(r.sinComprobante)} de gastos no tienen comprobante.</b> Sin boleta o factura, SUNAT no los acepta como gasto de tu negocio: pide siempre tu comprobante.</p>
                 <Fuente fuente={reglas.fuentes.sin_comprobante} />
               </div>
@@ -120,7 +120,7 @@ export default function Reportes() {
           <div className="grid min-w-0 grid-cols-1 gap-5">
             <Tarjeta titulo="Lo que más vendiste">
               {margen && margen.vendio > 0 && (
-                <p className="grid gap-0.5 rounded-2xl bg-surface-2 p-4 leading-tight">
+                <p className="grid gap-0.5 rounded-xl bg-surface-2 p-4 leading-tight">
                   <span className="text-ink-2">De lo que vendiste con tus productos, te queda</span>
                   <strong className="font-display text-2xl font-bold">{exacto(margen.deja)}</strong>
                   <span className="text-sm text-ink-2">Es el {Math.round(margen.deja / margen.vendio * 100)} % de {exacto(margen.vendio)}: el precio menos lo que te cuesta reponerlo. Sin IGV ni gastos.</span>

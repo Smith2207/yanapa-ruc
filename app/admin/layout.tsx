@@ -67,7 +67,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <MenuPanel entradas={secciones} raiz="/admin" etiqueta="Secciones del sistema" />
       </aside>
 
-      <main className="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+      {/* min-w-0: sin esto una tabla ancha empuja la página entera, porque una pista
+        * 1fr de grid no baja del ancho mínimo de lo que lleva dentro. Se veía a 1024 px,
+        * justo donde aparece la barra lateral. */}
+      <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
     </div>
   );
 }

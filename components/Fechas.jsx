@@ -47,7 +47,7 @@ export default function Fechas() {
                 <Tarjeta titulo="Tu próxima fecha" extra={<Escuchar texto={() => RELATOS.fecha({ dias: p.dias, fecha: fechaSinAnio(p.fecha), mes: nombreMes(p.clave), sire: sire && sire.texto })} />}>
                   <div className="flex items-center gap-5">
                     <motion.div initial={{ rotateX: -80, opacity: 0 }} animate={{ rotateX: 0, opacity: 1 }} transition={{ ...resorte, delay: 0.1 }}
-                      className="hero-fondo grid min-w-24 place-items-center rounded-3xl px-4 py-3 text-white" aria-hidden="true">
+                      className="hero-fondo grid min-w-24 place-items-center rounded-xl px-4 py-3 text-white" aria-hidden="true">
                       <span className="font-display text-5xl font-extrabold leading-none">{pp[2]}</span>
                       <span className="text-sm font-bold">{MESES_CORTOS[pp[1] - 1]} {pp[0]}</span>
                     </motion.div>
@@ -57,7 +57,7 @@ export default function Fechas() {
                       <p className="text-sm text-ink-2">Declaras lo de {nombreMes(p.clave)}</p>
                     </div>
                   </div>
-                  {sire && <p className="rounded-2xl bg-surface-2 px-4 py-3">Antes, confirma tus ventas y compras en el <strong>SIRE</strong>: {sire.tarde ? sire.texto : <strong>{sire.texto}</strong>}.{!perfil.resultado && ' No aplica al Nuevo RUS.'}</p>}
+                  {sire && <p className="rounded-xl bg-surface-2 px-4 py-3">Antes, confirma tus ventas y compras en el <strong>SIRE</strong>: {sire.tarde ? sire.texto : <strong>{sire.texto}</strong>}.{!perfil.resultado && ' No aplica al Nuevo RUS.'}</p>}
                   {/* El aviso del calendario es un día antes: si vence hoy o mañana, ya no sirve */}
                   {p.dias > 1 ? (
                     <div className="grid gap-1">

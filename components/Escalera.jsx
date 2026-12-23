@@ -19,7 +19,7 @@ export default function Escalera({ ventasMes, estados, compacta, anima = true })
         {pasos.map((p, i) => {
           const e = estados ? estados[p.clave] : null;
           const estilo = e === 'recomendado'
-            ? 'bg-[#8af3e8] text-[#06302c]'
+            ? 'bg-[#EBD9B4] text-[#101C2C]'
             : e === 'no' ? 'border-2 border-dashed border-white/55 bg-transparent text-white/80'
               : e === 'neutro' ? 'bg-white/35 text-white' : 'bg-white/20 text-white';
           return (
@@ -35,7 +35,7 @@ export default function Escalera({ ventasMes, estados, compacta, anima = true })
                 initial={anima ? { height: '6%', opacity: 0.4 } : false}
                 animate={{ height: ALTURAS[i] + '%', opacity: 1 }}
                 transition={{ ...resorte, stiffness: 260, damping: 22, delay: anima ? 0.08 * i : 0 }}
-                className={cx('relative grid place-items-start justify-center rounded-t-2xl rounded-b-lg pt-2 text-xl font-extrabold transition-transform group-hover:-translate-y-1', estilo)}>
+                className={cx('relative grid place-items-start justify-center rounded-t-xl rounded-b-lg pt-2 text-xl font-extrabold transition-transform group-hover:-translate-y-1', estilo)}>
                 {e === 'recomendado' && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ ...resorte, delay: 0.45 + 0.08 * i }} aria-hidden="true"><Check className="size-5" strokeWidth={3} /></motion.span>}
                 {e === 'no' && <X className="size-5" strokeWidth={2.5} aria-hidden="true" />}
               </motion.span>

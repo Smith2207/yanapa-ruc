@@ -98,7 +98,7 @@ function Pasos({ negocio, mes, periodo, setPeriodo, atraso, hoy }) {
           return (
             <li key={t}>
               <button type="button" onClick={() => ver(i + 1)} aria-current={actual ? 'step' : undefined}
-                className={cx('flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 px-1 font-bold cursor-pointer max-sm:gap-1 max-sm:text-sm max-[359px]:text-xs transition-colors', actual ? 'border-brand bg-brand-soft text-brand' : 'border-transparent bg-surface-2 text-ink-2 hover:text-ink')}>
+                className={cx('flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 px-1 font-bold cursor-pointer max-sm:gap-1 max-sm:text-sm max-[359px]:text-xs transition-colors', actual ? 'border-brand bg-brand-soft text-brand' : 'border-transparent bg-surface-2 text-ink-2 hover:text-ink')}>
                 <span className={cx('grid size-6 shrink-0 place-items-center rounded-full text-sm', hecho ? 'bg-ok-solid text-on-ok' : actual ? 'bg-brand text-brand-ink' : 'bg-surface')}>
                   {hecho ? <Check className="size-3.5" strokeWidth={3.5} aria-label="Hecho" /> : i + 1}
                 </span>
@@ -139,7 +139,7 @@ function Cobro(props) {
   const dias = venc ? diasEntre(hoy, venc) : null;
   const contar = () => RELATOS.mes({ reg: negocio.reg, mes: nombreMes(periodo), totales: mes.totales, borrador: b, hasta: venc && fechaSinAnio(venc), vencido: dias !== null && dias < 0, pagado: !!declarado });
   return (
-    <div className={cx('@container grid grid-cols-1 gap-1 rounded-3xl p-5 text-white', declarado ? 'bg-[#08602f]' : 'hero-fondo')}>
+    <div className={cx('@container grid grid-cols-1 gap-1 rounded-xl p-5 text-white', declarado ? 'bg-[#08602f]' : 'hero-fondo')}>
       <div className="flex items-center justify-between gap-2">
         <span className="font-bold text-white/85">{declarado ? 'Pagado' : 'Pagas a SUNAT'}</span>
         <Escuchar variante="claro" texto={contar} />
@@ -163,7 +163,7 @@ function Anota({ negocio, mes, b, periodo, ver }) {
   return (
     <>
       {n ? (
-        <div className="grid gap-3 rounded-2xl bg-surface-2 p-4">
+        <div className="grid gap-3 rounded-xl bg-surface-2 p-4">
           <p>Sumé tus <strong>{n === 1 ? '1 anotación' : n + ' anotaciones'}</strong> de {nombreMes(periodo)}.</p>
           <dl className="grid grid-cols-2 gap-3">
             <div><dt className="text-sm text-ink-2">Ventas</dt><dd className="text-xl font-bold">{soles(mes.totales.ventas)}</dd></div>
@@ -173,10 +173,10 @@ function Anota({ negocio, mes, b, periodo, ver }) {
         </div>
       ) : <TotalesMes periodo={periodo} nrus={nrus} alDetalle={anotar} />}
       <div className="grid gap-3" aria-live="polite">
-        {!b ? <p className="rounded-2xl bg-surface-2 px-4 py-3 text-ink-2">Escribe tus ventas y te digo cuánto pagas.</p>
+        {!b ? <p className="rounded-xl bg-surface-2 px-4 py-3 text-ink-2">Escribe tus ventas y te digo cuánto pagas.</p>
           : b.excedido ? <><Alerta tono="peligro">{b.aviso}</Alerta><Boton variante="secundario" onClick={() => ir('regimen')}>Revisar mi régimen</Boton></>
             : (
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-2xl bg-brand-soft p-4">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-xl bg-brand-soft p-4">
                 <span className="sr-only">Pagas a SUNAT {soles(b.total)}</span>
                 <span className="grid shrink-0" aria-hidden="true"><span className="text-sm font-bold text-ink-2">Pagas a SUNAT</span><Monto valor={b.total} className="font-display text-3xl font-extrabold leading-tight" /></span>
                 <Boton ancho={false} className="grow sm:grow-0" onClick={() => ver(2)}>Revisar</Boton>
@@ -195,7 +195,7 @@ function Anota({ negocio, mes, b, periodo, ver }) {
         <p className="text-sm text-ink-2">No te detiene: puedes declarar igual. Es lo que un contador revisaría antes de presentar.</p>
       </Acordeon>
       {mes && !perfil.recordar && !perfil.demo && nube.cuenta === null && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-warn-soft px-4 py-3 text-warn">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-warn-soft px-4 py-3 text-warn">
           <span className="font-semibold">Si cierras la página, esto se borra.</span>
           <span className="flex flex-wrap gap-2">
             <Boton variante="secundario" chico ancho={false} onClick={() => perfil.setRecordar(true)}>Guardar aquí</Boton>
@@ -249,14 +249,14 @@ function SaldoAnterior({ negocio, periodo }) {
 
 function Filas({ b }) {
   return (
-    <div className="grid divide-y divide-line rounded-2xl border border-line">
+    <div className="grid divide-y divide-line rounded-xl border border-line">
       {b.filas.map((x) => (
         <div key={x.concepto} className={cx('flex items-baseline justify-between gap-3 px-4 py-2.5', x.fuerte && 'font-extrabold')}>
           <span>{x.concepto}{x.codigo && <span className="block text-sm font-semibold text-ink-2">Código de tributo {x.codigo}</span>}</span>
           <span className="shrink-0">{x.texto ? x.valor : soles(x.valor)}</span>
         </div>
       ))}
-      <div className="flex items-baseline justify-between gap-3 rounded-b-2xl bg-brand-soft px-4 py-3 text-lg font-extrabold text-brand"><span>Pagas a SUNAT</span><span>{soles(b.total)}</span></div>
+      <div className="flex items-baseline justify-between gap-3 rounded-b-xl bg-brand-soft px-4 py-3 text-lg font-extrabold text-brand"><span>Pagas a SUNAT</span><span>{soles(b.total)}</span></div>
     </div>
   );
 }
@@ -324,7 +324,7 @@ function Paga(props) {
             ))}
           </ol>
           <p className="text-sm text-ink-2">Este último paso lo haces tú, con tu Clave SOL. Nunca se la des a nadie: {marca.nombre} tampoco te la pide.</p>
-          <a href={negocio.reg === 'NRUS' ? reglas.fuentes.nrus_pagina.url : reglas.fuentes.f621.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-brand/30 bg-surface px-5 no-underline hover:border-brand"><ExternalLink className="size-4" aria-hidden="true" />Ir a SUNAT a presentarla</a>
+          <a href={negocio.reg === 'NRUS' ? reglas.fuentes.nrus_pagina.url : reglas.fuentes.f621.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border-2 border-brand/30 bg-surface px-5 no-underline hover:border-brand"><ExternalLink className="size-4" aria-hidden="true" />Ir a SUNAT a presentarla</a>
           {pendiente}
         </>
       )}
@@ -337,7 +337,7 @@ function Casillas({ b }) {
   const { aviso } = useApp();
   return (
     <>
-      <ul className="grid divide-y divide-line rounded-2xl border border-line">
+      <ul className="grid divide-y divide-line rounded-xl border border-line">
         {b.filas.map((x) => (
           <li key={x.concepto} className="grid grid-cols-[4.6rem_minmax(0,1fr)_auto] items-center gap-2 px-3 py-2">
             <span className="rounded-lg bg-surface-2 px-1.5 py-1 text-center text-sm font-bold leading-tight">{x.casilla}</span>

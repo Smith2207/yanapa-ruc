@@ -114,7 +114,7 @@ export function Anotar({ inicial, alGuardar, alCancelar }) {
         </div>
       )}
       {!venta && f.comprobante === 'factura' && numero(f.monto) >= BANCA && (
-        <div className="grid gap-1 rounded-2xl bg-warn-soft p-4">
+        <div className="grid gap-1 rounded-xl bg-warn-soft p-4">
           <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold"><input type="checkbox" checked={!!f.efectivo} onChange={(e) => poner({ efectivo: e.target.checked })} className="size-6 accent-[var(--brand)]" />La pagué en efectivo</label>
           <p className="text-sm text-warn">Desde S/ 2 000, paga por banco, transferencia o tarjeta. En efectivo, su IGV no baja tu impuesto.</p>
         </div>

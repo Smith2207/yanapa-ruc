@@ -27,7 +27,7 @@ export function Historial({ negocio, anio, onElegir }) {
   };
   return (
     <Acordeon Icono={CalendarCheck} titulo="Mis meses" detalle={meses.length + (meses.length === 1 ? ' mes' : ' meses') + ' · ' + (pagados ? pagados + (pagados === 1 ? ' pagado' : ' pagados') : 'ninguno pagado')}>
-      <div className="grid divide-y divide-line rounded-2xl border border-line">
+      <div className="grid divide-y divide-line rounded-xl border border-line">
         {meses.map((m) => (
           <button key={m.clave} type="button" onClick={() => onElegir(m.clave)} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-left hover:bg-surface-2 cursor-pointer">
             <span className="font-bold">{mayuscula(nombrePeriodo(m.clave))}</span>

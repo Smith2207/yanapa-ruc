@@ -73,7 +73,7 @@ export default function Panel() {
 
       <Lista className="grid items-start gap-4 lg:grid-cols-3">
         {/* Lo único con color fuerte: cuánto se paga y hasta cuándo */}
-        <motion.section variants={aparecer} aria-label="Qué hacer ahora" className={cx('grid items-center gap-5 rounded-3xl p-5 sm:p-8 lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto]', pagada ? 'bg-ok-soft' : frase.tono === 'peligro' ? 'bg-danger-soft' : 'bg-brand text-brand-ink')}>
+        <motion.section variants={aparecer} aria-label="Qué hacer ahora" className={cx('grid items-center gap-5 rounded-xl p-5 sm:p-8 lg:col-span-3 lg:grid-cols-[minmax(0,1fr)_auto]', pagada ? 'bg-ok-soft' : frase.tono === 'peligro' ? 'bg-danger-soft' : 'bg-brand text-brand-ink')}>
           <div className="grid gap-1">
             <h2 className="text-lg font-bold leading-tight sm:text-2xl">{frase.titulo}</h2>
             <p className="text-lg">{e.excedido ? 'Pasaste el límite de tu régimen.' : frase.texto}</p>
@@ -184,7 +184,7 @@ function Barras({ serie, mes, onElegir }) {
           const texto = mayuscula(nombrePeriodo(clave)) + ': ' + (dato ? 'ventas ' + soles(dato.ventas) + ', compras ' + soles(dato.compras) : 'sin anotar');
           return (
             <button key={clave} type="button" onClick={() => onElegir(clave)} aria-pressed={clave === mes} aria-label={texto} title={texto}
-              className={cx('grid cursor-pointer gap-1 rounded-2xl px-1 pb-1.5 pt-2 transition-colors', clave === mes ? 'bg-surface-2' : 'hover:bg-surface-2/60')}>
+              className={cx('grid cursor-pointer gap-1 rounded-xl px-1 pb-1.5 pt-2 transition-colors', clave === mes ? 'bg-surface-2' : 'hover:bg-surface-2/60')}>
               <span className="flex h-28 items-end justify-center gap-[2px] border-b border-line" aria-hidden="true">
                 {dato && [dato.ventas, dato.compras].map((v, i) => <span key={i} className="w-[min(38%,20px)] rounded-t-[4px]" style={{ height: alto(v), background: 'var(--serie-' + (i + 1) + ')' }} />)}
               </span>

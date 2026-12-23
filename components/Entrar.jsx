@@ -79,7 +79,7 @@ function Formulario({ inicial }) {
 
   if (enviado) return (
     <div className="grid justify-items-start gap-4">
-      <span className="grid size-12 place-items-center rounded-2xl bg-ok-soft text-ok"><MailCheck className="size-6" aria-hidden="true" /></span>
+      <span className="grid size-12 place-items-center rounded-xl bg-ok-soft text-ok"><MailCheck className="size-6" aria-hidden="true" /></span>
       <h2 className="text-lg font-bold leading-tight">Revisa tu correo</h2>
       <p>Enviamos un enlace a <strong className="break-all">{f.correo.trim()}</strong>. Ábrelo para {modo === 'crear' ? 'confirmar tu cuenta' : 'crear otra contraseña'}.</p>
       <p className="text-sm text-ink-2">Si no llega en un minuto, mira en «Spam».</p>
@@ -125,7 +125,7 @@ export default function Acceso({ crear }) {
       <Tarjeta>
         {nube.cuenta === null ? <Formulario inicial={crear ? 'crear' : 'entrar'} />
           : nube.estado === 'error' ? <><Alerta tono="aviso">No hay conexión. Para entrar necesitas señal.</Alerta><Boton variante="secundario" onClick={nube.revisar}>Probar otra vez</Boton></>
-            : <div className="brillo h-64 rounded-2xl" aria-busy="true" aria-label="Cargando" />}
+            : <div className="brillo h-64 rounded-xl" aria-busy="true" aria-label="Cargando" />}
       </Tarjeta>
       {!perfil.activo && <Boton variante="fantasma" onClick={probarEjemplo}>Mirar antes un ejemplo</Boton>}
     </div>

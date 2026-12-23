@@ -36,7 +36,7 @@ export function datosIA(p, n, hoy) {
 // «Cómo funciona», en tres pasos cortos: lo que la persona tiene que entender, sin fórmulas
 function Como({ entra, pasos, sale }) {
   return (
-    <div className="grid gap-2 rounded-2xl border border-line p-4 text-sm">
+    <div className="grid gap-2 rounded-xl border border-line p-4 text-sm">
       <p><b>Qué usa:</b> {entra}</p>
       <ol className="grid gap-1.5">{pasos.map((t, i) => <li key={i} className="grid grid-cols-[1.6rem_minmax(0,1fr)] gap-2"><span className="grid size-6 place-items-center rounded-full bg-brand-soft text-xs font-bold text-brand" aria-hidden="true">{i + 1}</span><span>{t}</span></li>)}</ol>
       <p><b>Qué te da:</b> {sale}</p>
@@ -67,7 +67,7 @@ export function Fiado({ filas }) {
       {!t ? <p className="text-ink-2">Necesito al menos 6 ventas, y que alguna se haya fiado. Llevas {filas.length}{fiadas ? '' : ', ninguna fiada'}.</p> : (
         <>
           <p>De tus {filas.length} ventas, <b>{fiadas}</b> se fiaron. El árbol encontró la pregunta que mejor las separa:</p>
-          <div className="rounded-2xl bg-surface-2 p-4">{t.ramas ? <Nodo n={t} /> : <p>Ninguna pregunta las separa bien todavía.</p>}</div>
+          <div className="rounded-xl bg-surface-2 p-4">{t.ramas ? <Nodo n={t} /> : <p>Ninguna pregunta las separa bien todavía.</p>}</div>
         </>
       )}
       <Como entra="tus ventas: el comprobante, si el monto fue alto y quién compró, y si se fió." pasos={['Mide qué tan mezcladas están las ventas fiadas y las de contado (entropía).', 'Prueba cada pregunta y se queda con la que más las ordena.', 'Repite en cada rama hasta que el grupo queda ordenado o es muy chico.']} sale="una regla que se lee: qué tipo de venta suele terminar fiada, para pedir adelanto." />
@@ -156,11 +156,11 @@ export function Pronostico({ serie }) {
         <>
           <GraficoVentas serie={serie} reg={reg} red={red} />
           <dl className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl bg-surface-2 p-4"><dt className="text-sm text-ink-2">Red neuronal</dt><dd>{red ? <><strong className="font-display text-2xl">{soles(red.siguiente)}</strong><span className="block text-sm text-ink-2">En su prueba con el último mes falló {red.error} %.</span></> : <span className="text-sm">Necesita 6 meses cerrados. Llevas {serie.length}.</span>}</dd></div>
-            <div className="rounded-2xl bg-surface-2 p-4"><dt className="text-sm text-ink-2">Tendencia</dt><dd><strong className="font-display text-2xl">{soles(reg.siguiente)}</strong><span className="block text-sm text-ink-2">{reg.b >= 0 ? 'Sube' : 'Baja'} unos {soles(Math.abs(Math.round(reg.b)))} al mes. Ajuste R² = {coma(reg.r2)}.</span></dd></div>
+            <div className="rounded-xl bg-surface-2 p-4"><dt className="text-sm text-ink-2">Red neuronal</dt><dd>{red ? <><strong className="font-display text-2xl">{soles(red.siguiente)}</strong><span className="block text-sm text-ink-2">En su prueba con el último mes falló {red.error} %.</span></> : <span className="text-sm">Necesita 6 meses cerrados. Llevas {serie.length}.</span>}</dd></div>
+            <div className="rounded-xl bg-surface-2 p-4"><dt className="text-sm text-ink-2">Tendencia</dt><dd><strong className="font-display text-2xl">{soles(reg.siguiente)}</strong><span className="block text-sm text-ink-2">{reg.b >= 0 ? 'Sube' : 'Baja'} unos {soles(Math.abs(Math.round(reg.b)))} al mes. Ajuste R² = {coma(reg.r2)}.</span></dd></div>
           </dl>
           {red && (
-            <details className="group rounded-2xl border border-line px-4 py-3">
+            <details className="group rounded-xl border border-line px-4 py-3">
               <summary className="cursor-pointer font-bold">Cómo aprendió la red</summary>
               <div className="mt-3 grid gap-2 text-sm">
                 <p>Mira {red.entradas} meses seguidos y dice el que viene. Tiene {red.ocultas} neuronas ocultas y aprendió con {red.ejemplos} ejemplos de tus meses, en 1 500 vueltas. El error bajó así:</p>

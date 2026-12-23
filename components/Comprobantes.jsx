@@ -39,7 +39,7 @@ export default function Comprobantes({ tipo, nrus, onAgregar }) {
         {r && (
           <>
             {r.nuevas.length > 0 && (
-              <div className="grid divide-y divide-line rounded-2xl border border-line">
+              <div className="grid divide-y divide-line rounded-xl border border-line">
                 {r.meses.map((mes) => {
                   const l = r.nuevas.filter((x) => x.mes === mes);
                   const total = l.reduce((a, x) => a + (x.entrada.resta ? -1 : 1) * x.entrada.monto, 0);
@@ -50,7 +50,7 @@ export default function Comprobantes({ tipo, nrus, onAgregar }) {
             {r.reemplaza.length > 0 && <Alerta>La suma reemplaza el total que escribiste en {r.reemplaza.map(nombrePeriodo).join(', ')}.</Alerta>}
             {r.repetidos > 0 && <p className="text-sm text-ink-2">{cuantos(r.repetidos, 'ya estaba anotado', 'ya estaban anotados')}.</p>}
             {r.omitidos.length > 0 && (
-              <div className="grid gap-1 rounded-2xl bg-warn-soft px-4 py-3 text-sm text-warn">
+              <div className="grid gap-1 rounded-xl bg-warn-soft px-4 py-3 text-sm text-warn">
                 <strong>{cuantos(r.omitidos.length, 'no se agrega', 'no se agregan')}. Revísalos a mano:</strong>
                 <ul className="grid max-h-48 list-disc gap-1 overflow-y-auto pl-5">{r.omitidos.map((x, i) => <li key={i} className="break-words">{x.nombre}: {x.motivo}</li>)}</ul>
               </div>

@@ -34,7 +34,7 @@ export default function EnvioSunat({ negocio, mes, periodo, hoy }) {
         ))}
       </ul>
       {va >= 0 && (
-        <ol className="grid gap-2 rounded-2xl bg-surface-2 p-4" aria-live="polite">
+        <ol className="grid gap-2 rounded-xl bg-surface-2 p-4" aria-live="polite">
           {pasos.map((t, i) => <li key={t} className="flex items-center gap-2">{i < va ? <Check className="size-5 text-ok" aria-hidden="true" /> : i === va ? <LoaderCircle className="size-5 animate-spin text-brand" aria-hidden="true" /> : <span className="size-5 rounded-full border-2 border-line" aria-hidden="true" />}{t}</li>)}
         </ol>
       )}

@@ -15,7 +15,7 @@ export function Opciones({ etiqueta, opciones, valor, onElegir, columnas = 'grid
     <div role="group" aria-label={etiqueta} className={cx('grid gap-2', columnas)}>
       {opciones.map(([id, t, d]) => (
         <button key={id} type="button" aria-pressed={valor === id} onClick={() => onElegir(id)}
-          className={cx('grid min-h-14 content-center rounded-2xl border-2 px-4 py-2 text-left font-bold leading-tight cursor-pointer transition-colors', valor === id ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand/50')}>
+          className={cx('grid min-h-14 content-center rounded-xl border-2 px-4 py-2 text-left font-bold leading-tight cursor-pointer transition-colors', valor === id ? 'border-brand bg-brand-soft' : 'border-line bg-surface hover:border-brand/50')}>
           {t}{d && <span className="text-sm font-semibold text-ink-2">{d}</span>}
         </button>
       ))}
@@ -82,7 +82,7 @@ export default function Empezar() {
                 <div className="grid grid-cols-2 gap-2">
                   {[['local', 'En mi local'], ['mercado', 'En el mercado'], ['redes', 'Por redes'], ['domicilio', 'A domicilio']].map(([v, t]) => (
                     <button key={v} type="button" aria-pressed={canales.includes(v)} onClick={() => setCanales((l) => (l.includes(v) ? l.filter((x) => x !== v) : l.concat(v)))}
-                      className={cx('min-h-12 cursor-pointer rounded-2xl px-3 font-semibold transition-colors', canales.includes(v) ? 'bg-brand text-brand-ink' : 'bg-surface-2 hover:bg-brand-soft')}>{t}</button>
+                      className={cx('min-h-12 cursor-pointer rounded-xl px-3 font-semibold transition-colors', canales.includes(v) ? 'bg-brand text-brand-ink' : 'bg-surface-2 hover:bg-brand-soft')}>{t}</button>
                   ))}
                 </div>
               </div>

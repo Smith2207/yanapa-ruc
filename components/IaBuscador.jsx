@@ -21,7 +21,7 @@ export default function IaBuscador() {
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div className="grid gap-4">
           <label htmlFor="b-texto" className="font-bold">Escribe una pregunta</label>
-          <input id="b-texto" value={q} maxLength={160} autoComplete="off" onChange={(e) => setQ(e.target.value)} className="min-h-14 w-full rounded-2xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
+          <input id="b-texto" value={q} maxLength={160} autoComplete="off" onChange={(e) => setQ(e.target.value)} className="min-h-14 w-full rounded-xl border-2 border-line bg-surface px-4 font-semibold outline-none focus:border-brand" />
           <div className="flex flex-wrap gap-2">
             {EJEMPLOS.map((e) => <button key={e} type="button" onClick={() => setQ(e)} aria-pressed={e === q} className={cx('min-h-11 rounded-full border px-4 py-2 text-left text-sm font-semibold cursor-pointer transition-colors', e === q ? 'border-brand bg-brand-soft text-brand' : 'border-line bg-surface hover:border-brand hover:text-brand')}>{e}</button>)}
           </div>
@@ -30,7 +30,7 @@ export default function IaBuscador() {
             <Fuente fuente={{ texto: r.fuente, url: r.url }} />
           </div>
         </div>
-        <div className="grid gap-5 rounded-3xl bg-surface p-4 sm:p-6">
+        <div className="grid gap-5 rounded-xl bg-surface p-4 sm:p-6">
           <p><span className="font-bold">Conceptos que encontró:</span> {b.conceptos.length ? b.conceptos.join(', ') : 'ninguno'}</p>
           <div className="grid gap-4">
             <p className="font-bold">Documentos más parecidos</p>

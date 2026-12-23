@@ -1795,6 +1795,30 @@ prueba('Ninguna pantalla nueva se inventa su propio formato de dinero', () => {
   igual(malas, [], 'pantallas que arman el dinero a mano en vez de usar money()');
 });
 
+/* Los colores de YANAPA no vuelven.
+ *
+ * El verde azulado seguía en las ilustraciones y, peor, en la barra del navegador, que
+ * en un celular ocupa toda la franja de arriba: marca ajena a pantalla completa. No lo
+ * veía ningún grep del nombre, porque un color no se llama. */
+prueba('No queda ningún color de la marca vieja', () => {
+    /* Los verdes (#1f6b3a y compañía) NO están aquí: esos son el token «ok», que
+   * significa «bien» y no es marca de nadie. Estos son los turquesa de YANAPA. */
+  const VIEJOS = ['#0b625c', '#06302c', '#0b2e33', '#5fd6c6', '#d8ece8', '#d6f5f2', '#0a1516', '#0d9488', '#2bd4c5', '#8af3e8'];
+  const malas = [];
+  const mirar = (dir) => {
+    for (const e of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {
+      if (e.name.startsWith('._') || e.name === 'generado' || e.name === 'node_modules') continue;
+      const ruta = dir + '/' + e.name;
+      if (e.isDirectory()) { mirar(ruta); continue; }
+      if (!/\.(tsx?|jsx?|css)$/.test(e.name)) continue;
+      const t = leerTexto(ruta).toLowerCase();
+      for (const c of VIEJOS) if (t.includes(c)) malas.push(ruta + ' → ' + c);
+    }
+  };
+  for (const d of ['app', 'components', 'lib', 'tools']) mirar(d);
+  igual(malas, [], 'sitios con un color de la marca vieja');
+});
+
 console.log('\nEl sistema · vender, productos, libros y contador');
 
 const Ingresos = require('../lib/ingresos.js'), IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');
