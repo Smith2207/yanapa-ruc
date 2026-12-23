@@ -3,9 +3,9 @@
 /* Anotar un gasto: lo que sale del negocio y no es mercadería. */
 import { useState, useTransition } from 'react';
 import { registrar } from '../acciones';
+import { money } from '@/lib/formato';
 
 const num = (x) => { const n = Number(String(x).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-const money = (n) => 'S/\u00a0' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const CATEGORIAS = [
   ['alquiler', 'Alquiler del local'],

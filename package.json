@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3100",
-    "test": "node tests/run-tests.js && node tests/aislamiento.ts && node tests/traspaso.ts && node tests/registro.ts && node tests/compras.ts && node tests/cobros.ts && node tests/inventario.ts && node --conditions=react-server tests/panel.ts && node --conditions=react-server tests/impuestos.ts && node tests/panelSistema.ts && node --conditions=react-server tests/asistente.ts && node --conditions=react-server tests/inteligencia.ts",
+    "test": "node tests/run-tests.js && node tests/aislamiento.ts && node tests/traspaso.ts && node tests/registro.ts && node tests/compras.ts && node tests/cobros.ts && node tests/inventario.ts && node --conditions=react-server tests/panel.ts && node --conditions=react-server tests/impuestos.ts && node tests/panelSistema.ts && node --conditions=react-server tests/asistente.ts && node --conditions=react-server tests/inteligencia.ts && node --conditions=react-server tests/tienda.ts",
     "local": "node tools/local.mjs",
     "migrar": "node --env-file=.env.local tools/migrar.mjs",
     "tipos": "tsc --noEmit",

@@ -176,7 +176,10 @@ await prueba('El menú solo muestra lo que el plan abre y el rol permite', async
 
 await prueba('Al plan gratis se le dice qué le falta, y no se le ofrece lo que ya tiene', async () => {
   const radar = ambitoDe(bodega.id, Rol.PROPIETARIO, ['orientacion', 'productos', 'ventas', 'tienda'], 'radar');
-  igual(menuDe(radar).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos', 'Consultas'], 'lo que Radar Free abre hoy');
+  /* Mi tienda entra también en el plan gratis: los cuatro planes incluyen el módulo
+   * «tienda», y la tienda pública es justo el gancho para que un negocio empiece. No
+   * sale para un vendedor ni para quien solo lee, porque pide permiso de configurar. */
+  igual(menuDe(radar).map((e) => e.titulo), ['Resumen', 'Ventas', 'Productos', 'Consultas', 'Mi tienda'], 'lo que Radar Free abre hoy');
   const falta = cerradoPorPlan(radar).map((e) => e.titulo);
   igual(falta, ['Compras', 'Clientes', 'Inventario', 'Finanzas', 'Impuestos', 'Inteligencia'], 'lo que le abriría un plan mayor');
   cierto(!falta.includes('Ventas') && !falta.includes('Productos'), 'no se le ofrece lo que ya tiene');

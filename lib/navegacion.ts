@@ -32,7 +32,7 @@ export const MENU: Entrada[] = [
   { href: '/app/impuestos', titulo: 'Impuestos', modulo: 'impuestos', accion: 'impuestos', icono: 'FileText', listo: true },
   { href: '/app/inteligencia', titulo: 'Inteligencia', modulo: 'inteligencia', accion: 'finanzas', icono: 'TrendingUp', listo: true },
   { href: '/app/asistente', titulo: 'Consultas', modulo: 'orientacion', accion: 'leer', icono: 'MessageCircleQuestion', listo: true },
-  { href: '/app/tienda', titulo: 'Mi tienda', modulo: 'tienda', accion: 'configurar', icono: 'Store', listo: false }
+  { href: '/app/tienda', titulo: 'Mi tienda', modulo: 'tienda', accion: 'configurar', icono: 'Store', listo: true }
 ];
 
 /** Lo que esta persona, con este plan, puede abrir hoy. */

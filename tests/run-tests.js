@@ -1767,6 +1767,34 @@ prueba('Todo icono que pide un menú existe en la tabla del menú', () => {
   igual(faltan, [], 'iconos que un menú pide y MenuPanel no tiene');
 });
 
+/* El dinero se escribe de una sola manera en todo el sistema nuevo.
+ *
+ * Había cinco: el `money()` compartido, dos variantes de `'S/ ' + n.toFixed(2)`, un
+ * `toLocaleString` a mano y el `miles()` del motor viejo, que parte el número por el
+ * punto y pega un decimal suelto —S/ 9.50 salía «S/ 9,5»—. La misma cantidad se veía
+ * distinta según la pantalla, y en la tienda pública se veía mal.
+ *
+ * `money()` además cuida dos cosas que a mano se pierden: el espacio tras «S/» es duro,
+ * para que el símbolo no quede solo al final de una línea, y el menos es U+2212, porque
+ * con guion el navegador puede cortar detrás y dejar una pérdida con cara de ganancia. */
+prueba('Ninguna pantalla nueva se inventa su propio formato de dinero', () => {
+  const malas = [];
+  const mirar = (dir) => {
+    for (const e of fs.readdirSync(path.join(RAIZ, dir), { withFileTypes: true })) {
+      if (e.name.startsWith('._') || e.name === 'generado') continue;
+      const ruta = dir + '/' + e.name;
+      if (e.isDirectory()) { mirar(ruta); continue; }
+      if (!/\.(tsx?|jsx?)$/.test(e.name)) continue;
+      if (ruta === 'lib/formato.ts') continue; // es el que define el formato
+      const t = leerTexto(ruta).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
+      // Un «S/» pegado a mano a un número, en vez de pedírselo a money()
+      if (/['"`]S\/[^'"`]*['"`]\s*\+|toFixed\(2\)/.test(t)) malas.push(ruta);
+    }
+  };
+  for (const d of ['app/app', 'app/admin', 'app/tienda']) mirar(d);
+  igual(malas, [], 'pantallas que arman el dinero a mano en vez de usar money()');
+});
+
 console.log('\nEl sistema · vender, productos, libros y contador');
 
 const Ingresos = require('../lib/ingresos.js'), IA = require('../lib/ia.js'), Ventas = require('../lib/ventas.js'), Libros = require('../lib/libros.js'), Contador = require('../lib/contador.js');

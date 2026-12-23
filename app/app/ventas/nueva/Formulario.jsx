@@ -9,11 +9,11 @@
 import { useMemo, useState, useTransition } from 'react';
 import { Plus, X } from 'lucide-react';
 import { registrar } from '../acciones';
+import { money } from '@/lib/formato';
 
 const vacia = () => ({ clave: Math.random().toString(36).slice(2), productoId: '', descripcion: '', cantidad: '1', precioUnitario: '' });
 
 const num = (x) => { const n = Number(String(x).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-const money = (n) => 'S/\u00a0' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function Formulario({ productos, hoy }) {
   const [lineas, setLineas] = useState([vacia()]);

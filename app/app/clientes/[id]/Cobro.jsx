@@ -5,9 +5,9 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { cobrar } from '../acciones';
+import { money } from '@/lib/formato';
 
 const num = (x) => { const n = Number(String(x).replace(',', '.')); return Number.isFinite(n) ? n : 0; };
-const money = (n) => 'S/\u00a0' + n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export default function Cobro({ deudaId, saldo, hoy }) {
   const [monto, setMonto] = useState('');

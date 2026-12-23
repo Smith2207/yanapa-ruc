@@ -22,6 +22,7 @@
  *     un clic.
  */
 import 'server-only';
+import { money } from './formato.ts';
 import { prisma } from './prisma.ts';
 import { usuarioActual, type Usuario } from './empresa.ts';
 import { cambio, olvidarPlanes, type Limites, type PlanVivo } from './planesServidor.ts';
@@ -498,8 +499,6 @@ export type Movimiento = {
   href?: string;
 };
 
-const soles = (n: number): string => 'S/ ' + n.toFixed(2);
-
 /* El historial del panel: quién cambió qué y cuándo.
  *
  * Sale de dos sitios, porque así quedó escrito: los cambios de plan de una empresa viven
@@ -561,7 +560,7 @@ export async function movimientosDelPanel(limite = 60): Promise<Movimiento[]> {
       que = 'Cambió el precio';
       const de = Number(antes['precioMensual'] ?? 0);
       const a2 = Number(despues['precioMensual'] ?? 0);
-      detalle = de === a2 ? 'el precio no cambió' : `${soles(de)} → ${soles(a2)}`;
+      detalle = de === a2 ? 'el precio no cambió' : `${money(de)} → ${money(a2)}`;
       if (antes['nombre'] !== despues['nombre']) detalle += ` · se llama «${String(despues['nombre'] ?? '')}»`;
     } else if (a.accion === 'abrir' || a.accion === 'cerrar') {
       que = a.accion === 'abrir' ? 'Puso un plan a la venta' : 'Quitó un plan de la venta';
